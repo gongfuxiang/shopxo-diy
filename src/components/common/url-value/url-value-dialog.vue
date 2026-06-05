@@ -66,10 +66,10 @@
                     <link-plugins-live v-model="link_value" :select-is-url="selectIsUrl" :multiple="multiple" :reset="reset_compontent" :load-stamp="load_stamp"></link-plugins-live>
                 </template>
                 <template v-else-if="link_select == 'plugins_groupbuy'">
-                    <link-plugins-groupbuy v-model="link_value" :select-is-url="selectIsUrl" :multiple="multiple" :reset="reset_compontent" :load-stamp="load_stamp"></link-plugins-groupbuy>
+                    <link-plugins-groupbuy :key="`plugins_groupbuy-${load_stamp}`" v-model="link_value" :select-is-url="selectIsUrl" :multiple="multiple" :reset="reset_compontent" :load-stamp="load_stamp"></link-plugins-groupbuy>
                 </template>
                 <template v-else-if="link_select == 'plugins_bargain'">
-                    <link-plugins-bargain v-model="link_value" :select-is-url="selectIsUrl" :multiple="multiple" :reset="reset_compontent" :load-stamp="load_stamp"></link-plugins-bargain>
+                    <link-plugins-bargain :key="`plugins_bargain-${load_stamp}`" v-model="link_value" :select-is-url="selectIsUrl" :multiple="multiple" :reset="reset_compontent" :load-stamp="load_stamp"></link-plugins-bargain>
                 </template>
                 <template v-else-if="!isEmpty(link_url)">
                     <!-- 商品页面 -->
@@ -147,7 +147,7 @@ watch(dialogVisible, (visible) => {
     if (visible) {
         load_stamp.value += 1;
     }
-});
+}, { flush: 'sync' });
 const custom_link_type = ref(props.type);
 const base_data = ref<any[]>([]);
 watch(

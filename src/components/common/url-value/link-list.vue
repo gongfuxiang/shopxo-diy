@@ -32,8 +32,6 @@
     </div>
 </template>
 <script lang="ts" setup>
-import { useLinkPickerLoad } from '@/hooks/use-link-picker-load';
-import { toRef } from 'vue';
 import { commonStore } from '@/store';
 const common_store = commonStore();
 const props = defineProps({
@@ -53,24 +51,11 @@ const props = defineProps({
     },
 
 });
-watch(
-    () => props.loadStamp,
-    (val, oldVal) => {
-        if (!val || val === oldVal) return;
-        resetFields();
-    },
-    { immediate: true },
-);
-watch(
-    () => props.reset,
-    () => {
-        resetFields();
-    },
-);
 const modelValue = defineModel({ type: Array, default: [] });
 const search_value = ref('');
 const base_data = ref<pageLinkList[]>([]);
 const new_base_data = ref<pageLinkList[]>([]);
+const menu_active = ref('');
 const resetFields = () => {
     menu_active.value = '';
     search_value.value = '';
@@ -86,6 +71,20 @@ const resetFields = () => {
         new_base_data.value = [];
     }
 };
+watch(
+    () => props.loadStamp,
+    (val, oldVal) => {
+        if (!val || val === oldVal) return;
+        resetFields();
+    },
+    { immediate: true },
+);
+watch(
+    () => props.reset,
+    () => {
+        resetFields();
+    },
+);
 
 const handle_search = () => {
     // 根据关键词过滤new_base_data数据,如果==父级 显示父级和父级下的所有子级数据，
@@ -117,7 +116,6 @@ const filterData = (input: string, data: pageLinkList[]) => {
     return result;
 };
 
-const menu_active = ref('');
 const emit = defineEmits(['update:link']);
 const menu_link_event = (item: any) => {
     if (item.page == menu_active.value) {

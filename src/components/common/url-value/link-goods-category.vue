@@ -51,6 +51,17 @@ const props = defineProps({
         default: false,
     },
 });
+const modelValue = defineModel({ type: Object, default: {} });
+const table_data = ref<pageLinkList[]>([]);
+const new_table_data = ref<pageLinkList[]>([]);
+const search_value = ref('');
+const template_selection = ref('');
+const resetFields = () => {
+    template_selection.value = '';
+    search_value.value = '';
+    table_data.value = common_store.common.goods_category;
+    new_table_data.value = common_store.common.goods_category;
+};
 watch(
     () => props.loadStamp,
     (val, oldVal) => {
@@ -65,16 +76,6 @@ watch(
         resetFields();
     },
 );
-const modelValue = defineModel({ type: Object, default: {} });
-const table_data = ref<pageLinkList[]>([]);
-const new_table_data = ref<pageLinkList[]>([]);
-const search_value = ref('');
-const resetFields = () => {
-    template_selection.value = '';
-    search_value.value = '';
-    table_data.value = common_store.common.goods_category;
-    new_table_data.value = common_store.common.goods_category;
-};
 // 筛选
 const handle_search = () => {
     // 根据关键词过滤new_table_data数据,如果==父级 显示父级和父级下的所有子级数据，
@@ -120,8 +121,6 @@ const filterData = (input: string, data: pageLinkList[]) => {
 
     return result;
 };
-
-const template_selection = ref('');
 
 const row_click = (row: any) => {
     let new_data: pageLinkList[] = [];
