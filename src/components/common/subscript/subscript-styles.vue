@@ -1,14 +1,14 @@
 <template>
     <card-container class="card-container">
         <div v-if="props.type != 'nav-group'" class="mb-12">角标设置</div>
-        <el-form-item label="角标位置">
+        <el-form-item v-if="props.type != 'order-nav'" label="角标位置">
             <div class="flex-col gap-10">
                 <el-radio-group v-model="form.seckill_subscript_location">
                     <el-radio v-for="item in base_list.location_list.filter(item => item.type.includes(props.type))" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
                 </el-radio-group>
             </div>
         </el-form-item>
-        <template v-if="props.type == 'nav-group'">
+        <template v-if="['nav-group', 'order-nav'].includes(props.type)">
             <el-form-item :label="['top-left', 'top-right'].includes(form.seckill_subscript_location) ? '上间距' : '下间距'">
                 <slider v-model="form.top_or_bottom_spacing" :min="-100" :max="100"></slider>
             </el-form-item>
@@ -112,6 +112,10 @@ const props = defineProps({
 const form = ref(props.value);
 watch(() => props.value, (val) => {
     form.value = val;
+    // 订单导航角标位置固定右上角
+    if (props.type === 'order-nav' && form.value) {
+        form.value.seckill_subscript_location = 'top-right';
+    }
 }, {immediate: true, deep: true});
 let clone_form = cloneDeep(props.value);
 

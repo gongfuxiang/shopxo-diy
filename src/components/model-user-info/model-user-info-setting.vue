@@ -1,10 +1,15 @@
 <template>
     <div class="setting-content">
         <template v-if="type == '1'">
-            <model-user-info-content :value="value.content"></model-user-info-content>
+            <model-user-info-content :value="value.content" :styles="value.style"></model-user-info-content>
         </template>
         <template v-else-if="type == '2'">
-            <model-user-info-styles :value="value.style"></model-user-info-styles>
+            <model-user-info-styles
+                :value="value.style"
+                :theme="value.content?.theme"
+                :config="value.content?.config"
+                :has-side="!!(value.content?.side_list?.length)"
+            ></model-user-info-styles>
         </template>
     </div>
 </template>

@@ -38,6 +38,22 @@
             <template v-else-if="item.key == 'user-info'">
                 <model-user-info :key="item.com_data" :value="item.com_data"></model-user-info>
             </template>
+            <!-- 超级会员 -->
+            <template v-else-if="item.key == 'svip'">
+                <model-svip :key="item.com_data" :value="item.com_data"></model-svip>
+            </template>
+            <!-- 我的服务 -->
+            <template v-else-if="item.key == 'my-service'">
+                <model-my-service :key="item.com_data" :value="item.com_data"></model-my-service>
+            </template>
+            <!-- 我的订单 -->
+            <template v-else-if="item.key == 'user-order-nav'">
+                <model-order-nav :key="item.com_data" :value="item.com_data"></model-order-nav>
+            </template>
+            <!-- 门店订单 -->
+            <template v-else-if="item.key == 'store-order-nav'">
+                <model-order-nav :key="item.com_data" :value="item.com_data"></model-order-nav>
+            </template>
             <!-- 文章列表 -->
             <template v-else-if="item.key == 'article-list'">
                 <model-article-list :key="item.com_data" :value="item.com_data"></model-article-list>

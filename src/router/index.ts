@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory, RouteRecordRaw } from 'vue-router';
 import Layout from '@/views/layout/index.vue';
 import Tabbar from '@/views/tabbar/index.vue';
+import PageDiy from '@/views/page-diy/index.vue';
 
 export const constantRoutes: RouteRecordRaw[] = [
     {
@@ -23,6 +24,16 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: '/tabbar',
         component: Tabbar,
         meta: { hidden: true },
+    },
+    {
+        path: '/user-center',
+        component: PageDiy,
+        meta: { hidden: true, pageType: 'user-center' },
+    },
+    {
+        path: '/goods-detail',
+        component: PageDiy,
+        meta: { hidden: true, pageType: 'goods-detail' },
     },
     // {
     //     path: '/',

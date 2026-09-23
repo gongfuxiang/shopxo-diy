@@ -1,0 +1,167 @@
+import { cloneDeep } from 'lodash';
+
+/** 专用 DIY 页类型：个人中心 / 商品详情 */
+export type PageDiyType = 'user-center' | 'goods-detail';
+
+export type PageDiyUrlKeys = {
+    title: string;
+    dataUrlKey: 'app_user_center_data_url' | 'app_goods_detail_data_url';
+    saveUrlKey: 'app_user_center_save_url' | 'app_goods_detail_save_url';
+    /** init 若单独下发则优先用；否则从系统 module_list 按白名单过滤 */
+    moduleListKey: 'user_center_module_list' | 'goods_detail_module_list';
+    /** 从系统 module_list 分配给本页的组件 key */
+    moduleKeys: string[];
+};
+
+/**
+ * 暂用系统 module_list，按页面类型白名单分配。
+ * 后续后端下发独立列表时，优先用独立列表。
+ */
+export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
+    'user-center': {
+        title: '个人中心',
+        dataUrlKey: 'app_user_center_data_url',
+        saveUrlKey: 'app_user_center_save_url',
+        moduleListKey: 'user_center_module_list',
+        moduleKeys: [
+            'user-info',
+            'svip',
+            'my-service',
+            'user-order-nav',
+            'store-order-nav',
+            'nav-group',
+            'notice',
+            'title',
+            'search',
+            'carousel',
+            'img-magic',
+            'hot-zone',
+            'rich-text',
+            'auxiliary-blank',
+            'row-line',
+            'article-list',
+            'article-tabs',
+            'blog',
+            'blog-tabs',
+            'coupon',
+            'ask',
+            'ask-tabs',
+            'custom',
+            'float-window',
+            'video',
+            'data-tabs',
+            'activity',
+            'plugins-video',
+            'plugins-video-tabs',
+        ],
+    },
+    'goods-detail': {
+        title: '商品详情',
+        dataUrlKey: 'app_goods_detail_data_url',
+        saveUrlKey: 'app_goods_detail_save_url',
+        moduleListKey: 'goods_detail_module_list',
+        moduleKeys: [
+            'notice',
+            'title',
+            'carousel',
+            'rich-text',
+            'goods-list',
+            'goods-tabs',
+            'goods-magic',
+            'coupon',
+            'seckill',
+            'plugins-presale',
+            'plugins-groupbuy',
+            'plugins-groupbuy-tabs',
+            'plugins-bargain',
+            'plugins-bargain-tabs',
+            'nav-group',
+            'img-magic',
+            'hot-zone',
+            'custom',
+            'auxiliary-blank',
+            'row-line',
+            'video',
+            'article-list',
+            'float-window',
+            'binding',
+            'salerecords',
+            'data-magic',
+            'data-tabs',
+            'tabs',
+            'tabs-carousel',
+            'tabs-magic',
+        ],
+    },
+};
+
+export const resolve_page_diy_type = (raw: unknown): PageDiyType => {
+    if (raw === 'goods-detail') {
+        return 'goods-detail';
+    }
+    return 'user-center';
+};
+
+type ModuleGroup = {
+    key?: string;
+    name?: string;
+    data?: Array<{ key: string; name?: string; [k: string]: any }>;
+    [k: string]: any;
+};
+
+/**
+ * 用系统 module_list，按白名单过滤出本页可用组件（保留原分组结构）
+ */
+export const filter_module_list_by_keys = (module_list: ModuleGroup[], allow_keys: string[]): ModuleGroup[] => {
+    if (!Array.isArray(module_list) || module_list.length === 0) {
+        return [];
+    }
+    const allow = new Set(allow_keys);
+    return cloneDeep(module_list)
+        .map((group) => {
+            const data = Array.isArray(group.data) ? group.data.filter((item) => allow.has(item.key)) : [];
+            return { ...group, data };
+        })
+        .filter((group) => Array.isArray(group.data) && group.data.length > 0);
+};
+
+/**
+ * 解析专用页左侧组件库：
+ * 1. 后端独立列表有数据 → 直接用
+ * 2. 否则从系统 module_list 按白名单分配
+ * 3. 个人中心兜底注入前端新增组件（后端暂未下发时）
+ */
+export const resolve_page_module_list = (
+    page_type: PageDiyType,
+    common: Record<string, any>,
+): ModuleGroup[] => {
+    const meta = PAGE_DIY_MAP[page_type];
+    const dedicated = common?.[meta.moduleListKey];
+    let list: ModuleGroup[] = [];
+    if (Array.isArray(dedicated) && dedicated.length > 0) {
+        list = cloneDeep(dedicated);
+    } else {
+        list = filter_module_list_by_keys(common?.module_list || [], meta.moduleKeys);
+    }
+    if (page_type === 'user-center') {
+        list = ensure_module_item(list, { key: 'svip', name: '超级会员' });
+        list = ensure_module_item(list, { key: 'my-service', name: '我的服务' });
+        list = ensure_module_item(list, { key: 'user-order-nav', name: '我的订单' });
+        list = ensure_module_item(list, { key: 'store-order-nav', name: '门店订单' });
+    }
+    return list;
+};
+
+/** 若列表中不存在指定组件，则追加到第一组（或新建一组） */
+const ensure_module_item = (module_list: ModuleGroup[], item: { key: string; name: string }): ModuleGroup[] => {
+    const exists = module_list.some((group) => Array.isArray(group.data) && group.data.some((d) => d.key === item.key));
+    if (exists) {
+        return module_list;
+    }
+    const next = cloneDeep(module_list);
+    if (next.length > 0 && Array.isArray(next[0].data)) {
+        next[0].data.unshift(item);
+        return next;
+    }
+    return [{ key: 'extra', name: '扩展组件', data: [item] }, ...next];
+};

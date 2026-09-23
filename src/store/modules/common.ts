@@ -14,7 +14,9 @@ export const commonStore = defineStore('common', () => {
         brand_category: [] as any[], //---- 品牌分类
         brand_list: [] as any[], //---- 品牌列表
         goods_category: [] as any[], //---- 商品分类
-        module_list: [] as any[], //---- 模块列表
+        module_list: [] as any[], //---- 模块列表（首页 DIY）
+        user_center_module_list: [] as any[], //---- 个人中心 DIY 左侧组件
+        goods_detail_module_list: [] as any[], //---- 商品详情 DIY 左侧组件
         page_link_list: [] as any[], //---- 页面链接
         plugins: {} as any, //---- 插件
         article_order_by_type_list: [] as any[], //---- 文章排序
@@ -38,6 +40,10 @@ export const commonStore = defineStore('common', () => {
             site_name: '',
             app_tabbar_data_url: '' as string, //获取tabbar列表
             app_tabbar_save_url: '' as string, //保存tabbar
+            app_user_center_data_url: '' as string, //获取个人中心 DIY
+            app_user_center_save_url: '' as string, //保存个人中心 DIY
+            app_goods_detail_data_url: '' as string, //获取商品详情 DIY
+            app_goods_detail_save_url: '' as string, //保存商品详情 DIY
             diy_detail_url: '' as string, //获取diy详情
             diy_download_url: '' as string, //diy导出
             diy_install_url: '' as string, //diy导入 -- 安装

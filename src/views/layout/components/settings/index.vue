@@ -22,6 +22,22 @@
             <template v-else-if="value.key == 'user-info'">
                 <model-user-info-setting :type="radio" :value="value.com_data"></model-user-info-setting>
             </template>
+            <!-- 超级会员 -->
+            <template v-else-if="value.key == 'svip'">
+                <model-svip-setting :type="radio" :value="value.com_data"></model-svip-setting>
+            </template>
+            <!-- 我的服务 -->
+            <template v-else-if="value.key == 'my-service'">
+                <model-my-service-setting :type="radio" :value="value.com_data"></model-my-service-setting>
+            </template>
+            <!-- 我的订单 -->
+            <template v-else-if="value.key == 'user-order-nav'">
+                <model-order-nav-setting :type="radio" :value="value.com_data"></model-order-nav-setting>
+            </template>
+            <!-- 门店订单 -->
+            <template v-else-if="value.key == 'store-order-nav'">
+                <model-order-nav-setting :type="radio" :value="value.com_data"></model-order-nav-setting>
+            </template>
             <!-- 文章列表 -->
             <template v-else-if="value.key == 'article-list'">
                 <model-article-list-setting :type="radio" :value="value.com_data"></model-article-list-setting>

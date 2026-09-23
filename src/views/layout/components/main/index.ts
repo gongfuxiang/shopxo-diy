@@ -2,6 +2,10 @@ import defaultHeaderNav from '@/config/const/header-nav';
 import defaultFooterNav from '@/config/const/footer-nav';
 import defaultVideo from '@/config/const/video';
 import defaultUserInfo from '@/config/const/user-info';
+import defaultSvip from '@/config/const/svip';
+import defaultMyService from '@/config/const/my-service';
+import defaultUserOrderNav from '@/config/const/user-order-nav';
+import defaultStoreOrderNav from '@/config/const/store-order-nav';
 import defaultRowLine from '@/config/const/row-line';
 import defaultSearch from '@/config/const/search';
 import defaultNavGroup from '@/config/const/nav-group';
@@ -51,6 +55,10 @@ interface DefaultSettings {
     footer_nav: object;
     video: object;
     user_info: object;
+    svip: object;
+    my_service: object;
+    user_order_nav: object;
+    store_order_nav: object;
     article_list: object;
     article_tabs: object;
     blog: object;
@@ -100,6 +108,10 @@ const defaultSettings: DefaultSettings = {
     footer_nav: defaultFooterNav,
     video: defaultVideo,
     user_info: defaultUserInfo,
+    svip: defaultSvip,
+    my_service: defaultMyService,
+    user_order_nav: defaultUserOrderNav,
+    store_order_nav: defaultStoreOrderNav,
     article_list: defaultArticleList,
     article_tabs: defaultArticleTabs,
     blog: defaultBlogList,

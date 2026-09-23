@@ -148,6 +148,11 @@ const props = defineProps({
         type: Object,
         default: () => {},
     },
+    /** 左侧组件库；不传则用首页 module_list。个人中心/商品详情传入各自列表 */
+    moduleList: {
+        type: Array as PropType<any[]>,
+        default: undefined,
+    },
 });
 
 const common_store_config = computed(() => common_store.common.config);
@@ -558,17 +563,43 @@ const on_scroll_event = (e: any) => {
 };
 //#endregion
 //#region 页面设置 导出 导入
+/** 解析左侧组件库：专用页用 props.moduleList，首页用 common.module_list */
+const resolve_module_list = () => {
+    if (Array.isArray(props.moduleList)) {
+        return props.moduleList;
+    }
+    return common_store.common.module_list || [];
+};
+
+const sync_components = () => {
+    const list = resolve_module_list();
+    if (list.length > 0) {
+        components.value = cloneDeep(list);
+    }
+};
+
+watch(
+    () => props.moduleList,
+    () => {
+        sync_components();
+    },
+    { deep: true }
+);
+
 // 在组件挂载时默认执行
 onMounted(async () => {
     page_settings();
     nextTick(() => {
-        const interval = setInterval(() => {
-            // 获取分类
-            if (common_store.common.module_list.length > 0) {
-                components.value = common_store.common.module_list;
-                clearInterval(interval);
-            }
-        }, 1000);
+        sync_components();
+        // 首页：init 异步返回 module_list，轮询等待
+        if (!Array.isArray(props.moduleList)) {
+            const interval = setInterval(() => {
+                if (common_store.common.module_list.length > 0) {
+                    components.value = cloneDeep(common_store.common.module_list);
+                    clearInterval(interval);
+                }
+            }, 1000);
+        }
     });
 });
 //页面设置
