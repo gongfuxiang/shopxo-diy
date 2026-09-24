@@ -9,6 +9,8 @@
                 :theme="value.content?.theme"
                 :title-show="value.content?.title_show"
                 :arrow-show="value.content?.arrow_show"
+                :display-style="value.content?.display_style"
+                :row="value.content?.row"
             ></model-my-service-styles>
         </template>
     </div>

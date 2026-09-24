@@ -54,6 +54,10 @@
             <template v-else-if="item.key == 'store-order-nav'">
                 <model-order-nav :key="item.com_data" :value="item.com_data"></model-order-nav>
             </template>
+            <!-- 横向入口 -->
+            <template v-else-if="item.key == 'line-nav'">
+                <model-line-nav :key="item.com_data" :value="item.com_data"></model-line-nav>
+            </template>
             <!-- 文章列表 -->
             <template v-else-if="item.key == 'article-list'">
                 <model-article-list :key="item.com_data" :value="item.com_data"></model-article-list>

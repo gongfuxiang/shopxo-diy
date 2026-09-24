@@ -2,14 +2,32 @@
     <div class="styles">
         <el-form :model="form" label-width="70">
             <card-container>
-                <div class="mb-12">内容区域</div>
+                <div class="mb-12">内容设置</div>
                 <el-form-item label="内边距">
                     <padding :value="form.content_padding"></padding>
                 </el-form-item>
-            </card-container>
-            <div class="divider-line"></div>
-            <card-container>
-                <div class="mb-12">头像设置</div>
+                <el-form-item label="名称">
+                    <color-text-size-group
+                        v-model:color="form.user_name_color"
+                        v-model:typeface="form.user_name_weight"
+                        v-model:size="form.user_name_size"
+                    ></color-text-size-group>
+                </el-form-item>
+                <template v-if="show_id_setting">
+                    <el-form-item v-if="show_id_bg" label="ID背景">
+                        <div class="flex-col gap-10 w">
+                            <div class="size-12">背景色</div>
+                            <mult-color-picker :value="form.number_code_color_list" :type="form.number_code_direction" @update:value="mult_color_picker_event"></mult-color-picker>
+                        </div>
+                    </el-form-item>
+                    <el-form-item label="ID">
+                        <color-text-size-group
+                            v-model:color="form.number_code_color"
+                            v-model:typeface="form.number_code_weight"
+                            v-model:size="form.number_code_size"
+                        ></color-text-size-group>
+                    </el-form-item>
+                </template>
                 <el-form-item label="头像大小">
                     <el-radio-group v-model="form.user_avatar_size">
                         <el-radio value="70">大</el-radio>
@@ -17,50 +35,7 @@
                         <el-radio value="50">小</el-radio>
                     </el-radio-group>
                 </el-form-item>
-            </card-container>
-
-            <div class="divider-line"></div>
-            <card-container>
-                <div class="mb-12">人物名称</div>
-                <el-form-item label="色值">
-                    <color-picker v-model="form.user_name_color"></color-picker>
-                </el-form-item>
-                <el-form-item label="名称样式">
-                    <el-radio-group v-model="form.user_name_weight">
-                        <el-radio v-for="item in font_weight" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
-                    </el-radio-group>
-                </el-form-item>
-                <el-form-item label="字号">
-                    <slider v-model="form.user_name_size"></slider>
-                </el-form-item>
-            </card-container>
-            <template v-if="show_id_setting">
-                <div class="divider-line"></div>
-                <card-container>
-                    <div class="mb-12">ID设置</div>
-                    <el-form-item v-if="show_id_bg" label="底部背景">
-                        <div class="flex-col gap-10 w">
-                            <div class="size-12">背景色</div>
-                            <mult-color-picker :value="form.number_code_color_list" :type="form.number_code_direction" @update:value="mult_color_picker_event"></mult-color-picker>
-                        </div>
-                    </el-form-item>
-                    <el-form-item label="id颜色">
-                        <color-picker v-model="form.number_code_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="名称样式">
-                        <el-radio-group v-model="form.number_code_weight">
-                            <el-radio v-for="item in font_weight" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
-                        </el-radio-group>
-                    </el-form-item>
-                    <el-form-item label="字号">
-                        <slider v-model="form.number_code_size"></slider>
-                    </el-form-item>
-                </card-container>
-            </template>
-            <template v-if="show_icon_setting">
-                <div class="divider-line"></div>
-                <card-container>
-                    <div class="mb-12">图标设置</div>
+                <template v-if="show_icon_setting">
                     <el-form-item label="图标大小">
                         <el-radio-group v-model="form.img_size">
                             <el-radio value="28">大</el-radio>
@@ -75,51 +50,47 @@
                             <el-radio value="15">小</el-radio>
                         </el-radio-group>
                     </el-form-item>
-                </card-container>
-            </template>
+                </template>
+            </card-container>
             <template v-if="show_stats_setting">
                 <div class="divider-line"></div>
                 <card-container>
                     <div class="mb-12">统计设置</div>
-                    <el-form-item label="文字颜色">
-                        <color-picker v-model="form.stats_name_color"></color-picker>
+                    <el-form-item label="文字">
+                        <color-text-size-group
+                            v-model:color="form.stats_name_color"
+                            v-model:typeface="form.stats_name_weight"
+                            v-model:size="form.stats_name_size"
+                        ></color-text-size-group>
                     </el-form-item>
-                    <el-form-item label="文字样式">
-                        <el-radio-group v-model="form.stats_name_weight">
-                            <el-radio v-for="item in font_weight" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
-                        </el-radio-group>
-                    </el-form-item>
-                    <el-form-item label="字号">
-                        <slider v-model="form.stats_name_size"></slider>
-                    </el-form-item>
-                    <el-form-item label="数字颜色">
-                        <color-picker v-model="form.stats_number_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="数字样式">
-                        <el-radio-group v-model="form.stats_number_weight">
-                            <el-radio v-for="item in font_weight" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
-                        </el-radio-group>
-                    </el-form-item>
-                    <el-form-item label="字号">
-                        <slider v-model="form.stats_number_size"></slider>
+                    <el-form-item label="数字">
+                        <color-text-size-group
+                            v-model:color="form.stats_number_color"
+                            v-model:typeface="form.stats_number_weight"
+                            v-model:size="form.stats_number_size"
+                        ></color-text-size-group>
                     </el-form-item>
                 </card-container>
             </template>
             <template v-if="show_entrance_setting">
                 <div class="divider-line"></div>
                 <card-container>
-                    <div class="mb-12">入口卡片</div>
-                    <el-form-item label="标题颜色">
-                        <color-picker v-model="form.entrance_title_color"></color-picker>
+                    <div class="mb-12">入口卡片设置</div>
+                    <el-form-item label="标题">
+                        <color-text-size-group
+                            v-model:color="form.entrance_title_color"
+                            v-model:size="form.entrance_title_size"
+                            default-color="rgba(51, 51, 51, 1)"
+                            :type-list="['color', 'size']"
+                        ></color-text-size-group>
                     </el-form-item>
-                    <el-form-item label="标题字号">
-                        <slider v-model="form.entrance_title_size" :min="10" :max="20"></slider>
-                    </el-form-item>
-                    <el-form-item label="副文案色">
-                        <color-picker v-model="form.entrance_desc_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="副文字号">
-                        <slider v-model="form.entrance_desc_size" :min="10" :max="16"></slider>
+                    <el-form-item label="副文案">
+                        <color-text-size-group
+                            v-model:color="form.entrance_desc_color"
+                            v-model:size="form.entrance_desc_size"
+                            default-color="rgba(234, 126, 63, 1)"
+                            :type-list="['color', 'size']"
+                        ></color-text-size-group>
                     </el-form-item>
                     <el-form-item label="卡片圆角">
                         <slider v-model="form.entrance_radius" :min="0" :max="24"></slider>
@@ -127,23 +98,29 @@
                     <el-form-item label="卡片背景">
                         <mult-color-picker :value="form.entrance_color_list" :type="form.entrance_direction" @update:value="entrance_bg_event"></mult-color-picker>
                     </el-form-item>
-                    <el-form-item label="竖线颜色">
-                        <color-picker v-model="form.entrance_divider_v_color"></color-picker>
+                    <el-form-item label="竖线">
+                        <color-text-size-group
+                            v-model:color="form.entrance_divider_v_color"
+                            v-model:size="form.entrance_divider_v_width"
+                            slider-name="宽度"
+                            :type-list="['color', 'size']"
+                        >
+                            <el-form-item label="边距" :label-width="36" class="mb-0 w form-item-child-label">
+                                <margin :value="form.entrance_divider_v_margin"></margin>
+                            </el-form-item>
+                        </color-text-size-group>
                     </el-form-item>
-                    <el-form-item label="竖线宽度">
-                        <slider v-model="form.entrance_divider_v_width" :min="0" :max="20"></slider>
-                    </el-form-item>
-                    <el-form-item label="竖线边距">
-                        <margin :value="form.entrance_divider_v_margin"></margin>
-                    </el-form-item>
-                    <el-form-item label="横线颜色">
-                        <color-picker v-model="form.entrance_divider_h_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="横线高度">
-                        <slider v-model="form.entrance_divider_h_height" :min="0" :max="20"></slider>
-                    </el-form-item>
-                    <el-form-item label="横线边距">
-                        <margin :value="form.entrance_divider_h_margin"></margin>
+                    <el-form-item label="横线">
+                        <color-text-size-group
+                            v-model:color="form.entrance_divider_h_color"
+                            v-model:size="form.entrance_divider_h_height"
+                            slider-name="高度"
+                            :type-list="['color', 'size']"
+                        >
+                            <el-form-item label="边距" :label-width="36" class="mb-0 w form-item-child-label">
+                                <margin :value="form.entrance_divider_h_margin"></margin>
+                            </el-form-item>
+                        </color-text-size-group>
                     </el-form-item>
                 </card-container>
             </template>
@@ -153,7 +130,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { font_weight, old_margin } from '@/utils/common';
+import { old_margin } from '@/utils/common';
 /**
  * @description: 用户信息 （样式）
  * @param value{Object} 样式数据

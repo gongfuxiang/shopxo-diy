@@ -85,7 +85,7 @@
             <template v-if="form.theme === '4'">
                 <div class="divider-line"></div>
                 <card-container class="card-container">
-                    <div class="mb-12">右侧卡片</div>
+                    <div class="mb-12">右侧卡片设置</div>
                     <div class="tips mt-10 mb-20 size-12">最多添加 1 个，建议尺寸90*90px</div>
                     <div class="nav-list">
                         <drag :data="form.side_list" type="card" :space-col="27" @remove="side_remove" @on-sort="side_sort">

@@ -4,7 +4,7 @@
             <common-content-top :value="form.content_top"></common-content-top>
             <div class="divider-line"></div>
             <card-container class="mb-8">
-                <div class="mb-12">全部入口</div>
+                <div class="mb-12">全部入口设置</div>
                 <el-form-item label="显示入口">
                     <el-switch v-model="form.view_all_show" active-value="1" inactive-value="0"></el-switch>
                 </el-form-item>
@@ -32,7 +32,7 @@
             </card-container>
             <div class="divider-line"></div>
             <card-container class="card-container">
-                <div class="mb-12">状态入口</div>
+                <div class="mb-12">状态入口设置</div>
                 <div class="tips mt-10 mb-20 size-12">建议配置 4 个状态，图标尺寸 56*56；角标有数据才显示，样式在「样式」里配置</div>
                 <div class="nav-list">
                     <drag :data="form.status_list" type="card" :space-col="27" @remove="remove" @on-sort="on_sort">

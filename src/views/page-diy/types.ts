@@ -29,6 +29,7 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
             'my-service',
             'user-order-nav',
             'store-order-nav',
+            'line-nav',
             'nav-group',
             'notice',
             'title',
@@ -148,6 +149,7 @@ export const resolve_page_module_list = (
         list = ensure_module_item(list, { key: 'my-service', name: '我的服务' });
         list = ensure_module_item(list, { key: 'user-order-nav', name: '我的订单' });
         list = ensure_module_item(list, { key: 'store-order-nav', name: '门店订单' });
+        list = ensure_module_item(list, { key: 'line-nav', name: '横向入口' });
     }
     return list;
 };

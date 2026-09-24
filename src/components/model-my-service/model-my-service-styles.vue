@@ -2,7 +2,7 @@
     <div class="styles">
         <el-form :model="form" label-width="70">
             <card-container>
-                <div class="mb-12">内容区域</div>
+                <div class="mb-12">内容设置</div>
                 <el-form-item label="内容背景">
                     <background-common
                         v-model:color_list="form.content_color_list"
@@ -18,60 +18,88 @@
                 <el-form-item label="内边距">
                     <padding :value="form.content_padding"></padding>
                 </el-form-item>
+                <el-form-item v-if="title_show == '1'" label="标题">
+                    <color-text-size-group
+                        v-model:color="form.title_color"
+                        v-model:size="form.title_size"
+                        default-color="rgba(51, 51, 51, 1)"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
+                </el-form-item>
             </card-container>
-            <template v-if="title_show == '1'">
-                <div class="divider-line"></div>
-                <card-container>
-                    <div class="mb-12">标题设置</div>
-                    <el-form-item label="色值">
-                        <color-picker v-model="form.title_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="字号">
-                        <slider v-model="form.title_size" :min="12" :max="20"></slider>
-                    </el-form-item>
-                </card-container>
-            </template>
             <div class="divider-line"></div>
             <card-container>
                 <div class="mb-12">服务项设置</div>
-                <el-form-item label="文字颜色">
-                    <color-picker v-model="form.item_color"></color-picker>
+                <el-form-item label="文字">
+                    <color-text-size-group
+                        v-model:color="form.item_color"
+                        v-model:size="form.item_size"
+                        default-color="rgba(51, 51, 51, 1)"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
                 </el-form-item>
-                <el-form-item label="文字字号">
-                    <slider v-model="form.item_size" :min="10" :max="16"></slider>
-                </el-form-item>
-                <el-form-item label="图标颜色">
-                    <color-picker v-model="form.icon_color"></color-picker>
-                </el-form-item>
-                <el-form-item label="图标大小">
-                    <slider v-model="form.icon_size" :min="16" :max="48"></slider>
-                </el-form-item>
-                <el-form-item label="图标圆角">
-                    <slider v-model="form.icon_radius" :min="0" :max="24"></slider>
+                <el-form-item label="图标">
+                    <color-text-size-group
+                        v-model:color="form.icon_color"
+                        v-model:size="form.icon_size"
+                        default-color="rgba(51, 51, 51, 1)"
+                        slider-name="大小"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
                 </el-form-item>
                 <el-form-item label="内边距">
                     <padding :value="form.item_padding"></padding>
                 </el-form-item>
                 <template v-if="theme === '1' && arrow_show === '1'">
-                    <el-form-item label="箭头颜色">
-                        <color-picker v-model="form.arrow_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="箭头大小">
-                        <slider v-model="form.arrow_size" :min="10" :max="20"></slider>
+                    <el-form-item label="右侧图标">
+                        <color-text-size-group
+                            v-model:color="form.arrow_color"
+                            v-model:size="form.arrow_size"
+                            default-color="rgba(153, 153, 153, 1)"
+                            slider-name="大小"
+                            :type-list="['color', 'size']"
+                        ></color-text-size-group>
                     </el-form-item>
                 </template>
                 <template v-if="theme === '1'">
-                    <el-form-item label="分割线色">
-                        <color-picker v-model="form.divider_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="分割线高度">
-                        <slider v-model="form.divider_height" :min="0" :max="20"></slider>
-                    </el-form-item>
-                    <el-form-item label="分割线边距">
-                        <margin :value="form.divider_margin"></margin>
+                    <el-form-item label="横线">
+                        <color-text-size-group
+                            v-model:color="form.divider_color"
+                            v-model:size="form.divider_height"
+                            slider-name="高度"
+                            :type-list="['color', 'size']"
+                        >
+                            <el-form-item label="边距" :label-width="36" class="mb-0 w form-item-child-label">
+                                <margin :value="form.divider_margin"></margin>
+                            </el-form-item>
+                        </color-text-size-group>
                     </el-form-item>
                 </template>
             </card-container>
+            <template v-if="theme === '0' && display_style === 'slide'">
+                <div class="divider-line"></div>
+                <card-container>
+                    <div class="mb-12">轮播设置</div>
+                    <el-form-item label="自动轮播">
+                        <el-switch v-model="form.is_roll" active-value="1" inactive-value="0" />
+                    </el-form-item>
+                    <template v-if="form.is_roll == '1'">
+                        <el-form-item label="间隔时间">
+                            <slider v-model="form.interval_time" :min="1" :max="100"></slider>
+                        </el-form-item>
+                    </template>
+                    <el-form-item v-if="row === 1" label="滚动方式">
+                        <el-radio-group v-model="form.rolling_fashion">
+                            <el-radio value="translation">平移</el-radio>
+                            <el-radio value="cut-screen">切屏</el-radio>
+                        </el-radio-group>
+                    </el-form-item>
+                </card-container>
+                <div class="divider-line"></div>
+                <card-container>
+                    <carousel-indicator :value="form"></carousel-indicator>
+                </card-container>
+            </template>
         </el-form>
         <div class="divider-line"></div>
         <common-styles :value="form.common_style" @update:value="common_styles_update" />
@@ -97,12 +125,22 @@ const props = defineProps({
         type: String,
         default: '1',
     },
+    displayStyle: {
+        type: String,
+        default: 'fixed',
+    },
+    row: {
+        type: [Number, String],
+        default: 1,
+    },
 });
 
 const form = ref(props.value);
 const title_show = computed(() => String(props.titleShow ?? '1'));
 const theme = computed(() => String(props.theme ?? '0'));
 const arrow_show = computed(() => String(props.arrowShow ?? '1'));
+const display_style = computed(() => String(props.displayStyle ?? 'fixed'));
+const row = computed(() => Number(props.row) || 1);
 const valid_directions = ['90deg', '180deg', '45deg', '315deg'];
 if (!valid_directions.includes(form.value.content_direction)) {
     form.value.content_direction = '90deg';
@@ -130,14 +168,12 @@ const ensure_item_padding = () => {
     if (form.value.item_padding && typeof form.value.item_padding === 'object' && 'padding_top' in form.value.item_padding) {
         return;
     }
-    const g = typeof form.value.item_gap === 'number' ? form.value.item_gap : 16;
-    const half = Math.max(Math.round(g / 2), 0);
     form.value.item_padding = {
-        padding: g,
-        padding_top: g,
-        padding_bottom: g,
-        padding_left: half,
-        padding_right: half,
+        padding: 0,
+        padding_top: 10,
+        padding_bottom: 10,
+        padding_left: 0,
+        padding_right: 0,
     };
 };
 
@@ -156,9 +192,6 @@ if (form.value.item_size === undefined) {
 }
 if (form.value.icon_size === undefined) {
     form.value.icon_size = 28;
-}
-if (form.value.icon_radius === undefined) {
-    form.value.icon_radius = 0;
 }
 if (form.value.icon_color === undefined) {
     form.value.icon_color = 'rgba(51, 51, 51, 1)';
@@ -202,6 +235,48 @@ if (form.value.content_padding === undefined || typeof form.value.content_paddin
         padding_left: n,
         padding_right: n,
     };
+}
+if (form.value.is_roll === undefined) {
+    form.value.is_roll = '1';
+}
+if (form.value.interval_time === undefined) {
+    form.value.interval_time = 3;
+}
+if (form.value.rolling_fashion === undefined) {
+    form.value.rolling_fashion = 'translation';
+}
+if (form.value.is_show === undefined) {
+    form.value.is_show = '1';
+}
+if (form.value.indicator_style === undefined) {
+    form.value.indicator_style = 'dot';
+}
+if (form.value.indicator_new_location === undefined) {
+    form.value.indicator_new_location = 'bottom';
+}
+if (form.value.indicator_location === undefined) {
+    form.value.indicator_location = 'center';
+}
+if (form.value.indicator_size === undefined) {
+    form.value.indicator_size = 5;
+}
+if (form.value.indicator_bottom === undefined) {
+    form.value.indicator_bottom = 16;
+}
+if (!form.value.indicator_radius || typeof form.value.indicator_radius !== 'object') {
+    form.value.indicator_radius = {
+        radius: 4,
+        radius_top_left: 4,
+        radius_top_right: 4,
+        radius_bottom_left: 4,
+        radius_bottom_right: 4,
+    };
+}
+if (form.value.actived_color === undefined) {
+    form.value.actived_color = '#2A94FF';
+}
+if (form.value.color === undefined) {
+    form.value.color = '#DDDDDD';
 }
 </script>
 <style lang="scss" scoped>

@@ -37,10 +37,10 @@ export type OrderNavComData = {
         badge_size: number;
         /** 角标区域背景色 */
         badge_bg_color: string;
-        /** 全部入口左侧竖线 */
+        /** 全部入口左侧竖线（对齐用户信息入口竖线配置） */
         divider_color: string;
         divider_width: number;
-        divider_height: number;
+        divider_margin: marginStyle;
         content_color_list: color_list[];
         content_direction: string;
         content_radius: number;
@@ -73,7 +73,13 @@ const shared_style = () => ({
     badge_bg_color: '#ff3f3f',
     divider_color: 'rgba(238, 238, 238, 1)',
     divider_width: 1,
-    divider_height: 48,
+    divider_margin: {
+        margin: 0,
+        margin_top: 12,
+        margin_bottom: 12,
+        margin_left: 0,
+        margin_right: 0,
+    },
     content_color_list: [{ color: 'rgba(255, 255, 255, 1)', color_percentage: undefined }],
     content_direction: '90deg',
     content_radius: 8,

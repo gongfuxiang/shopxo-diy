@@ -1,80 +1,59 @@
 <template>
     <div class="styles">
         <el-form :model="form" label-width="70">
-            <card-container v-if="has_content_area">
-                <div class="mb-12">内容区域</div>
-                <el-form-item label="内容背景">
-                    <background-common
-                        v-model:color_list="form.content_color_list"
-                        v-model:direction="form.content_direction"
-                        v-model:img_style="form.content_background_img_style"
-                        v-model:img="form.content_background_img"
-                        @mult_color_picker_event="content_bg_event"
-                    />
+            <card-container v-if="has_content_area || show_title_style || show_desc_style || show_end_time_style || show_icon_style">
+                <div class="mb-12">内容设置</div>
+                <template v-if="has_content_area">
+                    <el-form-item label="内容背景">
+                        <background-common
+                            v-model:color_list="form.content_color_list"
+                            v-model:direction="form.content_direction"
+                            v-model:img_style="form.content_background_img_style"
+                            v-model:img="form.content_background_img"
+                            @mult_color_picker_event="content_bg_event"
+                        />
+                    </el-form-item>
+                    <el-form-item label="内容圆角">
+                        <slider v-model="form.banner_radius" :min="0" :max="24"></slider>
+                    </el-form-item>
+                    <el-form-item label="内边距">
+                        <padding v-model:value="form.content_padding"></padding>
+                    </el-form-item>
+                </template>
+                <el-form-item v-if="show_title_style" label="标题">
+                    <color-text-size-group
+                        v-model:color="form.title_color"
+                        v-model:size="form.title_size"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
                 </el-form-item>
-                <el-form-item label="内容圆角">
-                    <slider v-model="form.banner_radius" :min="0" :max="24"></slider>
+                <el-form-item v-if="show_desc_style" label="副文案">
+                    <color-text-size-group
+                        v-model:color="form.desc_color"
+                        v-model:size="form.desc_size"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
                 </el-form-item>
-                <el-form-item label="内边距">
-                    <padding v-model:value="form.content_padding"></padding>
+                <el-form-item v-if="show_end_time_style" label="结束时间">
+                    <color-text-size-group
+                        v-model:color="form.end_time_color"
+                        v-model:size="form.end_time_size"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
                 </el-form-item>
-            </card-container>
-            <div v-if="has_content_area && has_any_style_block" class="divider-line"></div>
-
-            <template v-if="show_title_style">
-                <card-container>
-                    <div class="mb-12">标题设置</div>
-                    <el-form-item label="色值">
-                        <color-picker v-model="form.title_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="字号">
-                        <slider v-model="form.title_size" :min="12" :max="20"></slider>
-                    </el-form-item>
-                </card-container>
-                <div v-if="show_desc_style || show_end_time_style || show_icon_style || show_button_style || show_progress_style || show_rules_style" class="divider-line"></div>
-            </template>
-
-            <template v-if="show_desc_style">
-                <card-container>
-                    <div class="mb-12">副文案</div>
-                    <el-form-item label="色值">
-                        <color-picker v-model="form.desc_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="字号">
-                        <slider v-model="form.desc_size" :min="10" :max="16"></slider>
-                    </el-form-item>
-                </card-container>
-                <div v-if="show_end_time_style || show_icon_style || show_button_style || show_progress_style || show_rules_style" class="divider-line"></div>
-            </template>
-
-            <template v-if="show_end_time_style">
-                <card-container>
-                    <div class="mb-12">结束时间</div>
-                    <el-form-item label="色值">
-                        <color-picker v-model="form.end_time_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="字号">
-                        <slider v-model="form.end_time_size" :min="10" :max="16"></slider>
-                    </el-form-item>
-                </card-container>
-                <div v-if="show_icon_style || show_button_style || show_progress_style || show_rules_style" class="divider-line"></div>
-            </template>
-
-            <template v-if="show_icon_style">
-                <card-container>
-                    <div class="mb-12">图标设置</div>
+                <template v-if="show_icon_style">
                     <el-form-item label="图标">
                         <color-picker v-model="form.icon_color"></color-picker>
                     </el-form-item>
-                    <el-form-item v-if="show_icon_bg_style" label="背景">
+                    <el-form-item v-if="show_icon_bg_style" label="图标背景">
                         <color-picker v-model="form.icon_bg_color"></color-picker>
                     </el-form-item>
                     <el-form-item v-if="show_icon_bg_style" label="背景圆角">
                         <slider v-model="form.icon_radius" :min="0" :max="50"></slider>
                     </el-form-item>
-                </card-container>
-                <div v-if="show_button_style || show_progress_style || show_rules_style" class="divider-line"></div>
-            </template>
+                </template>
+            </card-container>
+            <div v-if="(has_content_area || show_title_style || show_desc_style || show_end_time_style || show_icon_style) && (show_button_style || show_progress_style || show_rules_style)" class="divider-line"></div>
 
             <template v-if="show_button_style">
                 <card-container>
@@ -83,10 +62,11 @@
                         <color-picker v-model="form.button_bg_color"></color-picker>
                     </el-form-item>
                     <el-form-item label="文字">
-                        <color-picker v-model="form.button_text_color"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="字号">
-                        <slider v-model="form.button_size" :min="10" :max="16"></slider>
+                        <color-text-size-group
+                            v-model:color="form.button_text_color"
+                            v-model:size="form.button_size"
+                            :type-list="['color', 'size']"
+                        ></color-text-size-group>
                     </el-form-item>
                 </card-container>
                 <div v-if="show_progress_style || show_rules_style" class="divider-line"></div>
@@ -110,7 +90,7 @@
 
             <template v-if="show_rules_style">
                 <card-container>
-                    <div class="mb-12">规则入口</div>
+                    <div class="mb-12">规则入口设置</div>
                     <el-form-item label="文字">
                         <color-picker v-model="form.rules_color"></color-picker>
                     </el-form-item>

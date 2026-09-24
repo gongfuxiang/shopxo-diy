@@ -38,6 +38,10 @@
             <template v-else-if="value.key == 'store-order-nav'">
                 <model-order-nav-setting :type="radio" :value="value.com_data"></model-order-nav-setting>
             </template>
+            <!-- 横向入口 -->
+            <template v-else-if="value.key == 'line-nav'">
+                <model-line-nav-setting :type="radio" :value="value.com_data"></model-line-nav-setting>
+            </template>
             <!-- 文章列表 -->
             <template v-else-if="value.key == 'article-list'">
                 <model-article-list-setting :type="radio" :value="value.com_data"></model-article-list-setting>

@@ -6,6 +6,7 @@ import defaultSvip from '@/config/const/svip';
 import defaultMyService from '@/config/const/my-service';
 import defaultUserOrderNav from '@/config/const/user-order-nav';
 import defaultStoreOrderNav from '@/config/const/store-order-nav';
+import defaultLineNav from '@/config/const/line-nav';
 import defaultRowLine from '@/config/const/row-line';
 import defaultSearch from '@/config/const/search';
 import defaultNavGroup from '@/config/const/nav-group';
@@ -59,6 +60,7 @@ interface DefaultSettings {
     my_service: object;
     user_order_nav: object;
     store_order_nav: object;
+    line_nav: object;
     article_list: object;
     article_tabs: object;
     blog: object;
@@ -112,6 +114,7 @@ const defaultSettings: DefaultSettings = {
     my_service: defaultMyService,
     user_order_nav: defaultUserOrderNav,
     store_order_nav: defaultStoreOrderNav,
+    line_nav: defaultLineNav,
     article_list: defaultArticleList,
     article_tabs: defaultArticleTabs,
     blog: defaultBlogList,

@@ -18,6 +18,20 @@
                         <el-radio :value="5">五列</el-radio>
                     </el-radio-group>
                 </el-form-item>
+                <el-form-item v-if="form.theme === '0'" label="展示样式">
+                    <el-radio-group v-model="form.display_style">
+                        <el-radio value="fixed">固定显示</el-radio>
+                        <el-radio value="slide">分页滑动</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item v-if="form.theme === '0' && form.display_style === 'slide'" label="显示行数">
+                    <el-radio-group v-model="form.row">
+                        <el-radio :value="1">1行</el-radio>
+                        <el-radio :value="2">2行</el-radio>
+                        <el-radio :value="3">3行</el-radio>
+                        <el-radio :value="4">4行</el-radio>
+                    </el-radio-group>
+                </el-form-item>
             </card-container>
             <div class="divider-line"></div>
             <card-container class="mb-8">
@@ -28,8 +42,30 @@
                 <el-form-item v-if="form.title_show == '1'" label="标题">
                     <el-input v-model="form.title" placeholder="请输入标题" maxlength="12" show-word-limit clearable></el-input>
                 </el-form-item>
-                <el-form-item v-if="form.theme === '1'" label="右侧箭头">
-                    <el-switch v-model="form.arrow_show" active-value="1" inactive-value="0"></el-switch>
+                <el-form-item v-if="form.title_show == '1'" label="对齐">
+                    <el-radio-group v-model="form.title_align">
+                        <el-radio value="left">居左</el-radio>
+                        <el-radio value="center">居中</el-radio>
+                        <el-radio value="right">居右</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item v-if="form.theme === '1'" label="右侧图标" class="align-s">
+                    <el-row class="w">
+                        <el-col :span="24">
+                            <el-switch v-model="form.arrow_show" active-value="1" inactive-value="0"></el-switch>
+                        </el-col>
+                    </el-row>
+                    <el-row v-if="form.arrow_show == '1'" class="mt-10 w">
+                        <el-col :span="24">
+                            <upload
+                                v-model="form.arrow_img"
+                                v-model:icon-value="form.arrow_icon"
+                                is-icon
+                                :limit="1"
+                                size="50"
+                            ></upload>
+                        </el-col>
+                    </el-row>
                 </el-form-item>
             </card-container>
             <div class="divider-line"></div>
@@ -99,11 +135,26 @@ onMounted(() => {
     if (form.arrow_show === undefined) {
         form.arrow_show = '1';
     }
+    if (!Array.isArray(form.arrow_img)) {
+        form.arrow_img = [];
+    }
+    if (form.arrow_icon === undefined) {
+        form.arrow_icon = 'arrow-right';
+    }
     if (form.title === undefined) {
         form.title = '我的服务';
     }
+    if (form.title_align === undefined) {
+        form.title_align = 'left';
+    }
     if (form.column === undefined) {
         form.column = 4;
+    }
+    if (form.display_style === undefined) {
+        form.display_style = 'fixed';
+    }
+    if (form.row === undefined) {
+        form.row = 1;
     }
     if (isEmpty(form.service_list)) {
         form.service_list = [];

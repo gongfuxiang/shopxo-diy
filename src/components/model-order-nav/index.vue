@@ -21,8 +21,13 @@
                             <div v-if="item.title" class="text-line-1 tc" :style="item_style">{{ item.title }}</div>
                         </div>
                     </div>
+                    <div
+                        v-if="view_all_show === '1' && divider_width > 0"
+                        class="divider-v-wrap flex-shrink"
+                    >
+                        <div class="divider-v" :style="divider_style"></div>
+                    </div>
                     <div v-if="view_all_show === '1'" class="view-all flex-col align-c gap-6">
-                        <div v-if="divider_width > 0 && divider_height > 0" class="divider-v" :style="divider_style"></div>
                         <div class="icon-box flex-row align-c jc-c" :style="icon_box_style">
                             <image-empty
                                 v-if="view_all.img?.length > 0"
@@ -43,7 +48,8 @@
     </div>
 </template>
 <script setup lang="ts">
-import { common_styles_computer, common_img_computer, gradient_computer, padding_computer } from '@/utils';
+import { common_styles_computer, common_img_computer, gradient_computer, padding_computer, margin_computer } from '@/utils';
+import { old_margin } from '@/utils/common';
 
 const props = defineProps({
     value: {
@@ -65,7 +71,6 @@ const icon_box_style = ref('');
 const badge_style = ref('');
 const divider_style = ref('');
 const divider_width = ref(1);
-const divider_height = ref(48);
 
 /** DIY 预览：模拟端上「有数据才显示」，真实数量由接口决定 */
 const demo_badges = ['55', '99+', '', '16'];
@@ -107,9 +112,24 @@ watch(
             icon_box_style.value = `width:${icon_size.value}px;height:${icon_size.value}px;`;
             const badge_size = style.badge_size ?? 10;
             badge_style.value = `color:${style.badge_color || '#fff'};font-size:${badge_size}px;line-height:${badge_size + 6}px;background:${style.badge_bg_color || '#ff3f3f'};`;
-            divider_width.value = style.divider_width ?? 1;
-            divider_height.value = style.divider_height ?? 48;
-            divider_style.value = `width:${divider_width.value}px;height:${divider_height.value}px;background:${style.divider_color || 'rgba(238, 238, 238, 1)'};`;
+            const d_color = style.divider_color || 'rgba(238, 238, 238, 1)';
+            const d_width = style.divider_width == null || style.divider_width === '' ? 1 : Number(style.divider_width);
+            divider_width.value = Number.isFinite(d_width) ? d_width : 1;
+            let d_margin = style.divider_margin;
+            if (!d_margin || typeof d_margin !== 'object') {
+                const old_h = Number(style.divider_height);
+                const side = Number.isFinite(old_h) && old_h > 0 ? Math.max(0, Math.round((72 - old_h) / 2)) : 12;
+                d_margin = { ...old_margin, margin_top: side, margin_bottom: side };
+            }
+            const m = {
+                ...old_margin,
+                margin_top: d_margin.margin_top ?? 0,
+                margin_bottom: d_margin.margin_bottom ?? 0,
+                margin_left: 0,
+                margin_right: 0,
+                margin: 0,
+            };
+            divider_style.value = `width:${divider_width.value}px;flex:1;background:${d_color};${margin_computer(m)}`;
         }
     },
     { immediate: true, deep: true }
@@ -136,11 +156,13 @@ watch(
     position: relative;
     flex-shrink: 0;
 }
+.divider-v-wrap {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+}
 .divider-v {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    transform: translateY(-50%);
+    box-sizing: border-box;
 }
 .icon-box {
     position: relative;
