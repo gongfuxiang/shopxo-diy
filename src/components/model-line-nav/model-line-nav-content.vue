@@ -69,6 +69,16 @@ const props = defineProps({
 const form = reactive(props.value);
 if (!Array.isArray(form.nav_list)) {
     form.nav_list = [];
+} else {
+    form.nav_list.forEach((item: any) => {
+        if (!Array.isArray(item.img)) {
+            item.img = [];
+        }
+        // 无图时补已选中默认图标（写入数据，非展示兜底）
+        if (!item.icon && item.img.length === 0) {
+            item.icon = 'setup';
+        }
+    });
 }
 if (form.layout == null) {
     form.layout = 'left';
@@ -94,7 +104,8 @@ const add = () => {
         id: get_math(),
         title: '',
         img: [],
-        icon: '',
+        // 新增时默认选中图标并写入数据
+        icon: 'setup',
         link: {},
     });
 };

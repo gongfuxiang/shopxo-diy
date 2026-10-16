@@ -1,0 +1,213 @@
+<template>
+    <div :style="style_container">
+        <div :style="style_img_container">
+            <div class="goods-intro flex-col" :style="wrap_style">
+                <!-- 头部：长条/图片 + 标题，左中右对齐 -->
+                <div v-if="show_header" class="header" :style="header_box_style">
+                    <div class="header-inner flex-row align-c gap-6">
+                        <template v-if="show_title_bar">
+                            <span v-if="title_bar_type === 'line'" class="title-bar flex-shrink" :style="title_bar_style"></span>
+                            <template v-else>
+                                <image-empty
+                                    v-if="title_bar_img"
+                                    v-model="title_bar_img"
+                                    fit="contain"
+                                    class="title-bar-img flex-shrink"
+                                    :style="title_bar_img_style"
+                                    :error-img-style="title_bar_img_error_style"
+                                ></image-empty>
+                                <icon
+                                    v-else-if="title_bar_icon"
+                                    :name="title_bar_icon"
+                                    :size="String(title_bar_size)"
+                                    :color="title_bar_icon_color"
+                                    class="flex-shrink"
+                                ></icon>
+                            </template>
+                        </template>
+                        <span v-if="title_show === '1'" class="fw-b flex-shrink" :style="title_style">{{ title_text }}</span>
+                    </div>
+                </div>
+
+                <!-- 对齐 CRMEB：DIY 无业务内容，仅占位提示；真实详情由后台下发 -->
+                <div class="body flex-col align-c jc-c" :style="body_style">
+                    <div class="tip" :style="tip_style">此模块暂无内容设置，仅支持通用样式设置</div>
+                    <div class="tip sub" :style="tip_sub_style">商品详情正文由后台商品数据下发</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+<script setup lang="ts">
+import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer } from '@/utils';
+import { old_padding, ensure_module_outer_padding } from '@/utils/common';
+import { normalize_goods_intro_content } from '@/config/const/goods-intro';
+
+const props = defineProps({
+    value: {
+        type: Object,
+        default: () => ({}),
+    },
+});
+
+const title_text = ref('商品详情');
+const title_show = ref('1');
+const header_align = ref('left');
+const title_bar_show = ref('1');
+const title_bar_type = ref('line');
+const title_bar_img = ref<any>(null);
+const title_bar_icon = ref('');
+const title_bar_size = ref(14);
+const title_bar_icon_color = ref('rgba(255, 77, 99, 1)');
+const title_bar_img_style = ref('');
+const title_bar_img_error_style = ref('width:60%;');
+
+const style_container = ref('');
+const style_img_container = ref('');
+const wrap_style = ref('');
+const header_box_style = ref('');
+const body_style = ref('');
+const title_bar_style = ref('');
+const title_style = ref('');
+const tip_style = ref('');
+const tip_sub_style = ref('');
+
+const show_title_bar = computed(() => title_bar_show.value === '1');
+const show_header = computed(() => show_title_bar.value || title_show.value === '1');
+
+const align_justify = (align: string) => {
+    if (align === 'center') return 'center';
+    if (align === 'right') return 'flex-end';
+    return 'flex-start';
+};
+
+watch(
+    () => [
+        props.value?.content?.title_text,
+        props.value?.content?.title_show,
+        props.value?.content?.header_align,
+        props.value?.content?.title_bar_show,
+        props.value?.content?.title_bar_type,
+        props.value?.content?.title_bar_icon,
+        props.value?.content?.title_bar_img,
+        props.value?.style,
+    ],
+    () => {
+        const newVal = props.value;
+        const content = newVal?.content;
+        const style = newVal?.style;
+        if (content) {
+            normalize_goods_intro_content(content);
+            title_text.value = String(content.title_text || '商品详情');
+            title_show.value = String(content.title_show ?? '1') === '0' ? '0' : '1';
+            header_align.value = ['left', 'center', 'right'].includes(String(content.header_align))
+                ? String(content.header_align)
+                : 'left';
+            title_bar_show.value = String(content.title_bar_show ?? '1') === '1' ? '1' : '0';
+            title_bar_type.value = content.title_bar_type === 'img-icon' ? 'img-icon' : 'line';
+            title_bar_icon.value = String(content.title_bar_icon || '');
+            title_bar_img.value =
+                Array.isArray(content.title_bar_img) && content.title_bar_img.length > 0 ? content.title_bar_img[0] : null;
+        }
+        if (style) {
+            const common_view = ensure_module_outer_padding(style.common_style, 10);
+            style_container.value = common_styles_computer(common_view);
+            style_img_container.value = common_img_computer(common_view);
+
+            const radius = style.content_radius ?? 10;
+            const header_gap = Number(style.header_gap);
+            const gap_val = Number.isFinite(header_gap) ? header_gap : 0;
+
+            const color_list = style.content_color_list || [];
+            const has_card_bg = Array.isArray(color_list) && color_list.some((c: color_list) => !!c?.color);
+            // 清掉卡片底色则不铺色，避免清空后仍强制白色
+            const card_bg = has_card_bg
+                ? gradient_computer({
+                      color_list,
+                      direction: style.content_direction || '90deg',
+                  })
+                : '';
+            const card_bg_img = background_computer({
+                background_img: style.content_background_img || [],
+                background_img_style: style.content_background_img_style || '2',
+            });
+            wrap_style.value = `${card_bg}${card_bg_img}border-radius:${radius}px;overflow:hidden;gap:${gap_val}px;`;
+
+            const header_pad =
+                style.header_padding && typeof style.header_padding === 'object'
+                    ? style.header_padding
+                    : {
+                          ...old_padding,
+                          padding: 12,
+                          padding_top: 14,
+                          padding_bottom: 10,
+                          padding_left: 14,
+                          padding_right: 14,
+                      };
+            const header_bg_css = style.header_bg ? `background:${style.header_bg};` : '';
+            header_box_style.value = `${header_bg_css}${padding_computer(header_pad)}box-sizing:border-box;display:flex;justify-content:${align_justify(header_align.value)};`;
+
+            const body_pad =
+                style.content_padding && typeof style.content_padding === 'object'
+                    ? style.content_padding
+                    : {
+                          ...old_padding,
+                          padding: 20,
+                          padding_top: 24,
+                          padding_bottom: 24,
+                          padding_left: 16,
+                          padding_right: 16,
+                      };
+            body_style.value = `${padding_computer(body_pad)}box-sizing:border-box;min-height:72px;`;
+
+            const title_size = Number(style.title_size) || 15;
+            const bar_size = Number(style.title_bar_size) || 14;
+            title_bar_size.value = bar_size;
+            title_bar_icon_color.value = style.title_bar_icon_color || style.title_bar_color || 'rgba(255,77,99,1)';
+            const bar_c1 = style.title_bar_color || 'rgba(255,77,99,1)';
+            const bar_c2 = style.title_bar_color_end || '';
+            const bar_bg = bar_c2 ? `linear-gradient(180deg, ${bar_c1}, ${bar_c2})` : bar_c1;
+            title_bar_style.value = `background:${bar_bg};height:${Math.max(bar_size, Math.round(title_size * 0.95))}px;`;
+            title_bar_img_style.value = `width:${bar_size}px;height:${bar_size}px;`;
+            title_bar_img_error_style.value = `width:${Math.max(8, Math.round(bar_size * 0.6))}px;`;
+            title_style.value = `color:${style.title_color || '#333'};font-size:${title_size}px;font-weight:${style.title_weight || 'bold'};`;
+
+            const tip_size = Number(style.tip_size) || 13;
+            const tip_color = style.tip_color || 'rgba(153,153,153,1)';
+            tip_style.value = `color:${tip_color};font-size:${tip_size}px;text-align:center;line-height:1.6;`;
+            tip_sub_style.value = `color:${tip_color};font-size:${Math.max(11, tip_size - 1)}px;text-align:center;line-height:1.5;opacity:0.85;margin-top:4px;`;
+        }
+    },
+    { immediate: true, deep: true }
+);
+</script>
+<style lang="scss" scoped>
+.goods-intro {
+    width: 100%;
+    box-sizing: border-box;
+}
+.header {
+    width: 100%;
+    box-sizing: border-box;
+}
+.header-inner {
+    max-width: 100%;
+}
+.title-bar {
+    width: 3px;
+    border-radius: 2px;
+    align-self: center;
+}
+.title-bar-img {
+    display: block;
+    overflow: hidden;
+    align-self: center;
+}
+.body {
+    width: 100%;
+    box-sizing: border-box;
+}
+.tip {
+    width: 100%;
+}
+</style>

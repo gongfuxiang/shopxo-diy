@@ -52,7 +52,7 @@
                 <el-form-item v-if="form.theme === '1'" label="右侧图标" class="align-s">
                     <el-row class="w">
                         <el-col :span="24">
-                            <el-switch v-model="form.arrow_show" active-value="1" inactive-value="0"></el-switch>
+                            <el-switch v-model="form.arrow_show" active-value="1" inactive-value="0" @change="arrow_show_change"></el-switch>
                         </el-col>
                     </el-row>
                     <el-row v-if="form.arrow_show == '1'" class="mt-10 w">
@@ -76,13 +76,24 @@
                     <drag :data="form.service_list" type="card" :space-col="27" @remove="remove" @on-sort="on_sort">
                         <template #default="{ row }">
                             <div class="flex-1 flex-col gap-10">
-                                <div class="flex-row align-c jc-c w h is-newline">
-                                    <upload v-model="row.img" v-model:icon-value="row.icon" is-icon :limit="1" size="72"></upload>
+                                <div class="flex-row align-c jc-c w h is-newline gap-20">
+                                    <div class="service-upload flex-shrink">
+                                        <upload v-model="row.img" v-model:icon-value="row.icon" is-icon :limit="1" size="72"></upload>
+                                    </div>
                                     <div class="flex-col flex-1 jc-c gap-20">
-                                        <el-form-item label="标题" class="mb-0" label-width="50">
+                                        <el-form-item label="标题" class="mb-0 form-label-nowrap" label-width="70">
                                             <el-input v-model="row.title" placeholder="请输入标题" maxlength="10" show-word-limit clearable></el-input>
                                         </el-form-item>
-                                        <el-form-item label="链接" class="w mb-0" label-width="50">
+                                        <el-form-item v-if="form.theme === '1'" label="右侧文案" class="mb-0 form-label-nowrap" label-width="70">
+                                            <el-input
+                                                v-model="row.right_text"
+                                                placeholder="箭头左侧，可空"
+                                                maxlength="12"
+                                                show-word-limit
+                                                clearable
+                                            ></el-input>
+                                        </el-form-item>
+                                        <el-form-item label="链接" class="w mb-0 form-label-nowrap" label-width="70">
                                             <url-value v-model="row.link"></url-value>
                                         </el-form-item>
                                     </div>
@@ -119,10 +130,24 @@ const add = () => {
     form.service_list.push({
         id: get_math(),
         title: '服务标题',
+        right_text: '',
         img: [],
         icon: 'setup',
         link: {},
     });
+};
+
+const arrow_show_change = (val: string | number | boolean | undefined) => {
+    form.arrow_show = String(val) === '1' ? '1' : '0';
+    if (form.arrow_show !== '1') {
+        return;
+    }
+    if (!Array.isArray(form.arrow_img)) {
+        form.arrow_img = [];
+    }
+    if (form.arrow_img.length === 0 && !form.arrow_icon) {
+        form.arrow_icon = 'arrow-right';
+    }
 };
 
 onMounted(() => {
@@ -138,7 +163,8 @@ onMounted(() => {
     if (!Array.isArray(form.arrow_img)) {
         form.arrow_img = [];
     }
-    if (form.arrow_icon === undefined) {
+    // 箭头开启且无图时，写入已选中默认图标
+    if (form.arrow_show == '1' && (!Array.isArray(form.arrow_img) || form.arrow_img.length === 0) && !form.arrow_icon) {
         form.arrow_icon = 'arrow-right';
     }
     if (form.title === undefined) {
@@ -160,11 +186,15 @@ onMounted(() => {
         form.service_list = [];
     } else {
         form.service_list.forEach((item: any) => {
-            if (item.icon === undefined) {
-                item.icon = '';
-            }
             if (!Array.isArray(item.img)) {
                 item.img = [];
+            }
+            // 无图时补已选中默认图标（写入数据，非展示兜底）
+            if (!item.icon && item.img.length === 0) {
+                item.icon = 'setup';
+            }
+            if (item.right_text === undefined) {
+                item.right_text = '';
             }
         });
     }
@@ -176,5 +206,29 @@ onMounted(() => {
 }
 .tips {
     color: $cr-info-dark;
+}
+.service-upload {
+    :deep(> .flex-col.h) {
+        height: auto;
+        justify-content: center;
+    }
+    :deep(.upload-btn) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    :deep(.upload-btn .flex-col) {
+        gap: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+}
+.form-label-nowrap {
+    :deep(.el-form-item__label) {
+        white-space: nowrap;
+        line-height: 32px;
+    }
 }
 </style>

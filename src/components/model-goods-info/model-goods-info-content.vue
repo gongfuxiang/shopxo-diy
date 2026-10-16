@@ -1,0 +1,127 @@
+<template>
+    <div class="content">
+        <el-form :model="form" label-width="70" class="m-h">
+            <common-content-top :value="form.content_top"></common-content-top>
+            <div class="divider-line"></div>
+            <card-container class="mb-8">
+                <div class="mb-12">选择风格</div>
+                <div class="tips mb-12">价格、规格、标签等由后台下发，此处仅选择展示风格；主图始终显示</div>
+                <el-form-item label="风格">
+                    <el-radio-group v-model="form.theme" @change="theme_change">
+                        <el-radio v-for="item in theme_list" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+            </card-container>
+            <div class="divider-line"></div>
+            <card-container class="mb-8">
+                <div class="mb-12">展示设置</div>
+                <el-form-item label="是否显示">
+                    <el-checkbox-group v-model="form.field_show">
+                        <el-checkbox v-for="item in field_list" :key="item.value" :value="item.value">{{ item.name }}</el-checkbox>
+                    </el-checkbox-group>
+                </el-form-item>
+            </card-container>
+        </el-form>
+    </div>
+</template>
+<script setup lang="ts">
+import {
+    goods_info_retail_fields,
+    goods_info_wholesale_fields,
+    goods_info_retail_field_show,
+    goods_info_wholesale_field_show,
+} from '@/config/const/goods-info';
+
+const props = defineProps({
+    value: {
+        type: Object,
+        default: () => ({}),
+    },
+    styles: {
+        type: Object,
+        default: () => ({}),
+    },
+});
+
+const form = reactive(props.value);
+
+const theme_list = [
+    { name: '样式一', value: '0' },
+    { name: '样式二', value: '1' },
+    { name: '样式三', value: '2' },
+    { name: '样式四', value: '3' },
+    { name: '样式五', value: '4' },
+];
+
+const is_wholesale = computed(() => String(form.theme) === '4');
+const field_list = computed(() => (is_wholesale.value ? goods_info_wholesale_fields : goods_info_retail_fields));
+
+if (form.theme == null) {
+    form.theme = '0';
+}
+const allowed_fields = () =>
+    new Set((String(form.theme) === '4' ? goods_info_wholesale_fields : goods_info_retail_fields).map((i) => i.value));
+const default_fields = () =>
+    String(form.theme) === '4' ? [...goods_info_wholesale_field_show] : [...goods_info_retail_field_show];
+
+// 仅未初始化时给默认全选；空数组表示全部不显示
+// 若已存字段与当前风格完全不匹配（如零售字段+批发风格），回退为当前风格默认
+if (!Array.isArray(form.field_show)) {
+    form.field_show = default_fields();
+} else if (form.field_show.length > 0) {
+    const allow = allowed_fields();
+    const filtered = form.field_show.map(String).filter((k) => allow.has(k));
+    form.field_show = filtered.length > 0 || form.field_show.every((k) => allow.has(String(k))) ? filtered : default_fields();
+}
+
+/** v-model 先于 @change 更新，需单独记录上一风格 */
+const last_theme = ref(String(form.theme ?? '0'));
+
+const theme_change = (val: string | number | boolean | undefined) => {
+    const prev = last_theme.value;
+    const next = String(val ?? '0');
+    form.theme = next;
+    last_theme.value = next;
+    form.field_show = next === '4' ? [...goods_info_wholesale_field_show] : [...goods_info_retail_field_show];
+    if (!(props.styles && typeof props.styles === 'object')) {
+        return;
+    }
+    const s = props.styles as any;
+    // 仅零售↔批发切换时重置主题色，同组风格切换保留用户已配颜色
+    const crossed = (prev === '4') !== (next === '4');
+    if (crossed) {
+        if (next === '4') {
+            Object.assign(s, {
+                accent_color: 'rgba(255, 140, 50, 1)',
+                price_color: 'rgba(255, 140, 50, 1)',
+                discount_color: 'rgba(255, 140, 50, 1)',
+                member_tag_bg: 'rgba(255, 140, 50, 1)',
+                coupon_bg: 'rgba(255, 140, 50, 1)',
+            });
+        } else {
+            Object.assign(s, {
+                accent_color: 'rgba(255, 77, 79, 1)',
+                price_label_color: 'rgba(255, 77, 79, 1)',
+                price_color: 'rgba(255, 77, 79, 1)',
+                tag_color: 'rgba(255, 77, 79, 1)',
+                tag_border_color: 'rgba(255, 77, 79, 1)',
+                sku_active_color: 'rgba(255, 77, 79, 1)',
+                sku_count_color: 'rgba(255, 77, 79, 1)',
+            });
+        }
+    }
+    if (next === '1' && s.sku_bg_color == null) {
+        s.sku_bg_color = 'rgba(245, 245, 245, 1)';
+    }
+};
+</script>
+<style lang="scss" scoped>
+.content {
+    width: 100%;
+}
+.tips {
+    color: #bbb;
+    font-size: 11px;
+    line-height: 1.5;
+}
+</style>

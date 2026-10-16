@@ -84,7 +84,7 @@
                     <!-- 页面设置 -->
                     <page-settings :show-page="page_data.show_tabs == '1'" :page-data="page_data" :scoll-top="scoll_top" @page_settings="page_settings"></page-settings>
                     <div class="model-wall" :style="`margin-top: ${top_margin}px;`">
-                        <div class="model-wall-content" :style="`padding-top:${top_padding}px;padding-bottom:${bottom_navigation_show ? footer_nav_counter_store.padding_footer : 0}px;`">
+                        <div class="model-wall-content" :style="`padding-top:${top_padding}px;padding-bottom:${show_bottom_bar ? footer_nav_counter_store.padding_footer : 0}px;`">
                             <div-content :diy-data="tabs_data" :show-model-border="show_model_border" :is-tabs="true" :main-content-style="main_content_style" :outer-container-padding="outer_container_padding" @on_choose="set_tabs_event(true)" @del="del"></div-content>
                             <div v-if="tabs_data.length > 0" class="seat"></div>
                             <template v-if="(tabs_data.length > 0 && tabs_data[0].com_data.content.tabs_active_index == 0) || (tabs_data.length == 0)">
@@ -114,9 +114,20 @@
                     </div>
                     <!-- <div class="seat"></div> -->
                 </div>
-                <!-- 底部区域 -->
-                <div v-if="bottom_navigation_show" class="model-bottom">
-                    <footer-nav :show-footer="footer_nav.show_tabs == '1'" :footer-data="footer_nav.com_data" @footer-nav="footer_nav_event"></footer-nav>
+                <!-- 底部区域：商品详情为操作栏；其它页为底部导航（个人中心不展示） -->
+                <div v-if="show_bottom_bar" class="model-bottom">
+                    <goods-bottom-nav
+                        v-if="is_goods_bottom_nav"
+                        :show-footer="footer_nav.show_tabs == '1'"
+                        :footer-data="footer_nav.com_data"
+                        @footer-nav="footer_nav_event"
+                    ></goods-bottom-nav>
+                    <footer-nav
+                        v-else
+                        :show-footer="footer_nav.show_tabs == '1'"
+                        :footer-data="footer_nav.com_data"
+                        @footer-nav="footer_nav_event"
+                    ></footer-nav>
                 </div>
             </div>
         </div>
@@ -126,10 +137,13 @@
 import { background_computer, get_math, gradient_computer } from '@/utils';
 import { cloneDeep, isEmpty } from 'lodash';
 import { SortableEvent, VueDraggable } from 'vue-draggable-plus';
+import { useRoute } from 'vue-router';
 import defaultSettings from './index';
 import { footerNavCounterStore, commonStore } from '@/store';
+import { resolve_page_diy_type } from '@/views/page-diy/types';
 const footer_nav_counter_store = footerNavCounterStore();
 const common_store = commonStore();
+const route = useRoute();
 const app = getCurrentInstance();
 const props = defineProps({
     diyData: {
@@ -153,6 +167,15 @@ const props = defineProps({
         type: Array as PropType<any[]>,
         default: undefined,
     },
+});
+
+/** 路由是否带专用 DIY 页类型（个人中心 / 商品详情） */
+const page_diy_type = computed(() => {
+    const raw = route.meta?.pageType;
+    if (raw === 'user-center' || raw === 'goods-detail') {
+        return resolve_page_diy_type(raw);
+    }
+    return '';
 });
 
 const common_store_config = computed(() => common_store.common.config);
@@ -183,6 +206,26 @@ const diy_data = ref(props.diyData);
 const tabs_data = ref(props.tabsData);
 const page_data = ref(props.header);
 const footer_nav = ref(props.footer);
+const top_padding = ref(90);
+const top_margin = ref(0);
+const content_style = ref('');
+const content_img_style = ref('');
+const main_content_style = ref('');
+const outer_container_padding = ref(0);
+const bottom_navigation_show = ref(true);
+const is_goods_bottom_nav = computed(
+    () => page_diy_type.value === 'goods-detail' || footer_nav.value?.key === 'goods-bottom-nav'
+);
+/** 个人中心关闭底栏；商品详情固定操作栏；其它页跟页面设置开关 */
+const show_bottom_bar = computed(() => {
+    if (page_diy_type.value === 'user-center') {
+        return false;
+    }
+    if (is_goods_bottom_nav.value) {
+        return true;
+    }
+    return bottom_navigation_show.value;
+});
 // 监听
 watch(
     () => props.diyData,
@@ -212,13 +255,6 @@ watch(
     },
     { deep: true }
 );
-const top_padding = ref(90);
-const top_margin = ref(0);
-const content_style = ref('');
-const content_img_style = ref('');
-const main_content_style = ref('');
-const outer_container_padding = ref(0);
-const bottom_navigation_show = ref(true);
 // 更新数据第一个的安全距离
 const set_padding_top_value = () => {
     if (tabs_data.value.length > 0) {

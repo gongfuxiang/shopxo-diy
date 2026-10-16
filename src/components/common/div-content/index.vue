@@ -58,6 +58,45 @@
             <template v-else-if="item.key == 'line-nav'">
                 <model-line-nav :key="item.com_data" :value="item.com_data"></model-line-nav>
             </template>
+            <!-- 签到 -->
+            <template v-else-if="item.key == 'sign-in'">
+                <model-sign-in :key="item.com_data" :value="item.com_data"></model-sign-in>
+            </template>
+            <!-- 商品主图 -->
+            <template v-else-if="item.key == 'goods-hero'">
+                <model-goods-hero :key="item.com_data" :value="item.com_data"></model-goods-hero>
+            </template>
+            <!-- 商品信息 -->
+            <template v-else-if="item.key == 'goods-info'">
+                <model-goods-info :key="item.com_data" :value="item.com_data"></model-goods-info>
+            </template>
+            <template v-else-if="item.key == 'goods-sku'">
+                <model-goods-sku :key="item.com_data" :value="item.com_data"></model-goods-sku>
+            </template>
+            <template v-else-if="item.key == 'goods-price'">
+                <model-goods-price :key="item.com_data" :value="item.com_data"></model-goods-price>
+            </template>
+            <template v-else-if="item.key == 'paid-member'">
+                <model-paid-member :key="item.com_data" :value="item.com_data"></model-paid-member>
+            </template>
+            <template v-else-if="item.key == 'goods-service'">
+                <model-goods-service :key="item.com_data" :value="item.com_data"></model-goods-service>
+            </template>
+            <template v-else-if="item.key == 'goods-comment'">
+                <model-goods-comment :key="item.com_data" :value="item.com_data"></model-goods-comment>
+            </template>
+            <template v-else-if="item.key == 'goods-tips'">
+                <model-goods-tips :key="item.com_data" :value="item.com_data"></model-goods-tips>
+            </template>
+            <template v-else-if="item.key == 'goods-qa'">
+                <model-goods-qa
+                    :key="`${item.id}-qa-${item.com_data?.content?.header_theme}-${item.com_data?.content?.list_theme}`"
+                    :value="item.com_data"
+                ></model-goods-qa>
+            </template>
+            <template v-else-if="item.key == 'goods-intro'">
+                <model-goods-intro :key="item.com_data" :value="item.com_data"></model-goods-intro>
+            </template>
             <!-- 文章列表 -->
             <template v-else-if="item.key == 'article-list'">
                 <model-article-list :key="item.com_data" :value="item.com_data"></model-article-list>

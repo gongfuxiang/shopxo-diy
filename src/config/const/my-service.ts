@@ -5,6 +5,8 @@ import commonTop from './common-top';
 export type MyServiceItem = {
     id: string;
     title: string;
+    /** 列表风格：箭头左侧文案，每项单独设置 */
+    right_text: string;
     img: uploadList[];
     icon: string;
     link: object;
@@ -46,6 +48,9 @@ interface DefaultMyService {
         item_padding: paddingStyle;
         arrow_color: string;
         arrow_size: number;
+        /** 列表风格：箭头左侧文案统一样式 */
+        right_text_color: string;
+        right_text_size: number;
         divider_color: string;
         /** 列表分割线高度（厚度） */
         divider_height: number;
@@ -84,6 +89,7 @@ const default_list = (): MyServiceItem[] =>
     default_titles.map((title, index) => ({
         id: get_math(),
         title,
+        right_text: '',
         img: [],
         icon: default_icons[index] || 'setup',
         link: {},
@@ -122,6 +128,8 @@ const defaultMyService: DefaultMyService = {
         },
         arrow_color: 'rgba(153, 153, 153, 1)',
         arrow_size: 12,
+        right_text_color: 'rgba(153, 153, 153, 1)',
+        right_text_size: 12,
         divider_color: 'rgba(240, 240, 240, 1)',
         divider_height: 1,
         divider_margin: {

@@ -36,7 +36,7 @@
                                                     class="service-img"
                                                     :error-img-style="`width:${icon_size}px;height:${icon_size}px;`"
                                                 ></image-empty>
-                                                <icon v-else :name="item.icon || 'setup'" :size="String(icon_size)" :color="icon_color"></icon>
+                                                <icon v-else-if="item.icon" :name="item.icon" :size="String(icon_size)" :color="icon_color"></icon>
                                             </div>
                                             <div class="text-line-1 tc w" :style="item_style">{{ item.title || '服务' }}</div>
                                         </div>
@@ -53,7 +53,7 @@
                                         class="service-img"
                                         :error-img-style="`width:${icon_size}px;height:${icon_size}px;`"
                                     ></image-empty>
-                                    <icon v-else :name="item.icon || 'setup'" :size="String(icon_size)" :color="icon_color"></icon>
+                                    <icon v-else-if="item.icon" :name="item.icon" :size="String(icon_size)" :color="icon_color"></icon>
                                 </div>
                                 <div class="text-line-1 tc w" :style="item_style">{{ item.title || '服务' }}</div>
                             </div>
@@ -63,7 +63,7 @@
                     <!-- 样式二：列表（一行一个 + 分割线） -->
                     <div v-else-if="theme === '1' && service_list.length > 0" class="service-list">
                         <template v-for="(item, index) in service_list" :key="item.id || index">
-                            <div class="service-list-item flex-row align-c jc-sb" :style="item_padding_style">
+                            <div class="service-list-item flex-row align-c jc-sb gap-8" :style="item_padding_style">
                                 <div class="flex-row align-c gap-12 oh flex-1">
                                     <div class="service-icon flex-row align-c jc-c flex-shrink" :style="icon_box_style">
                                         <image-empty
@@ -72,17 +72,20 @@
                                             class="service-img"
                                             :error-img-style="`width:${icon_size}px;height:${icon_size}px;`"
                                         ></image-empty>
-                                        <icon v-else :name="item.icon || 'setup'" :size="String(icon_size)" :color="icon_color"></icon>
+                                        <icon v-else-if="item.icon" :name="item.icon" :size="String(icon_size)" :color="icon_color"></icon>
                                     </div>
                                     <div class="text-line-1" :style="item_style">{{ item.title || '服务' }}</div>
                                 </div>
-                                <div v-if="arrow_show === '1'" class="arrow-icon flex-row align-c jc-c flex-shrink" :style="arrow_box_style">
-                                    <image-empty
-                                        v-if="arrow_img?.length > 0"
-                                        v-model="arrow_img[0]"
-                                        :error-img-style="`width:${arrow_size}px;height:${arrow_size}px;`"
-                                    ></image-empty>
-                                    <icon v-else :name="arrow_icon || 'arrow-right'" :size="String(arrow_size)" :color="arrow_color"></icon>
+                                <div class="flex-row align-c gap-4 flex-shrink">
+                                    <div v-if="item.right_text" class="text-line-1 right-text" :style="right_text_style">{{ item.right_text }}</div>
+                                    <div v-if="arrow_show === '1'" class="arrow-icon flex-row align-c jc-c flex-shrink" :style="arrow_box_style">
+                                        <image-empty
+                                            v-if="arrow_img?.length > 0"
+                                            v-model="arrow_img[0]"
+                                            :error-img-style="`width:${arrow_size}px;height:${arrow_size}px;`"
+                                        ></image-empty>
+                                        <icon v-else-if="arrow_icon" :name="arrow_icon" :size="String(arrow_size)" :color="arrow_color"></icon>
+                                    </div>
                                 </div>
                             </div>
                             <div v-if="index < service_list.length - 1" class="service-divider" :style="divider_style"></div>
@@ -154,6 +157,7 @@ const arrow_icon = ref('arrow-right');
 const arrow_color = ref('rgba(153, 153, 153, 1)');
 const arrow_size = ref(12);
 const arrow_box_style = ref('');
+const right_text_style = ref('');
 const style_container = ref('');
 const style_img_container = ref('');
 const content_bg_style = ref('');
@@ -270,8 +274,21 @@ watch(
             row.value = Number(content.row) || 1;
             arrow_show.value = String(content.arrow_show ?? '1');
             arrow_img.value = Array.isArray(content.arrow_img) ? content.arrow_img : [];
-            arrow_icon.value = content.arrow_icon || 'arrow-right';
-            service_list.value = Array.isArray(content.service_list) ? content.service_list : [];
+            // 箭头开启且无图时，保证数据里已选中默认图标
+            if (arrow_show.value === '1' && arrow_img.value.length === 0 && !content.arrow_icon) {
+                content.arrow_icon = 'arrow-right';
+            }
+            arrow_icon.value = content.arrow_icon || '';
+            const list = Array.isArray(content.service_list) ? content.service_list : [];
+            list.forEach((item: any) => {
+                if (!Array.isArray(item.img)) {
+                    item.img = [];
+                }
+                if (!item.icon && item.img.length === 0) {
+                    item.icon = 'setup';
+                }
+            });
+            service_list.value = list;
         }
         if (new_style) {
             style_container.value = common_styles_computer(new_style.common_style);
@@ -287,11 +304,15 @@ watch(
                           padding_left: typeof new_style.content_padding === 'number' ? new_style.content_padding : 14,
                           padding_right: typeof new_style.content_padding === 'number' ? new_style.content_padding : 14,
                       };
-            content_bg_style.value =
-                gradient_computer({
-                    color_list: new_style.content_color_list || [{ color: '#fff', color_percentage: undefined }],
-                    direction: new_style.content_direction || '90deg',
-                }) + `border-radius:${radius}px;overflow:hidden;`;
+            const color_list = new_style.content_color_list || [];
+            const has_bg = Array.isArray(color_list) && color_list.some((c: color_list) => !!c?.color);
+            const bg = has_bg
+                ? gradient_computer({
+                      color_list,
+                      direction: new_style.content_direction || '90deg',
+                  })
+                : '';
+            content_bg_style.value = `${bg}border-radius:${radius}px;overflow:hidden;`;
             const bg_img = background_computer({
                 background_img: new_style.content_background_img || [],
                 background_img_style: new_style.content_background_img_style || '0',
@@ -305,6 +326,7 @@ watch(
             arrow_color.value = new_style.arrow_color || 'rgba(153, 153, 153, 1)';
             arrow_size.value = new_style.arrow_size ?? 12;
             arrow_box_style.value = `width:${arrow_size.value}px;height:${arrow_size.value}px;`;
+            right_text_style.value = `color:${new_style.right_text_color || 'rgba(153, 153, 153, 1)'};font-size:${new_style.right_text_size ?? 12}px;`;
             icon_box_style.value = `width:${icon_size.value}px;height:${icon_size.value}px;`;
             const item_pad = resolve_item_padding(new_style);
             item_padding_style.value = padding_computer(item_pad);
@@ -380,6 +402,10 @@ watch(
 .service-list-item {
     width: 100%;
     box-sizing: border-box;
+}
+.right-text {
+    max-width: 7em;
+    text-align: right;
 }
 .service-divider {
     width: 100%;

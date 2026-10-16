@@ -155,17 +155,17 @@ if (!form.divider_h_margin || typeof form.divider_h_margin !== 'object') {
         margin_right: 12,
     };
 }
+if (form.content_radius == null) {
+    form.content_radius = 12;
+}
+if (!Array.isArray(form.content_color_list)) {
+    form.content_color_list = [{ color: 'rgba(44, 51, 68, 1)', color_percentage: undefined }];
+}
 if (!Array.isArray(form.content_background_img)) {
     form.content_background_img = [];
 }
 if (form.content_background_img_style == null) {
     form.content_background_img_style = '2';
-}
-if (form.content_radius == null) {
-    form.content_radius = 12;
-}
-if (!Array.isArray(form.content_color_list) || form.content_color_list.length === 0) {
-    form.content_color_list = [{ color: 'rgba(44, 51, 68, 1)', color_percentage: undefined }];
 }
 
 const content_bg_event = (arry: color_list[], type: number) => {

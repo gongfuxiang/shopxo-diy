@@ -8,7 +8,7 @@
                 </div>
                 <div class="nav-item flex-1 flex-row align-c jc-c" :class="{ 'is-top': layout === 'top' }" :style="itemBoxStyle">
                     <div
-                        v-if="item.img?.length > 0 || item.icon || fallbackIcon"
+                        v-if="item.img?.length > 0 || item.icon"
                         class="nav-icon flex-shrink flex-row align-c jc-c"
                         :style="iconBoxStyle"
                     >
@@ -17,10 +17,10 @@
                             v-model="item.img[0]"
                             :error-img-style="`width:${iconSize}px;height:${iconSize}px;`"
                         ></image-empty>
-                        <icon v-else :name="item.icon || fallbackIcon" :size="String(iconSize)" :color="iconColor"></icon>
+                        <icon v-else-if="item.icon" :name="item.icon" :size="String(iconSize)" :color="iconColor"></icon>
                     </div>
-                    <div v-if="item.title || fallbackTitle" class="text-line-1" :class="{ tc: layout === 'top', w: layout === 'top' }" :style="itemStyle">
-                        {{ item.title || fallbackTitle }}
+                    <div v-if="item.title" class="text-line-1" :class="{ tc: layout === 'top', w: layout === 'top' }" :style="itemStyle">
+                        {{ item.title }}
                     </div>
                 </div>
             </template>
@@ -33,16 +33,16 @@
             class="nav-item flex-col align-c gap-8"
             :style="itemBoxStyle"
         >
-            <div class="nav-icon flex-row align-c jc-c" :style="iconBoxStyle">
+            <div v-if="item.img?.length > 0 || item.icon" class="nav-icon flex-row align-c jc-c" :style="iconBoxStyle">
                 <image-empty
                     v-if="item.img?.length > 0"
                     v-model="item.img[0]"
                     class="nav-img"
                     :error-img-style="`width:${iconSize}px;height:${iconSize}px;`"
                 ></image-empty>
-                <icon v-else :name="item.icon || fallbackIcon || 'setup'" :size="String(iconSize)" :color="iconColor"></icon>
+                <icon v-else-if="item.icon" :name="item.icon" :size="String(iconSize)" :color="iconColor"></icon>
             </div>
-            <div class="text-line-1 tc w" :style="itemStyle">{{ item.title || fallbackTitle || '服务' }}</div>
+            <div v-if="item.title" class="text-line-1 tc w" :style="itemStyle">{{ item.title }}</div>
         </div>
     </div>
 </template>
@@ -67,8 +67,6 @@ const props = withDefaults(
         iconColor?: string;
         rowsGapStyle?: string;
         gridStyle?: string;
-        fallbackTitle?: string;
-        fallbackIcon?: string;
     }>(),
     {
         list: () => [],
@@ -84,8 +82,6 @@ const props = withDefaults(
         iconColor: 'rgba(51, 51, 51, 1)',
         rowsGapStyle: '',
         gridStyle: '',
-        fallbackTitle: '',
-        fallbackIcon: '',
     }
 );
 

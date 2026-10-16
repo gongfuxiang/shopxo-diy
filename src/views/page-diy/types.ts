@@ -30,6 +30,7 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
             'user-order-nav',
             'store-order-nav',
             'line-nav',
+            'sign-in',
             'nav-group',
             'notice',
             'title',
@@ -65,6 +66,16 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
             'notice',
             'title',
             'carousel',
+            'goods-hero',
+            'goods-info',
+            'goods-sku',
+            'goods-price',
+            'paid-member',
+            'goods-service',
+            'goods-comment',
+            'goods-tips',
+            'goods-qa',
+            'goods-intro',
             'rich-text',
             'goods-list',
             'goods-tabs',
@@ -150,8 +161,45 @@ export const resolve_page_module_list = (
         list = ensure_module_item(list, { key: 'user-order-nav', name: '我的订单' });
         list = ensure_module_item(list, { key: 'store-order-nav', name: '门店订单' });
         list = ensure_module_item(list, { key: 'line-nav', name: '横向入口' });
+        list = ensure_module_item(list, { key: 'sign-in', name: '签到' });
+    }
+    if (page_type === 'goods-detail') {
+        list = ensure_module_item(list, { key: 'goods-hero', name: '商品主图' });
+        list = ensure_module_item(list, { key: 'goods-info', name: '商品信息' });
+        list = ensure_module_item(list, { key: 'goods-sku', name: '商品规格' });
+        list = ensure_module_item(list, { key: 'goods-price', name: '商品标题' });
+        list = ensure_module_item(list, { key: 'paid-member', name: '付费会员' });
+        list = ensure_module_item(list, { key: 'goods-service', name: '商品服务' });
+        list = ensure_module_item(list, { key: 'goods-comment', name: '商品评价' });
+        list = ensure_module_item(list, { key: 'goods-tips', name: '提示信息' });
+        list = ensure_module_item(list, { key: 'goods-qa', name: '问答' });
+        list = ensure_module_item(list, { key: 'goods-intro', name: '产品介绍' });
+        // 统一侧栏展示名（覆盖后端旧名）
+        list = rename_module_item(list, [
+            { key: 'goods-hero', name: '商品主图' },
+            { key: 'goods-info', name: '商品信息' },
+            { key: 'goods-sku', name: '商品规格' },
+            { key: 'goods-price', name: '商品标题' },
+        ]);
     }
     return list;
+};
+
+/** 按 key 覆盖组件展示名 */
+const rename_module_item = (
+    module_list: ModuleGroup[],
+    items: Array<{ key: string; name: string }>
+): ModuleGroup[] => {
+    const map = new Map(items.map((i) => [i.key, i.name]));
+    return module_list.map((group) => {
+        if (!Array.isArray(group.data)) {
+            return group;
+        }
+        return {
+            ...group,
+            data: group.data.map((d) => (map.has(d.key) ? { ...d, name: map.get(d.key)! } : d)),
+        };
+    });
 };
 
 /** 若列表中不存在指定组件，则追加到第一组（或新建一组） */

@@ -2,7 +2,7 @@
     <div v-if="nav_list.length > 0" :style="style_container">
         <div :style="style_img_container">
             <div class="line-nav re" :style="card_style">
-                <div class="line-nav-pattern"></div>
+                <div v-if="card_bg_img_style" class="line-nav-bg-img" :style="card_bg_img_style"></div>
                 <div class="line-nav-inner flex-col" :style="rows_gap_style">
                     <template v-for="(row, r_index) in row_list" :key="r_index">
                         <div v-if="r_index > 0 && show_divider_h" class="divider-h-wrap" :style="divider_h_wrap_style">
@@ -57,6 +57,7 @@ const icon_color = ref('rgba(51, 51, 51, 1)');
 const style_container = ref('');
 const style_img_container = ref('');
 const card_style = ref('');
+const card_bg_img_style = ref('');
 const item_style = ref('');
 const item_box_style = ref('');
 const icon_box_style = ref('');
@@ -88,7 +89,16 @@ watch(
         const content = newVal?.content;
         const style = newVal?.style;
         if (content) {
-            nav_list.value = Array.isArray(content.nav_list) ? content.nav_list : [];
+            const list = Array.isArray(content.nav_list) ? content.nav_list : [];
+            list.forEach((item: any) => {
+                if (!Array.isArray(item.img)) {
+                    item.img = [];
+                }
+                if (!item.icon && item.img.length === 0) {
+                    item.icon = 'setup';
+                }
+            });
+            nav_list.value = list;
             layout.value = content.layout === 'top' ? 'top' : 'left';
             column.value = Number(content.column) || 2;
             // 兼容旧字段 divider_show
@@ -105,15 +115,20 @@ watch(
                 style.content_padding && typeof style.content_padding === 'object'
                     ? style.content_padding
                     : { padding: 12, padding_top: 12, padding_bottom: 12, padding_left: 12, padding_right: 12 };
-            const bg = gradient_computer({
-                color_list: style.content_color_list || [{ color: '#fff', color_percentage: undefined }],
-                direction: style.content_direction || '90deg',
-            });
+            const color_list = style.content_color_list || [];
+            const has_bg = Array.isArray(color_list) && color_list.some((c: color_list) => !!c?.color);
+            const bg = has_bg
+                ? gradient_computer({
+                      color_list,
+                      direction: style.content_direction || '90deg',
+                  })
+                : '';
             const bg_img = background_computer({
                 background_img: style.content_background_img || [],
                 background_img_style: style.content_background_img_style || '2',
             });
-            card_style.value = `${bg}${bg_img}border-radius:${radius}px;overflow:hidden;${padding_computer(pad)}`;
+            card_style.value = `${bg}border-radius:${radius}px;overflow:hidden;${padding_computer(pad)}`;
+            card_bg_img_style.value = bg_img ? `${bg_img}border-radius:inherit;` : '';
             item_style.value = `color:${style.item_color || '#333'};font-size:${style.item_size || 13}px;font-weight:${style.item_weight || '400'};`;
             icon_size.value = style.icon_size ?? 18;
             icon_color.value = style.icon_color || 'rgba(51, 51, 51, 1)';
@@ -168,20 +183,11 @@ watch(
     width: 100%;
     position: relative;
 }
-.line-nav-pattern {
+.line-nav-bg-img {
     pointer-events: none;
     position: absolute;
     inset: 0;
-    border-radius: inherit;
-    opacity: 0.22;
-    background:
-        radial-gradient(circle at 12% 130%, transparent 28%, rgba(255, 255, 255, 0.55) 29%, transparent 30%),
-        radial-gradient(circle at 12% 130%, transparent 38%, rgba(255, 255, 255, 0.45) 39%, transparent 40%),
-        radial-gradient(circle at 12% 130%, transparent 48%, rgba(255, 255, 255, 0.35) 49%, transparent 50%),
-        radial-gradient(circle at 12% 130%, transparent 58%, rgba(255, 255, 255, 0.28) 59%, transparent 60%),
-        radial-gradient(circle at 12% 130%, transparent 68%, rgba(255, 255, 255, 0.2) 69%, transparent 70%),
-        radial-gradient(circle at 88% -30%, transparent 35%, rgba(255, 255, 255, 0.25) 36%, transparent 37%),
-        radial-gradient(circle at 88% -30%, transparent 48%, rgba(255, 255, 255, 0.18) 49%, transparent 50%);
+    z-index: 0;
 }
 .line-nav-inner {
     width: 100%;

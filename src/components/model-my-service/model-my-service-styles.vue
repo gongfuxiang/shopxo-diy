@@ -50,8 +50,16 @@
                 <el-form-item label="内边距">
                     <padding :value="form.item_padding"></padding>
                 </el-form-item>
-                <template v-if="theme === '1' && arrow_show === '1'">
-                    <el-form-item label="右侧图标">
+                <template v-if="theme === '1'">
+                    <el-form-item label="右侧文案">
+                        <color-text-size-group
+                            v-model:color="form.right_text_color"
+                            v-model:size="form.right_text_size"
+                            default-color="rgba(153, 153, 153, 1)"
+                            :type-list="['color', 'size']"
+                        ></color-text-size-group>
+                    </el-form-item>
+                    <el-form-item v-if="arrow_show === '1'" label="右侧图标">
                         <color-text-size-group
                             v-model:color="form.arrow_color"
                             v-model:size="form.arrow_size"
@@ -203,6 +211,12 @@ if (form.value.arrow_color === undefined) {
 if (form.value.arrow_size === undefined) {
     form.value.arrow_size = 12;
 }
+if (form.value.right_text_color === undefined) {
+    form.value.right_text_color = 'rgba(153, 153, 153, 1)';
+}
+if (form.value.right_text_size === undefined) {
+    form.value.right_text_size = 12;
+}
 if (form.value.divider_color === undefined) {
     form.value.divider_color = 'rgba(240, 240, 240, 1)';
 }
@@ -214,7 +228,7 @@ if (form.value.divider_margin === undefined) {
 } else {
     form.value.divider_margin = ensure_margin(form.value.divider_margin);
 }
-if (!Array.isArray(form.value.content_color_list) || form.value.content_color_list.length === 0) {
+if (!Array.isArray(form.value.content_color_list)) {
     form.value.content_color_list = [{ color: 'rgba(255, 255, 255, 1)', color_percentage: undefined }];
 }
 if (!Array.isArray(form.value.content_background_img)) {

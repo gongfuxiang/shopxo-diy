@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="750" height="200" viewBox="0 0 750 200" fill="none">
+  <!-- ùPŸ CSS Ã'Åp•à(…¹Ìor
+ -->
+  <g opacity="0.55" stroke="#ffffff" stroke-width="1.5" fill="none">
+    <!-- æ -->
+    <circle cx="90" cy="260" r="70" opacity="0.55"/>
+    <circle cx="90" cy="260" r="95" opacity="0.45"/>
+    <circle cx="90" cy="260" r="120" opacity="0.35"/>
+    <circle cx="90" cy="260" r="145" opacity="0.28"/>
+    <circle cx="90" cy="260" r="170" opacity="0.2"/>
+    <!-- ó
+ -->
+    <circle cx="660" cy="-60" r="90" opacity="0.25"/>
+    <circle cx="660" cy="-60" r="120" opacity="0.18"/>
+  </g>
+</svg>

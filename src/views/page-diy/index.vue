@@ -61,29 +61,50 @@ interface diy_data_item {
     diy_data: Array<any>;
 }
 
-const create_temp_form = (title: string): diy_data_item => ({
-    id: '',
-    model: {
-        logo: '',
-        name: title,
-        is_enable: '1',
-        describe: '',
-    },
-    header: {
-        name: '页面设置',
-        show_tabs: '1',
-        key: 'page-settings',
-        com_data: cloneDeep(defaultSettings.header_nav),
-    },
-    footer: {
+const create_footer = (type: PageDiyType): headerAndFooter => {
+    if (type === 'goods-detail') {
+        return {
+            name: '底部菜单',
+            show_tabs: '0',
+            key: 'goods-bottom-nav',
+            com_data: cloneDeep(defaultSettings.goods_bottom_nav),
+        };
+    }
+    // 个人中心：关闭底栏（仅占位，画布不渲染）
+    return {
         name: '底部导航',
         show_tabs: '0',
         key: 'footer-nav',
         com_data: cloneDeep(defaultSettings.footer_nav),
-    },
-    tabs_data: [],
-    diy_data: [],
-});
+    };
+};
+
+const create_temp_form = (title: string, type: PageDiyType = page_type.value): diy_data_item => {
+    const header_data = cloneDeep(defaultSettings.header_nav) as any;
+    if (type === 'user-center' || type === 'goods-detail') {
+        if (header_data?.content) {
+            header_data.content.bottom_navigation_show = '0';
+        }
+    }
+    return {
+        id: '',
+        model: {
+            logo: '',
+            name: title,
+            is_enable: '1',
+            describe: '',
+        },
+        header: {
+            name: '页面设置',
+            show_tabs: '1',
+            key: 'page-settings',
+            com_data: header_data,
+        },
+        footer: create_footer(type),
+        tabs_data: [],
+        diy_data: [],
+    };
+};
 
 const temp_form = ref<diy_data_item>(create_temp_form(page_meta.value.title));
 const form = ref<diy_data_item>(cloneDeep(temp_form.value));
@@ -211,9 +232,29 @@ const apply_loaded_config = (raw: any): diy_data_item | null => {
         ...config.header,
         com_data: default_merge(config.header.com_data, 'header_nav'),
     };
+    // 个人中心强制关闭系统底部导航；商品详情使用专用底部菜单
+    if (page_type.value === 'user-center' || page_type.value === 'goods-detail') {
+        if (header.com_data?.content) {
+            header.com_data.content.bottom_navigation_show = '0';
+        }
+    }
+    const footer_default = create_footer(page_type.value);
+    const raw_footer = config.footer || footer_default;
+    const footer_key =
+        page_type.value === 'goods-detail'
+            ? 'goods-bottom-nav'
+            : raw_footer.key === 'goods-bottom-nav'
+              ? 'footer-nav'
+              : raw_footer.key || 'footer-nav';
     const footer = {
-        ...(config.footer || temp_form.value.footer),
-        com_data: default_merge((config.footer || temp_form.value.footer).com_data, 'footer_nav'),
+        ...footer_default,
+        ...raw_footer,
+        name: page_type.value === 'goods-detail' ? '底部菜单' : raw_footer.name || '底部导航',
+        key: footer_key,
+        com_data: default_merge(
+            raw_footer.com_data,
+            footer_key === 'goods-bottom-nav' ? 'goods_bottom_nav' : 'footer_nav'
+        ),
     };
 
     return {
