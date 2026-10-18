@@ -91,21 +91,6 @@ watch(
         on_submit();
     }
 );
-watch(
-    () => props.loadStamp,
-    (val, oldVal) => {
-        if (!val || val === oldVal) return;
-        init();
-    },
-    { immediate: true },
-);
-watch(
-    () => props.reset,
-    () => {
-        reset_data();
-        custom_type_active.value = 0;
-    },
-);
 const emit = defineEmits(['update:link', 'type']);
 
 const reset_data = () => {
@@ -127,6 +112,25 @@ const init = () => {
     goods_category_data.value = common_store.common.goods_category;
     brand_data.value = common_store.common.brand_list;
 };
+watch(
+    () => props.loadStamp,
+    (val, oldVal) => {
+        if (!val || val === oldVal) return;
+        init();
+    },
+);
+onMounted(() => {
+    if (props.loadStamp > 0) {
+        init();
+    }
+});
+watch(
+    () => props.reset,
+    () => {
+        reset_data();
+        custom_type_active.value = 0;
+    },
+);
 const custom_type = [
     { id: 0, name: '商品分类' },
     { id: 1, name: '品牌' },

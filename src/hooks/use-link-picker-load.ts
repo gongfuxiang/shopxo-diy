@@ -1,4 +1,4 @@
-import { nextTick, ref, watch, type Ref } from 'vue';
+import { nextTick, onMounted, ref, watch, type Ref } from 'vue';
 
 /**
  * 链接选择弹窗列表加载：打开时拉取一次，关闭仅重置表单；避免分页初始事件重复请求
@@ -27,15 +27,23 @@ export function useLinkPickerLoad(options: {
         });
     };
 
+    /** destroy-on-close 下子组件挂载时 loadStamp 可能尚未递增，挂载后再补一次拉取 */
+    onMounted(() => {
+        nextTick(() => {
+            if (options.loadStamp.value > 0) {
+                loadFirstPage();
+            }
+        });
+    });
+
     watch(
-        options.loadStamp,
+        () => options.loadStamp.value,
         (val, oldVal) => {
             if (!val || val === oldVal) {
                 return;
             }
             loadFirstPage();
         },
-        { immediate: true },
     );
 
     watch(options.resetFlag, () => {
