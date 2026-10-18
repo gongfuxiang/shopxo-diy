@@ -97,8 +97,8 @@
                     <el-button class="mtb-20 w" @click="add">+添加</el-button>
                 </div>
             </card-container>
-            <div class="bg-f5 divider-line" />
-            <card-container>
+            <div v-if="show_bottom_nav_switch" class="bg-f5 divider-line" />
+            <card-container v-if="show_bottom_nav_switch">
                 <el-form-item label="底部导航">
                     <el-switch v-model="form.bottom_navigation_show" active-value="1" inactive-value="0"></el-switch>
                 </el-form-item>
@@ -108,8 +108,10 @@
 </template>
 <script setup lang="ts">
 import { get_math } from '@/utils';
+import { useRoute } from 'vue-router';
 import { commonStore } from '@/store';
 const common_store = commonStore();
+const route = useRoute();
 const props = defineProps({
     value: {
         type: Object,
@@ -117,6 +119,11 @@ const props = defineProps({
     },
 });
 const form = ref(props.value);
+/** 个人中心关闭底栏设置；商品详情改用专用操作栏，不展示系统底部导航开关 */
+const show_bottom_nav_switch = computed(() => {
+    const t = route.meta?.pageType;
+    return t !== 'user-center' && t !== 'goods-detail';
+});
 
 watchEffect(() => {
     form.value = props.value;

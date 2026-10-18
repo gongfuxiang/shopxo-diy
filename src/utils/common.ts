@@ -8,6 +8,28 @@ export const old_padding = { padding: 0, padding_top: 0, padding_bottom: 0, padd
 
 export const old_margin = { margin: 0, margin_top: 0, margin_bottom: 0, margin_left: 0, margin_right: 0 };
 
+/**
+ * 模块外层内边距兜底（仅预览，不写回数据）：
+ * 四边均为 0/空时，返回带默认内边距的浅拷贝；已有内边距则原样返回。
+ * 避免用户清空内边距后被 deep watch 再次写回。
+ */
+export const ensure_module_outer_padding = (common_style: Record<string, any> | null | undefined, size = 10) => {
+    if (!common_style || typeof common_style !== 'object') {
+        return common_style;
+    }
+    const keys = ['padding_top', 'padding_bottom', 'padding_left', 'padding_right'] as const;
+    const all_zero = keys.every((k) => !Number(common_style[k]));
+    if (!all_zero) {
+        return common_style;
+    }
+    const view = { ...common_style };
+    view.padding = size;
+    keys.forEach((k) => {
+        view[k] = size;
+    });
+    return view;
+};
+
 export const old_border_and_box_shadow = { border_is_show: '0', border_color: '#FF3F3F', border_style: 'solid',border_size: { padding: 1, padding_top: 1, padding_right: 1, padding_bottom: 1, padding_left: 1, }, box_shadow_color: '', box_shadow_x: 0, box_shadow_y: 0, box_shadow_blur: 0, box_shadow_spread: 0 };
 // 只好设置
 export const font_weight = [

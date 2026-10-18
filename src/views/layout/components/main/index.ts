@@ -1,7 +1,24 @@
 import defaultHeaderNav from '@/config/const/header-nav';
 import defaultFooterNav from '@/config/const/footer-nav';
+import defaultGoodsBottomNav from '@/config/const/goods-bottom-nav';
 import defaultVideo from '@/config/const/video';
 import defaultUserInfo from '@/config/const/user-info';
+import defaultSvip from '@/config/const/svip';
+import defaultMyService from '@/config/const/my-service';
+import defaultUserOrderNav from '@/config/const/user-order-nav';
+import defaultStoreOrderNav from '@/config/const/store-order-nav';
+import defaultLineNav from '@/config/const/line-nav';
+import defaultSignIn from '@/config/const/sign-in';
+import defaultGoodsHero from '@/config/const/goods-hero';
+import defaultGoodsInfo from '@/config/const/goods-info';
+import defaultGoodsSku from '@/config/const/goods-sku';
+import defaultGoodsPrice from '@/config/const/goods-price';
+import defaultPaidMember from '@/config/const/paid-member';
+import defaultGoodsService from '@/config/const/goods-service';
+import defaultGoodsComment from '@/config/const/goods-comment';
+import defaultGoodsTips from '@/config/const/goods-tips';
+import defaultGoodsQa from '@/config/const/goods-qa';
+import defaultGoodsIntro from '@/config/const/goods-intro';
 import defaultRowLine from '@/config/const/row-line';
 import defaultSearch from '@/config/const/search';
 import defaultNavGroup from '@/config/const/nav-group';
@@ -49,8 +66,25 @@ import defaultPluginsBargainTabs from '@/config/const/plugins-bargain-tabs';
 interface DefaultSettings {
     header_nav: object;
     footer_nav: object;
+    goods_bottom_nav: object;
     video: object;
     user_info: object;
+    svip: object;
+    my_service: object;
+    user_order_nav: object;
+    store_order_nav: object;
+    line_nav: object;
+    sign_in: object;
+    goods_hero: object;
+    goods_info: object;
+    goods_sku: object;
+    goods_price: object;
+    paid_member: object;
+    goods_service: object;
+    goods_comment: object;
+    goods_tips: object;
+    goods_qa: object;
+    goods_intro: object;
     article_list: object;
     article_tabs: object;
     blog: object;
@@ -98,8 +132,25 @@ interface DefaultSettings {
 const defaultSettings: DefaultSettings = {
     header_nav: defaultHeaderNav,
     footer_nav: defaultFooterNav,
+    goods_bottom_nav: defaultGoodsBottomNav,
     video: defaultVideo,
     user_info: defaultUserInfo,
+    svip: defaultSvip,
+    my_service: defaultMyService,
+    user_order_nav: defaultUserOrderNav,
+    store_order_nav: defaultStoreOrderNav,
+    line_nav: defaultLineNav,
+    sign_in: defaultSignIn,
+    goods_hero: defaultGoodsHero,
+    goods_info: defaultGoodsInfo,
+    goods_sku: defaultGoodsSku,
+    goods_price: defaultGoodsPrice,
+    paid_member: defaultPaidMember,
+    goods_service: defaultGoodsService,
+    goods_comment: defaultGoodsComment,
+    goods_tips: defaultGoodsTips,
+    goods_qa: defaultGoodsQa,
+    goods_intro: defaultGoodsIntro,
     article_list: defaultArticleList,
     article_tabs: defaultArticleTabs,
     blog: defaultBlogList,

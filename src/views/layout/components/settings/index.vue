@@ -22,6 +22,62 @@
             <template v-else-if="value.key == 'user-info'">
                 <model-user-info-setting :type="radio" :value="value.com_data"></model-user-info-setting>
             </template>
+            <!-- 超级会员 -->
+            <template v-else-if="value.key == 'svip'">
+                <model-svip-setting :type="radio" :value="value.com_data"></model-svip-setting>
+            </template>
+            <!-- 我的服务 -->
+            <template v-else-if="value.key == 'my-service'">
+                <model-my-service-setting :type="radio" :value="value.com_data"></model-my-service-setting>
+            </template>
+            <!-- 我的订单 -->
+            <template v-else-if="value.key == 'user-order-nav'">
+                <model-order-nav-setting :type="radio" :value="value.com_data"></model-order-nav-setting>
+            </template>
+            <!-- 门店订单 -->
+            <template v-else-if="value.key == 'store-order-nav'">
+                <model-order-nav-setting :type="radio" :value="value.com_data"></model-order-nav-setting>
+            </template>
+            <!-- 横向入口 -->
+            <template v-else-if="value.key == 'line-nav'">
+                <model-line-nav-setting :type="radio" :value="value.com_data"></model-line-nav-setting>
+            </template>
+            <!-- 签到 -->
+            <template v-else-if="value.key == 'sign-in'">
+                <model-sign-in-setting :type="radio" :value="value.com_data"></model-sign-in-setting>
+            </template>
+            <!-- 商品主图 -->
+            <template v-else-if="value.key == 'goods-hero'">
+                <model-goods-hero-setting :type="radio" :value="value.com_data"></model-goods-hero-setting>
+            </template>
+            <!-- 商品信息 -->
+            <template v-else-if="value.key == 'goods-info'">
+                <model-goods-info-setting :type="radio" :value="value.com_data"></model-goods-info-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-sku'">
+                <model-goods-sku-setting :type="radio" :value="value.com_data"></model-goods-sku-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-price'">
+                <model-goods-price-setting :type="radio" :value="value.com_data"></model-goods-price-setting>
+            </template>
+            <template v-else-if="value.key == 'paid-member'">
+                <model-paid-member-setting :type="radio" :value="value.com_data"></model-paid-member-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-service'">
+                <model-goods-service-setting :type="radio" :value="value.com_data"></model-goods-service-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-comment'">
+                <model-goods-comment-setting :type="radio" :value="value.com_data"></model-goods-comment-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-tips'">
+                <model-goods-tips-setting :type="radio" :value="value.com_data"></model-goods-tips-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-qa'">
+                <model-goods-qa-setting :key="'goods-qa-' + radio" :type="radio" :value="value.com_data"></model-goods-qa-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-intro'">
+                <model-goods-intro-setting :type="radio" :value="value.com_data"></model-goods-intro-setting>
+            </template>
             <!-- 文章列表 -->
             <template v-else-if="value.key == 'article-list'">
                 <model-article-list-setting :type="radio" :value="value.com_data"></model-article-list-setting>
@@ -93,6 +149,9 @@
             <!-- 底部导航 -->
             <template v-else-if="value.key == 'footer-nav'">
                 <footer-nav-setting :type="radio" :value="value.com_data"></footer-nav-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-bottom-nav'">
+                <goods-bottom-nav-setting :type="radio" :value="value.com_data"></goods-bottom-nav-setting>
             </template>
             <!-- 营销组件 -->
             <!-- 优惠券 -->
