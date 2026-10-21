@@ -5,7 +5,7 @@
             <div class="divider-line"></div>
             <card-container class="mb-8">
                 <div class="mb-12">内容设置</div>
-                <div class="tips mb-12">提示条目数量、图标与文案由后台下发；超出容器宽度的条目不显示</div>
+                <div class="tips mb-12">服务条目数量、图标与文案由后台下发；超出容器宽度的条目不显示</div>
                 <el-form-item label="展示内容">
                     <el-checkbox-group v-model="form.field_show">
                         <el-checkbox v-for="item in goods_tips_fields" :key="item.value" :value="item.value">{{ item.name }}</el-checkbox>

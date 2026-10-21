@@ -7,6 +7,8 @@ export const commonStore = defineStore('common', () => {
     const is_general_safe_distance = ref(false);
     const is_tabs_0_up = ref(false);
     const header_height = ref(0);
+    /** 头部实际占位高度。顶部背景为透明时为 0，屏幕高度比例不再扣减 */
+    const header_occupy_height = ref(90);
     const common = ref({
         article_category: [] as any[], //---- 文章分类
         blog_category: [] as any[], //---- 文章分类
@@ -82,12 +84,17 @@ export const commonStore = defineStore('common', () => {
         header_height.value = height;
     };
 
+    const set_header_occupy_height = (height: number) => {
+        header_occupy_height.value = height;
+    };
+
     return {
         common,
         is_common_api,
         is_immersion_model,
         is_tabs_0_up,
         header_height,
+        header_occupy_height,
         is_general_safe_distance,
         set_common,
         set_is_common_api,
@@ -95,5 +102,6 @@ export const commonStore = defineStore('common', () => {
         set_is_general_safe_distance,
         set_is_tabs_0_up,
         set_header_height,
+        set_header_occupy_height,
     };
 });

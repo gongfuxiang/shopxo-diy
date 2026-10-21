@@ -3,7 +3,7 @@ import commonTop from './common-top';
 import { old_padding } from '@/utils/common';
 
 /**
- * 商品详情 · 付费会员
+ * 商品详情 · 超级会员
  * 0 样式一：浅金横条 + 角标
  * 1 样式二：暗金横条 + 胶囊按钮
  * 2 样式三：白底描边 + 左侧色条

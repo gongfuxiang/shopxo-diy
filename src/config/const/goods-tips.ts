@@ -3,7 +3,7 @@ import commonTop from './common-top';
 import { old_padding } from '@/utils/common';
 
 /**
- * 商品详情 · 提示信息
+ * 商品详情 · 商品服务
  * 横向服务保障条（单样式）；条目数量与文案/图标由后台下发，超出容器宽度不展示
  */
 

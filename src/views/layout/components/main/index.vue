@@ -335,6 +335,9 @@ watchEffect(() => {
             // 没有开沉浸模式或者没有开启安全距离
             common_store.set_header_height(0);
         }
+        const header_px = content.data_alone_row_value?.length > 0 ? 90 + 32 + (Number(data_alone_row_space) || 0) : 90;
+        // 顶部背景透明时相册可铺到头部下面，否则屏幕高度要扣掉头部
+        common_store.set_header_occupy_height(new_style.header_background_type === 'transparent' ? 0 : header_px);
         set_padding_top_value();
     }
 });

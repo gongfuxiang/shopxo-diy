@@ -1,8 +1,11 @@
 <template>
-    <div v-if="show_any" class="price-row flex-row align-e gap-8 flex-wrap">
+    <div v-if="show_any" class="price-row flex-row align-e flex-wrap" :style="row_gap_style">
         <div v-if="showPrice || showLabel" class="flex-row align-e gap-4">
             <span v-if="showLabel" :style="priceLabelStyle">{{ priceLabel }}</span>
-            <span v-if="showPrice" :style="priceStyle">{{ price }}</span>
+            <span v-if="showPrice" class="flex-row align-e">
+                <span :style="symbolStyle || priceStyle">¥</span>
+                <span :style="priceStyle">{{ price_amount }}</span>
+            </span>
         </div>
         <span v-if="showMarket" class="market" :style="marketStyle">{{ marketPrice }}</span>
         <div v-if="showSvip" class="svip-badge flex-row align-c flex-shrink" :style="svipSizeStyle">
@@ -33,6 +36,7 @@ const props = defineProps({
     svipPrice: { type: String, default: '¥26.00' },
     priceLabelStyle: { type: String, default: '' },
     priceStyle: { type: String, default: '' },
+    symbolStyle: { type: String, default: '' },
     marketStyle: { type: String, default: '' },
     svipTagStyle: { type: String, default: '' },
     svipPriceStyle: { type: String, default: '' },
@@ -45,9 +49,16 @@ const props = defineProps({
     showPrice: { type: Boolean, default: true },
     showMarket: { type: Boolean, default: true },
     showSvip: { type: Boolean, default: true },
+    /** 售价与原价之间的间距（px） */
+    marketGap: { type: Number, default: 8 },
 });
 
 const show_any = computed(() => props.showLabel || props.showPrice || props.showMarket || props.showSvip);
+const row_gap_style = computed(() => {
+    const n = Number(props.marketGap);
+    return `gap:${Number.isFinite(n) ? n : 8}px;`;
+});
+const price_amount = computed(() => String(props.price || '').replace(/^¥\s*/, ''));
 const has_svip_img = computed(() => Array.isArray(props.svipIconImg) && props.svipIconImg.length > 0);
 const svip_icon_error_style = computed(() => {
     const s = Number(props.svipIconSize) || 12;

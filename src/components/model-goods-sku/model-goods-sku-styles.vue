@@ -18,17 +18,34 @@
                 <el-form-item label="内容内边距">
                     <padding :value="form.content_padding"></padding>
                 </el-form-item>
-                <el-form-item label="条目间距">
-                    <slider v-model="form.sku_item_gap" :min="0" :max="24"></slider>
-                </el-form-item>
             </card-container>
             <div class="divider-line"></div>
             <card-container>
                 <div class="mb-12">规格样式</div>
-                <el-form-item label="规格图片">
-                    <slider v-model="form.sku_img_size" :min="24" :max="80"></slider>
+                <el-form-item v-if="!flat" label="条目间距">
+                    <slider v-model="form.sku_item_gap" :min="0" :max="24"></slider>
                 </el-form-item>
-                <el-form-item v-if="theme !== '0'" label="规格文字">
+                <template v-if="flat">
+                    <el-form-item label="规格层间距">
+                        <slider v-model="form.flat_level_gap" :min="0" :max="100"></slider>
+                    </el-form-item>
+                    <el-form-item label="规格值间距">
+                        <slider v-model="form.flat_value_gap" :min="0" :max="100"></slider>
+                    </el-form-item>
+                    <el-form-item label="标题间距">
+                        <slider v-model="form.flat_title_gap" :min="0" :max="100"></slider>
+                    </el-form-item>
+                    <el-form-item label="规格名称">
+                        <color-text-size-group
+                            v-model:color="form.flat_name_color"
+                            v-model:typeface="form.flat_name_weight"
+                            v-model:size="form.flat_name_size"
+                            default-color="rgba(51, 51, 51, 1)"
+                            :type-list="['color', 'typeface', 'size']"
+                        ></color-text-size-group>
+                    </el-form-item>
+                </template>
+                <el-form-item v-if="flat" label="规格值">
                     <color-text-size-group
                         v-model:color="form.sku_text_color"
                         v-model:size="form.sku_text_size"
@@ -36,18 +53,31 @@
                         :type-list="['color', 'size']"
                     ></color-text-size-group>
                 </el-form-item>
-                <el-form-item v-if="theme === '2' || theme === '3'" label="规格选中">
+                <el-form-item v-if="!flat && theme !== '0' && theme !== '3'" label="规格值">
+                    <color-text-size-group
+                        v-model:color="form.sku_text_color"
+                        v-model:size="form.sku_text_size"
+                        default-color="rgba(51, 51, 51, 1)"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
+                </el-form-item>
+                <el-form-item v-if="!flat && theme === '3'" label="规格值">
+                    <color-text-size-group
+                        v-model:color="form.sku_float_text_color"
+                        v-model:size="form.sku_text_size"
+                        default-color="rgba(0, 0, 0, 1)"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
+                </el-form-item>
+                <el-form-item label="规格选中">
                     <color-text-size-group
                         v-model:color="form.sku_active_color"
                         v-model:size="form.sku_active_size"
                         default-color="rgba(255, 77, 79, 1)"
-                        :type-list="['color', 'size']"
+                        :type-list="!flat && theme === '0' ? ['color'] : ['color', 'size']"
                     ></color-text-size-group>
                 </el-form-item>
-                <el-form-item v-else label="选中描边">
-                    <color-picker v-model="form.sku_active_color" default-color="rgba(255, 77, 79, 1)"></color-picker>
-                </el-form-item>
-                <el-form-item label="更多入口">
+                <el-form-item v-if="!flat" label="规格数量">
                     <color-text-size-group
                         v-model:color="form.sku_count_color"
                         v-model:size="form.sku_count_size"
@@ -55,21 +85,66 @@
                         :type-list="['color', 'size']"
                     ></color-text-size-group>
                 </el-form-item>
-                <el-form-item v-if="theme === '1'" label="横条底色">
+                <el-form-item v-if="!flat" label="箭头">
+                    <color-text-size-group
+                        v-model:color="form.sku_arrow_color"
+                        v-model:size="form.sku_arrow_size"
+                        default-color="rgba(255, 77, 79, 1)"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
+                </el-form-item>
+                <el-form-item v-if="flat" label="售价">
+                    <color-text-size-group
+                        v-model:color="form.flat_price_color"
+                        v-model:size="form.flat_price_size"
+                        default-color="rgba(255, 77, 79, 1)"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
+                </el-form-item>
+                <el-form-item v-if="flat" label="售价符号">
+                    <color-text-size-group
+                        v-model:color="form.flat_symbol_color"
+                        v-model:size="form.flat_symbol_size"
+                        default-color="rgba(255, 77, 79, 1)"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
+                </el-form-item>
+                <el-form-item v-if="flat" label="原价">
+                    <color-text-size-group
+                        v-model:color="form.flat_market_color"
+                        v-model:size="form.flat_market_size"
+                        default-color="rgba(153, 153, 153, 1)"
+                        :type-list="['color', 'size']"
+                    >
+                        <el-form-item label="间距" :label-width="36" class="mb-0 w form-item-child-label">
+                            <slider v-model="form.flat_price_gap" :min="0" :max="100"></slider>
+                        </el-form-item>
+                    </color-text-size-group>
+                </el-form-item>
+                <el-form-item v-if="flat" label="库存">
+                    <color-text-size-group
+                        v-model:color="form.flat_stock_color"
+                        v-model:size="form.flat_stock_size"
+                        default-color="rgba(153, 153, 153, 1)"
+                        :type-list="['color', 'size']"
+                    >
+                        <el-form-item label="间距" :label-width="36" class="mb-0 w form-item-child-label">
+                            <slider v-model="form.flat_stock_gap" :min="0" :max="100"></slider>
+                        </el-form-item>
+                    </color-text-size-group>
+                </el-form-item>
+                <el-form-item label="规格图片">
+                    <slider v-model="form.sku_img_size" :min="24" :max="flat ? 120 : 80"></slider>
+                </el-form-item>
+                <el-form-item v-if="flat || theme === '1'" label="规格底色">
                     <color-picker v-model="form.sku_bg_color" default-color="rgba(245, 245, 245, 1)"></color-picker>
                 </el-form-item>
-                <template v-if="theme === '3'">
-                    <el-form-item label="胶囊底色">
+                <template v-if="!flat && theme === '3'">
+                    <el-form-item label="浮层底色">
                         <color-picker v-model="form.sku_float_bg" default-color="rgba(245, 245, 245, 1)"></color-picker>
                     </el-form-item>
-                    <el-form-item label="选中底色">
+                    <el-form-item label="浮层选中底">
                         <color-picker v-model="form.sku_float_active_bg" default-color="rgba(255, 255, 255, 1)"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="胶囊文字">
-                        <color-picker v-model="form.sku_float_text_color" default-color="rgba(51, 51, 51, 1)"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="胶囊描述">
-                        <color-picker v-model="form.sku_float_desc_color" default-color="rgba(153, 153, 153, 1)"></color-picker>
                     </el-form-item>
                 </template>
             </card-container>
@@ -95,8 +170,9 @@ const props = defineProps({
 const form = reactive(props.value);
 const theme = computed(() => {
     const t = String(props.content?.theme ?? '');
-    return ['0', '1', '2', '3'].includes(t) ? t : '0';
+    return ['0', '1', '2', '3', '4'].includes(t) ? t : '0';
 });
+const flat = computed(() => theme.value === '4');
 
 if (!form.common_style || typeof form.common_style !== 'object') {
     form.common_style = {};
@@ -133,12 +209,47 @@ if (form.sku_active_size == null) form.sku_active_size = 12;
 if (form.sku_bg_color == null) form.sku_bg_color = 'rgba(245, 245, 245, 1)';
 if (form.sku_count_color == null) form.sku_count_color = 'rgba(255, 77, 79, 1)';
 if (form.sku_count_size == null) form.sku_count_size = 11;
+if (form.sku_arrow_color == null) form.sku_arrow_color = form.sku_count_color || 'rgba(255, 77, 79, 1)';
+if (form.sku_arrow_size == null) form.sku_arrow_size = 12;
 if (form.sku_img_size == null) form.sku_img_size = 44;
 if (form.sku_item_gap == null) form.sku_item_gap = 8;
-if (form.sku_float_bg == null) form.sku_float_bg = 'rgba(245, 245, 245, 1)';
+if (form.flat_level_gap == null) form.flat_level_gap = 14;
+if (form.flat_value_gap == null) form.flat_value_gap = 8;
+if (form.flat_title_gap == null) form.flat_title_gap = 8;
+if (form.flat_name_color == null) form.flat_name_color = 'rgba(51, 51, 51, 1)';
+if (form.flat_name_weight == null) form.flat_name_weight = '400';
+if (form.flat_name_size == null) form.flat_name_size = 12;
+if (form.flat_price_color == null) form.flat_price_color = 'rgba(255, 77, 79, 1)';
+if (form.flat_price_size == null) form.flat_price_size = 16;
+if (form.flat_symbol_color == null) form.flat_symbol_color = 'rgba(255, 77, 79, 1)';
+if (form.flat_symbol_size == null) form.flat_symbol_size = 14;
+if (form.flat_market_color == null) form.flat_market_color = 'rgba(153, 153, 153, 1)';
+if (form.flat_market_size == null) form.flat_market_size = 12;
+if (form.flat_price_gap == null) form.flat_price_gap = 8;
+if (form.flat_stock_color == null) form.flat_stock_color = 'rgba(153, 153, 153, 1)';
+if (form.flat_stock_size == null) form.flat_stock_size = 12;
+if (form.flat_stock_gap == null) form.flat_stock_gap = 8;
+if (
+    form.sku_float_bg == null ||
+    form.sku_float_bg === 'rgba(0, 0, 0, 0.45)' ||
+    form.sku_float_bg === 'rgba(0,0,0,0.45)' ||
+    form.sku_float_bg === 'rgba(0, 0, 0, 0.22)' ||
+    form.sku_float_bg === 'rgba(0,0,0,0.22)' ||
+    form.sku_float_bg === 'rgba(0, 0, 0, 0.12)' ||
+    form.sku_float_bg === 'rgba(0,0,0,0.12)' ||
+    form.sku_float_bg === 'rgba(255, 255, 255, 0.72)' ||
+    form.sku_float_bg === 'rgba(255,255,255,0.72)'
+) {
+    form.sku_float_bg = 'rgba(245, 245, 245, 1)';
+}
 if (form.sku_float_active_bg == null) form.sku_float_active_bg = 'rgba(255, 255, 255, 1)';
-if (form.sku_float_text_color == null) form.sku_float_text_color = 'rgba(51, 51, 51, 1)';
-if (form.sku_float_desc_color == null) form.sku_float_desc_color = 'rgba(153, 153, 153, 1)';
+if (
+    form.sku_float_text_color == null ||
+    form.sku_float_text_color === 'rgba(255, 255, 255, 1)' ||
+    form.sku_float_text_color === 'rgba(255,255,255,1)'
+) {
+    form.sku_float_text_color = 'rgba(0, 0, 0, 1)';
+}
 
 const content_bg_event = (arry: color_list[]) => {
     form.content_color_list = arry;
@@ -150,5 +261,13 @@ const common_styles_update = (value: any) => {
 <style lang="scss" scoped>
 .styles {
     width: 100%;
+    :deep(.el-form-item__label) {
+        width: calc(5em + 12px) !important;
+        white-space: nowrap;
+    }
+    :deep(.form-item-child-label > .el-form-item__label) {
+        width: calc(2em + 12px) !important;
+        white-space: nowrap;
+    }
 }
 </style>

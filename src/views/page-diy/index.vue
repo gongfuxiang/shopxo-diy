@@ -149,8 +149,18 @@ const noop_export = () => {
     ElMessage.warning('当前页面暂不支持导出');
 };
 
+const GOODS_DETAIL_KEY_ALIAS: Record<string, string> = {
+    'goods-hero': 'goods-photo',
+    'goods-sku': 'goods-spec',
+    'goods-price': 'goods-base',
+    'goods-intro': 'goods-detail',
+};
+
 const data_merge = (list: any[]) => {
     (list || []).forEach((item: any) => {
+        if (item?.key && GOODS_DETAIL_KEY_ALIAS[item.key]) {
+            item.key = GOODS_DETAIL_KEY_ALIAS[item.key];
+        }
         item.com_data = default_merge(item.com_data, item.key);
     });
     return list || [];

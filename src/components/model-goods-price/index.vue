@@ -2,95 +2,95 @@
     <div :style="style_container">
         <div :style="style_img_container">
             <div class="goods-price" :class="'theme' + theme" :style="card_style">
-                <!-- 零售价格 -->
+                <!-- 样式一 -->
                 <template v-if="theme === '0'">
                     <price-block
                         :price-label="mock.price_label"
                         :price="mock.price"
                         :market-price="mock.market_price"
-                        :svip-price="mock.svip_price"
                         :price-label-style="price_label_style"
                         :price-style="price_style"
+                        :symbol-style="price_symbol_style"
                         :market-style="market_style"
-                        :svip-tag-style="svip_tag_style"
-                        :svip-price-style="svip_price_style"
-                        :svip-size-style="svip_size_style"
-                        :svip-icon-img="svip_icon_img"
-                        :svip-icon="svip_icon"
-                        :svip-icon-color="svip_icon_color"
-                        :svip-icon-size="svip_icon_size"
                         :show-label="is_show('price_label')"
                         :show-price="is_show('price')"
                         :show-market="is_show('market_price')"
-                        :show-svip="is_show('svip')"
+                        :show-svip="false"
+                        :market-gap="market_price_gap"
                     />
-                    <div v-if="is_show('title')" class="title mt-10" :style="title_style">{{ mock.title }}</div>
-                    <div v-if="show_meta" class="meta flex-row jc-sb mt-8" :style="meta_style">
-                        <span v-if="is_show('origin_price')">原价: {{ mock.origin_price }}</span>
+                    <div v-if="is_show('title') || (is_show('tags') && tag_before)" class="title mt-10" :style="is_show('title') ? title_style : ''">
+                        <template v-if="is_show('tags') && tag_before">
+                            <span v-for="(tag, i) in mock.tags" :key="i" class="tag" :style="tag_style">{{ tag }}</span>
+                        </template>
+                        <template v-if="is_show('title')">{{ mock.title }}</template>
+                    </div>
+                    <div v-if="show_retail_meta_line" class="divider-h" :style="divider_style"></div>
+                    <div v-if="show_meta" class="meta flex-row jc-sb" :class="{ 'mt-8': !show_retail_meta_line }" :style="meta_style">
+                        <span v-if="is_show('views')">浏览量: {{ mock.views }}</span>
                         <span v-if="is_show('stock')">库存: {{ mock.stock }}</span>
                         <span v-if="is_show('sales')">销量: {{ mock.sales }}</span>
                     </div>
-                    <div v-if="is_show('tags')" class="tags flex-row flex-wrap gap-6 mt-10">
+                    <div v-if="is_show('tags') && !tag_before" class="tags flex-row flex-wrap gap-6 mt-10">
                         <span v-for="(tag, i) in mock.tags" :key="i" class="tag" :style="tag_style">{{ tag }}</span>
                     </div>
                 </template>
 
-                <!-- 起批批发 -->
+                <!-- 样式二：标题与标签，售价旁是分享和收藏 -->
                 <template v-else>
-                    <template v-if="is_show('tiers')">
-                        <div class="tier-row flex-row">
-                            <div v-for="(tier, i) in mock.tiers" :key="i" class="tier-item flex-1 flex-col align-c gap-4">
-                                <div class="tier-discount" :style="discount_style">
-                                    <span class="num">{{ tier.discount }}</span><span class="unit">折</span>
-                                </div>
-                                <div class="tier-desc" :style="meta_style">{{ tier.desc }}</div>
-                            </div>
-                        </div>
-                        <div
-                            v-if="is_show('price') || is_show('market_price') || is_show('actions')"
-                            class="divider-h"
-                            :style="divider_style"
-                        ></div>
-                    </template>
+                    <div v-if="is_show('title') || (is_show('tags') && tag_before)" class="wholesale-head" :style="is_show('title') ? title_style : ''">
+                        <template v-if="is_show('tags') && tag_before">
+                            <span v-for="(tag, i) in mock.tags" :key="i" class="tag" :style="tag_style">{{ tag }}</span>
+                        </template>
+                        <template v-if="is_show('title')">{{ mock.title }}</template>
+                    </div>
+                    <div v-if="is_show('tags') && !tag_before" class="tags flex-row flex-wrap gap-6 mt-8">
+                        <span v-for="(tag, i) in mock.tags" :key="i" class="tag" :style="tag_style">{{ tag }}</span>
+                    </div>
                     <div
-                        v-if="is_show('price') || is_show('market_price') || is_show('actions')"
+                        v-if="is_show('price') || is_show('price_label') || is_show('market_price') || is_show('share') || is_show('collect')"
                         class="price-action flex-row align-c jc-sb"
+                        :class="{ 'mt-12': is_show('title') || is_show('tags') }"
                     >
-                        <div v-if="is_show('price') || is_show('market_price')" class="flex-col gap-4">
-                            <div v-if="is_show('price')" class="flex-row align-c gap-8">
-                                <span class="member-tag" :style="member_tag_style">{{ mock.member_level }}</span>
-                                <span class="fw-b" :style="wholesale_price_style">¥ {{ mock.wholesale_price }}</span>
+                        <div v-if="is_show('price') || is_show('price_label') || is_show('market_price')" class="flex-col" :style="market_gap_style">
+                            <div v-if="is_show('price') || is_show('price_label')" class="flex-row align-c gap-8">
+                                <span v-if="is_show('price_label')" class="member-tag" :style="member_tag_style">{{ mock.member_level }}</span>
+                                <span v-if="is_show('price')" class="fw-b flex-row align-e">
+                                    <span :style="price_symbol_style">¥</span>
+                                    <span :style="price_style">{{ mock.wholesale_price }}</span>
+                                </span>
                             </div>
-                            <div v-if="is_show('market_price')" class="line-through" :style="market_style">
-                                ¥ {{ mock.wholesale_origin }}
-                            </div>
+                            <div v-if="is_show('market_price')" class="line-through" :style="market_style">¥ {{ mock.wholesale_origin }}</div>
                         </div>
-                        <div v-if="is_show('actions')" class="actions flex-row gap-16">
-                            <div class="action-item flex-col align-c gap-2" :style="action_style">
-                                <icon name="share" :size="action_icon_size" :color="action_color_css"></icon>
-                                <span>分享</span>
+                        <div v-if="is_show('share') || is_show('collect')" class="actions flex-row gap-16">
+                            <div v-if="is_show('share')" class="action-item flex-col align-c gap-2" :style="action_style">
+                                <image-empty
+                                    v-if="share_img"
+                                    :model-value="share_img"
+                                    fit="contain"
+                                    :style="action_img_style"
+                                    :error-img-style="action_img_error_style"
+                                ></image-empty>
+                                <icon v-else :name="share_icon" :size="action_icon_size" :color="action_color_css"></icon>
+                                <span>{{ share_text }}</span>
                             </div>
-                            <div class="action-item flex-col align-c gap-2" :style="action_style">
-                                <icon name="collect" :size="action_icon_size" :color="action_color_css"></icon>
-                                <span>收藏</span>
+                            <div v-if="is_show('collect')" class="action-item flex-col align-c gap-2" :style="action_style">
+                                <image-empty
+                                    v-if="collect_img"
+                                    :model-value="collect_img"
+                                    fit="contain"
+                                    :style="action_img_style"
+                                    :error-img-style="action_img_error_style"
+                                ></image-empty>
+                                <icon v-else :name="collect_icon" :size="action_icon_size" :color="action_color_css"></icon>
+                                <span>{{ collect_text }}</span>
                             </div>
                         </div>
                     </div>
-                    <div v-if="is_show('coupons')" class="coupon-row flex-row align-c gap-8 mt-12">
-                        <div class="flex-1 flex-row gap-6 oh">
-                            <span
-                                v-for="(c, i) in mock.coupons"
-                                :key="i"
-                                class="coupon-tag flex-shrink nowrap"
-                                :style="coupon_style"
-                            >
-                                {{ c }}
-                            </span>
-                        </div>
-                        <div class="flex-shrink nowrap" :style="action_style">
-                            查看
-                            <icon name="arrow-right" size="10" :color="action_color_css"></icon>
-                        </div>
+                    <div v-if="show_wholesale_meta_line" class="divider-h" :style="divider_style"></div>
+                    <div v-if="show_meta" class="meta flex-row jc-sb" :class="{ 'mt-12': !divider_show && has_wholesale_above_meta }" :style="meta_style">
+                        <span v-if="is_show('views')">浏览量: {{ mock.views }}</span>
+                        <span v-if="is_show('stock')">库存: {{ mock.stock }}</span>
+                        <span v-if="is_show('sales')">销量: {{ mock.sales }}</span>
                     </div>
                 </template>
             </div>
@@ -98,13 +98,9 @@
     </div>
 </template>
 <script setup lang="ts">
-import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer } from '@/utils';
-import { old_padding, ensure_module_outer_padding } from '@/utils/common';
-import {
-    goods_price_retail_field_show,
-    goods_price_wholesale_field_show,
-    goods_price_theme_fields,
-} from '@/config/const/goods-price';
+import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, margin_computer, radius_computer } from '@/utils';
+import { old_margin, old_padding, ensure_module_outer_padding } from '@/utils/common';
+import { goods_price_retail_field_show, normalize_goods_price_fields } from '@/config/const/goods-price';
 import PriceBlock from '@/components/model-goods-info/components/price-block.vue';
 
 const props = defineProps({
@@ -115,54 +111,59 @@ const props = defineProps({
 });
 
 const mock = {
-    price_label: '到手价',
+    price_label: '售价',
     price: '¥199.00',
-    market_price: '售价¥299.00',
-    svip_price: '¥26.00',
+    market_price: '原价¥299.00',
     title: '美的（Midea）电热水壶家用烧水壶小容量 0涂层 食品级304不锈钢 双层防烫 全钢无缝',
-    origin_price: '¥299',
+    views: '2560',
     stock: '1000',
     sales: '1000+',
     tags: ['活动标签', '商品标签'],
-    tiers: [
-        { discount: '8', desc: '1000台起批' },
-        { discount: '8.5', desc: '≥2000台' },
-    ],
-    member_level: '普通会员',
+    member_level: '价格标签',
     wholesale_price: '12720.00',
     wholesale_origin: '15900.00',
-    coupons: ['满100减5元 | 已领取', '满20减5 | 已领取'],
 };
 
 const theme = ref('0');
 const field_show = ref<string[]>([...goods_price_retail_field_show]);
+const tag_before = ref(true);
+const divider_show = ref(true);
 const style_container = ref('');
 const style_img_container = ref('');
 const card_style = ref('');
 const price_label_style = ref('');
 const price_style = ref('');
+const price_symbol_style = ref('color:#ff4d4f;font-size:14px;');
 const market_style = ref('');
-const svip_tag_style = ref('');
-const svip_price_style = ref('');
-const svip_size_style = ref('');
-const svip_icon_img = ref<uploadList[]>([]);
-const svip_icon = ref('');
-const svip_icon_color = ref('#e8d3b0');
-const svip_icon_size = ref(12);
+const market_price_gap = ref(8);
+const market_gap_style = computed(() => `gap:${market_price_gap.value}px;`);
 const title_style = ref('');
 const meta_style = ref('');
 const tag_style = ref('');
-const discount_style = ref('');
 const member_tag_style = ref('');
-const wholesale_price_style = ref('');
-const coupon_style = ref('');
 const action_style = ref('');
 const action_color_css = ref('#999');
 const action_icon_size = ref(18);
+const action_img_style = ref('width:18px;height:18px;');
+const action_img_error_style = ref('width:12px;');
 const divider_style = ref('');
+const share_text = ref('分享');
+const share_icon = ref('share');
+const share_img = ref<any>(null);
+const collect_text = ref('收藏');
+const collect_icon = ref('collect');
+const collect_img = ref<any>(null);
 
 const is_show = (key: string) => field_show.value.includes(key);
-const show_meta = computed(() => is_show('origin_price') || is_show('stock') || is_show('sales'));
+const show_meta = computed(() => is_show('views') || is_show('stock') || is_show('sales'));
+const has_retail_above_meta = computed(
+    () => is_show('price') || is_show('price_label') || is_show('market_price') || is_show('title') || (is_show('tags') && tag_before.value)
+);
+const show_retail_meta_line = computed(() => divider_show.value && show_meta.value && has_retail_above_meta.value);
+const has_wholesale_above_meta = computed(
+    () => is_show('title') || is_show('tags') || is_show('price') || is_show('price_label') || is_show('market_price') || is_show('share') || is_show('collect')
+);
+const show_wholesale_meta_line = computed(() => divider_show.value && show_meta.value && has_wholesale_above_meta.value);
 
 watch(
     () => props.value,
@@ -172,19 +173,37 @@ watch(
         if (content) {
             const t = String(content.theme ?? '0');
             theme.value = t === '1' ? '1' : '0';
-            const allow = new Set(
-                (theme.value === '1' ? goods_price_wholesale_field_show : goods_price_retail_field_show).map(String)
-            );
-            if (Array.isArray(content.field_show)) {
-                const raw = content.field_show.map(String);
-                const filtered = raw.filter((k: string) => allow.has(k));
-                field_show.value =
-                    raw.length > 0 && filtered.length === 0 ? [...goods_price_theme_fields(theme.value)] : filtered;
-            } else {
-                field_show.value = [...goods_price_theme_fields(theme.value)];
+            const next_fields = normalize_goods_price_fields(theme.value, content.field_show, content);
+            field_show.value = next_fields;
+            if (Array.isArray(content.field_show) && content.field_show.join(',') !== next_fields.join(',')) {
+                content.field_show = next_fields;
             }
+            tag_before.value = content.tag_position !== 'row';
+            divider_show.value = content.divider_show !== false;
+            share_text.value = String(content.share_text || '分享');
+            share_icon.value = String(content.share_icon || 'share');
+            share_img.value = Array.isArray(content.share_img) && content.share_img.length > 0 ? content.share_img[0] : null;
+            collect_text.value = String(content.collect_text || '收藏');
+            collect_icon.value = String(content.collect_icon || 'collect');
+            collect_img.value = Array.isArray(content.collect_img) && content.collect_img.length > 0 ? content.collect_img[0] : null;
         }
         if (style) {
+            const old_orange = 'rgba(255, 140, 50, 1)';
+            const main_red = 'rgba(255, 77, 79, 1)';
+            if (style.price_bind_ready !== true) {
+                const price = style.price_color === old_orange ? main_red : style.price_color;
+                if (price) {
+                    style.accent_color = price;
+                }
+                style.price_bind_ready = true;
+            }
+            if (!style.accent_color || style.accent_color === old_orange) {
+                style.accent_color = main_red;
+            }
+            if (style.member_tag_bg === old_orange) {
+                style.member_tag_bg = main_red;
+            }
+            style.price_color = style.accent_color;
             const common_view =
                 style.common_style && typeof style.common_style === 'object'
                     ? ensure_module_outer_padding(style.common_style, 10)
@@ -216,37 +235,42 @@ watch(
                 background_img: style.content_background_img || [],
                 background_img_style: style.content_background_img_style || '2',
             });
-            card_style.value = `${bg}${bg_img}${padding_computer(pad)}border-radius:${radius}px;box-sizing:border-box;overflow:hidden;`;
+            const card_margin = style.content_margin && typeof style.content_margin === 'object' ? style.content_margin : { ...old_margin };
+            card_style.value = `${bg}${bg_img}${padding_computer(pad)}${margin_computer(card_margin)}border-radius:${radius}px;box-sizing:border-box;overflow:hidden;`;
 
             const accent = style.accent_color || style.price_color || '#ff4d4f';
-            const pls = Number(style.price_label_size) || 11;
+            const price_label_pad =
+                style.price_label_padding && typeof style.price_label_padding === 'object' ? padding_computer(style.price_label_padding) : '';
+            price_label_style.value = `color:${style.price_label_color || accent};font-size:${style.price_label_size || 11}px;${price_label_pad}`;
             const ps = Number(style.price_size) || 22;
-            const ms = Number(style.market_price_size) || 12;
-            price_label_style.value = `color:${style.price_label_color || accent};font-size:${pls}px;`;
-            price_style.value = `color:${style.price_color || accent};font-size:${ps}px;font-weight:bold;line-height:1.1;`;
-            market_style.value = `color:${style.market_price_color || '#999'};font-size:${ms}px;`;
-            const sv = Number(style.svip_size) || 10;
-            svip_size_style.value = `font-size:${sv}px;`;
-            svip_tag_style.value = `background:${style.svip_tag_bg || '#2b2b2b'};color:${style.svip_tag_color || '#e8d3b0'};`;
-            svip_price_style.value = `background:${style.svip_price_bg || '#f5e6c8'};color:${style.svip_price_color || '#333'};`;
-            svip_icon_img.value = Array.isArray(style.svip_icon_img) ? style.svip_icon_img : [];
-            svip_icon.value = String(style.svip_icon || '');
-            svip_icon_color.value = style.svip_tag_color || '#e8d3b0';
-            svip_icon_size.value = Math.max(10, sv);
+            price_style.value = `color:${accent};font-size:${ps}px;font-weight:bold;line-height:1.1;`;
+            const symbol_size = Number(style.price_symbol_size) || 14;
+            price_symbol_style.value = `color:${style.price_symbol_color || accent};font-size:${symbol_size}px;`;
+            market_style.value = `color:${style.market_price_color || '#999'};font-size:${style.market_price_size || 12}px;`;
+            const market_gap = Number(style.market_price_gap);
+            market_price_gap.value = Number.isFinite(market_gap) ? market_gap : 8;
 
             title_style.value = `color:${style.title_color || '#333'};font-size:${style.title_size || 14}px;font-weight:${style.title_weight || 'bold'};line-height:1.45;`;
             meta_style.value = `color:${style.meta_color || '#999'};font-size:${style.meta_size || 11}px;`;
-            tag_style.value = `color:${style.tag_color || accent};border:1px solid ${style.tag_border_color || accent};background:${style.tag_bg_color || '#fff'};font-size:${style.tag_size || 10}px;`;
+            const tag_radius = style.tag_radius && typeof style.tag_radius === 'object' ? radius_computer(style.tag_radius) : 'border-radius:3px;';
+            const tag_pad = style.tag_padding && typeof style.tag_padding === 'object' ? padding_computer(style.tag_padding) : 'padding:2px 6px;';
+            tag_style.value = `color:${style.tag_color || accent};border:1px solid ${style.tag_border_color || style.tag_color || accent};background:${style.tag_bg_color || '#fff'};font-size:${style.tag_size || 10}px;${tag_radius}${tag_pad}`;
 
-            const ds = Number(style.discount_size) || 22;
-            discount_style.value = `color:${style.discount_color || accent};font-size:${ds}px;font-weight:bold;line-height:1;`;
-            member_tag_style.value = `background:${style.member_tag_bg || accent};color:${style.member_tag_color || '#fff'};font-size:${style.member_tag_size || 10}px;`;
-            wholesale_price_style.value = `color:${style.price_color || accent};font-size:${ps}px;`;
-            coupon_style.value = `background:${style.coupon_bg || accent};color:${style.coupon_color || '#fff'};font-size:${style.coupon_size || 10}px;`;
+            const member_radius =
+                style.member_tag_radius && typeof style.member_tag_radius === 'object' ? radius_computer(style.member_tag_radius) : 'border-radius:4px;';
+            const member_pad =
+                style.member_tag_padding && typeof style.member_tag_padding === 'object' ? padding_computer(style.member_tag_padding) : 'padding:2px 6px;';
+            member_tag_style.value = `background:${style.member_tag_bg || accent};color:${style.member_tag_color || '#fff'};font-size:${style.member_tag_size || 10}px;${member_radius}${member_pad}`;
             action_color_css.value = style.action_color || '#999';
             action_style.value = `color:${action_color_css.value};font-size:${style.action_size || 10}px;`;
             action_icon_size.value = Number(style.action_icon_size) || 18;
-            divider_style.value = `background:${style.divider_color || '#f0f0f0'};`;
+            action_img_style.value = `width:${action_icon_size.value}px;height:${action_icon_size.value}px;`;
+            action_img_error_style.value = `width:${Math.max(10, Math.round(action_icon_size.value * 0.6))}px;`;
+            const light_line = 'rgba(247, 247, 247, 1)';
+            if (!style.divider_color || style.divider_color === 'rgba(240, 240, 240, 1)' || style.divider_color === 'rgba(240,240,240,1)') {
+                style.divider_color = light_line;
+            }
+            divider_style.value = `background:${style.divider_color};`;
         }
     },
     { immediate: true, deep: true }
@@ -257,24 +281,23 @@ watch(
     width: 100%;
     box-sizing: border-box;
 }
-.title {
+.title,
+.wholesale-head {
     line-height: 1.45;
+    .tag {
+        display: inline-block;
+        vertical-align: middle;
+        margin-right: 6px;
+    }
 }
 .tag {
     padding: 2px 6px;
     border-radius: 3px;
     line-height: 1.4;
 }
-.tier-discount .num {
-    font-size: 1.15em;
-}
-.tier-discount .unit {
-    font-size: 0.55em;
-    margin-left: 1px;
-}
 .divider-h {
     height: 1px;
-    margin: 4px 0 12px;
+    margin: 12px 0;
 }
 .member-tag {
     padding: 2px 6px;
@@ -283,14 +306,6 @@ watch(
 }
 .line-through {
     text-decoration: line-through;
-}
-.coupon-tag {
-    padding: 2px 6px;
-    border-radius: 3px;
-    line-height: 1.4;
-}
-.nowrap {
-    white-space: nowrap;
 }
 .mt-10 {
     margin-top: 10px;

@@ -2,42 +2,9 @@
     <div :style="style_container">
         <div :style="style_img_container">
             <div v-if="show_card" class="goods-service flex-col" :class="'theme' + theme" :style="card_style">
-                <!-- 活动 -->
-                <div v-if="is_show('activity')" class="row flex-row align-c" :style="row_style">
-                    <div class="label flex-shrink" :class="{ 'label-pill': theme === '2' }" :style="label_style">活动</div>
-                    <div class="flex-1 oh flex-row align-c gap-6">
-                        <div
-                            v-for="(item, index) in mock.activity_list"
-                            :key="index"
-                            class="act-tag flex-row align-c gap-2 flex-shrink nowrap"
-                            :style="tag_style"
-                        >
-                            <icon v-if="item.icon" :name="item.icon" :size="String(tag_icon_size)" :color="tag_color_css"></icon>
-                            <span>{{ item.name }}</span>
-                            <icon name="arrow-right" :size="String(tag_arrow_size)" :color="tag_color_css"></icon>
-                        </div>
-                    </div>
-                    <icon class="flex-shrink" name="arrow-right" :size="String(arrow_size)" :color="arrow_color_css"></icon>
-                </div>
-
-                <!-- 选择 -->
-                <div v-if="is_show('sku')" class="row flex-row align-c" :style="row_style">
-                    <div class="label flex-shrink" :class="{ 'label-pill': theme === '2' }" :style="label_style">选择</div>
-                    <div class="flex-1 oh text-line-1" :style="value_style">{{ mock.sku_text }}</div>
-                    <icon class="flex-shrink" name="arrow-right" :size="String(arrow_size)" :color="arrow_color_css"></icon>
-                </div>
-
-                <!-- 参数 -->
                 <div v-if="is_show('params')" class="row flex-row align-c" :style="row_style">
                     <div class="label flex-shrink" :class="{ 'label-pill': theme === '2' }" :style="label_style">参数</div>
                     <div class="flex-1 oh text-line-1" :style="value_style">{{ mock.params_text }}</div>
-                    <icon class="flex-shrink" name="arrow-right" :size="String(arrow_size)" :color="arrow_color_css"></icon>
-                </div>
-
-                <!-- 服务 -->
-                <div v-if="is_show('service')" class="row flex-row align-c" :style="row_style">
-                    <div class="label flex-shrink" :class="{ 'label-pill': theme === '2' }" :style="label_style">服务</div>
-                    <div class="flex-1 oh text-line-1" :style="value_style">{{ mock.service_text }}</div>
                     <icon class="flex-shrink" name="arrow-right" :size="String(arrow_size)" :color="arrow_color_css"></icon>
                 </div>
             </div>
@@ -58,14 +25,7 @@ const props = defineProps({
 
 /** DIY 预览 mock，真实数据由后台接口下发 */
 const mock = {
-    activity_list: [
-        { name: '二人拼团', icon: 'goods' },
-        { name: '限时秒杀', icon: 'a-miaosha' },
-        { name: '参与砍价', icon: 'share' },
-    ],
-    sku_text: '黑色,80ml',
     params_text: '充绒量85% · 聚酯纤维面料',
-    service_text: '正品保障 · 七天无理由退换货 · 退货运费险',
 };
 
 const theme = ref('0');
@@ -76,17 +36,11 @@ const card_style = ref('');
 const row_style = ref('');
 const label_style = ref('');
 const value_style = ref('');
-const tag_style = ref('');
-const tag_color_css = ref('rgba(255, 77, 79, 1)');
-const tag_icon_size = ref(12);
-const tag_arrow_size = ref(9);
 const arrow_color_css = ref('rgba(204, 204, 204, 1)');
 const arrow_size = ref(12);
 
 const is_show = (key: string) => field_show.value.includes(key);
-const show_card = computed(
-    () => is_show('activity') || is_show('sku') || is_show('params') || is_show('service')
-);
+const show_card = computed(() => is_show('params'));
 
 watch(
     () => props.value,
@@ -153,13 +107,6 @@ watch(
             }
             value_style.value = `color:${style.value_color || '#333'};font-size:${style.value_size || 13}px;`;
 
-            const tag_c = style.tag_color || 'rgba(255,77,79,1)';
-            const tag_s = Number(style.tag_size) || 11;
-            tag_color_css.value = tag_c;
-            tag_icon_size.value = Math.max(10, tag_s);
-            tag_arrow_size.value = Math.max(8, tag_s - 2);
-            tag_style.value = `background:${style.tag_bg || 'rgba(255,240,240,1)'};color:${tag_c};font-size:${tag_s}px;border-radius:${style.tag_radius ?? 12}px;`;
-
             arrow_color_css.value = style.arrow_color || 'rgba(204,204,204,1)';
             arrow_size.value = Number(style.arrow_size) || 12;
         }
@@ -189,13 +136,5 @@ watch(
 }
 .label-pill {
     line-height: 1.3;
-}
-.act-tag {
-    padding: 3px 6px 3px 8px;
-    line-height: 1.2;
-    max-width: 46%;
-}
-.nowrap {
-    white-space: nowrap;
 }
 </style>

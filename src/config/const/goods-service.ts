@@ -3,19 +3,14 @@ import commonTop from './common-top';
 import { old_padding } from '@/utils/common';
 
 /**
- * 商品详情 · 商品服务
+ * 商品详情 · 商品参数
  * 0 样式一：通栏信息行
  * 1 样式二：分割线列表
  * 2 样式三：标签胶囊
- * 内容由后台下发，DIY 仅选风格与样式
+ * 参数文案由后台下发，DIY 仅选风格与样式
  */
 
-export const goods_service_fields = [
-    { name: '活动', value: 'activity' },
-    { name: '选择', value: 'sku' },
-    { name: '参数', value: 'params' },
-    { name: '服务', value: 'service' },
-] as const;
+export const goods_service_fields = [{ name: '参数', value: 'params' }] as const;
 
 export const goods_service_field_show = goods_service_fields.map((i) => i.value);
 
@@ -45,11 +40,6 @@ export type GoodsServiceComData = {
         /** 右侧内容文字 */
         value_color: string;
         value_size: number;
-        /** 活动标签 */
-        tag_bg: string;
-        tag_color: string;
-        tag_size: number;
-        tag_radius: number;
         /** 行尾箭头 */
         arrow_color: string;
         arrow_size: number;
@@ -86,10 +76,6 @@ const defaultGoodsService: GoodsServiceComData = {
         label_radius: 4,
         value_color: 'rgba(51, 51, 51, 1)',
         value_size: 13,
-        tag_bg: 'rgba(255, 240, 240, 1)',
-        tag_color: 'rgba(255, 77, 79, 1)',
-        tag_size: 11,
-        tag_radius: 12,
         arrow_color: 'rgba(204, 204, 204, 1)',
         arrow_size: 12,
         common_style: {

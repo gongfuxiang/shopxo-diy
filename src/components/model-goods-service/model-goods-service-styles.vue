@@ -56,21 +56,6 @@
                         :type-list="['color', 'size']"
                     ></color-text-size-group>
                 </el-form-item>
-                <el-form-item label="活动标签">
-                    <color-text-size-group
-                        v-model:color="form.tag_color"
-                        v-model:size="form.tag_size"
-                        default-color="rgba(255, 77, 79, 1)"
-                        :type-list="['color', 'size']"
-                    >
-                        <el-form-item label="背景" :label-width="36" class="mb-0 w form-item-child-label">
-                            <color-picker v-model="form.tag_bg" default-color="rgba(255, 240, 240, 1)"></color-picker>
-                        </el-form-item>
-                        <el-form-item label="圆角" :label-width="36" class="mb-0 w form-item-child-label">
-                            <slider v-model="form.tag_radius" :min="0" :max="20"></slider>
-                        </el-form-item>
-                    </color-text-size-group>
-                </el-form-item>
                 <el-form-item label="箭头">
                     <color-text-size-group
                         v-model:color="form.arrow_color"
@@ -154,18 +139,6 @@ if (form.value_color == null) {
 }
 if (form.value_size == null) {
     form.value_size = 13;
-}
-if (form.tag_bg == null) {
-    form.tag_bg = 'rgba(255, 240, 240, 1)';
-}
-if (form.tag_color == null) {
-    form.tag_color = 'rgba(255, 77, 79, 1)';
-}
-if (form.tag_size == null) {
-    form.tag_size = 11;
-}
-if (form.tag_radius == null) {
-    form.tag_radius = 12;
 }
 if (form.arrow_color == null) {
     form.arrow_color = 'rgba(204, 204, 204, 1)';

@@ -4,7 +4,7 @@
             <model-goods-hero-content :value="value.content"></model-goods-hero-content>
         </template>
         <template v-else-if="type == '2'">
-            <model-goods-hero-styles :value="value.style"></model-goods-hero-styles>
+            <model-goods-hero-styles :value="value.style" :content="value.content"></model-goods-hero-styles>
         </template>
     </div>
 </template>

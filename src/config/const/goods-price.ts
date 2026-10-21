@@ -1,38 +1,37 @@
 import defaultCommon from './index';
 import commonTop from './common-top';
-import { old_padding } from '@/utils/common';
+import { old_margin, old_padding } from '@/utils/common';
 
 /**
- * 商品详情 · 商品标题（价格 / 起批 / 标题信息）
- * 从原商品信息中的价格卡、批发起批抽成独立组件
+ * 商品详情 · 商品基础（价格 / 标题 / 标签）
+ * 样式一、样式二只区分排版，数据和样式与商品信息的价格区一致
  * theme：
- *   0 零售价格（到手价 / SVIP / 标题标签等）
- *   1 起批批发（折扣阶梯 + 会员价 + 分享收藏 + 优惠券）
+ *   0 样式一（售价 / 原价 / 标题 / 标签 / 辅助信息）
+ *   1 样式二（标题与标签 + 售价标签 / 分享 / 收藏）
  */
 
 export const goods_price_themes = [
-    { name: '零售价格', value: '0' },
-    { name: '起批批发', value: '1' },
+    { name: '样式一', value: '0' },
+    { name: '样式二', value: '1' },
 ] as const;
 
+/** 与商品信息零售可显隐字段一致（不含规格） */
 export const goods_price_retail_fields = [
-    { name: '价格', value: 'price' },
-    { name: '价格标签', value: 'price_label' },
+    { name: '售价', value: 'price' },
+    { name: '售价标签', value: 'price_label' },
     { name: '原价', value: 'market_price' },
-    { name: 'SVIP价', value: 'svip' },
     { name: '标题', value: 'title' },
-    { name: '信息原价', value: 'origin_price' },
+    { name: '浏览量', value: 'views' },
     { name: '库存', value: 'stock' },
     { name: '销量', value: 'sales' },
     { name: '标签', value: 'tags' },
 ] as const;
 
+/** 样式二与样式一相同，另加分享、收藏 */
 export const goods_price_wholesale_fields = [
-    { name: '起批折扣', value: 'tiers' },
-    { name: '会员价', value: 'price' },
-    { name: '原价', value: 'market_price' },
-    { name: '分享收藏', value: 'actions' },
-    { name: '优惠券', value: 'coupons' },
+    ...goods_price_retail_fields,
+    { name: '分享', value: 'share' },
+    { name: '收藏', value: 'collect' },
 ] as const;
 
 export const goods_price_retail_field_show = goods_price_retail_fields.map((i) => i.value);
@@ -41,14 +40,62 @@ export const goods_price_wholesale_field_show = goods_price_wholesale_fields.map
 export const goods_price_theme_fields = (theme: string): string[] =>
     String(theme) === '1' ? [...goods_price_wholesale_field_show] : [...goods_price_retail_field_show];
 
+const legacy_field = new Set(['tiers', 'coupons', 'actions', 'origin_price']);
+
+/** 旧字段迁到与商品信息相同的键；空数组表示全部不显示 */
+export const normalize_goods_price_fields = (theme: string, field_show: unknown, content?: Record<string, any>): string[] => {
+    const wholesale = String(theme) === '1';
+    const allow = new Set((wholesale ? goods_price_wholesale_field_show : goods_price_retail_field_show).map(String));
+    const defaults = goods_price_theme_fields(theme);
+    if (!Array.isArray(field_show)) {
+        return defaults;
+    }
+    const raw = field_show.map(String);
+    if (raw.length === 0) {
+        return [];
+    }
+    const had_coupons = raw.includes('coupons');
+    const had_actions = raw.includes('actions');
+    const had_price = raw.includes('price');
+    const mapped = raw.map((k) => (k === 'origin_price' ? 'views' : k === 'tiers' ? 'title' : k === 'coupons' ? 'tags' : k));
+    const filtered = mapped.filter((k) => allow.has(k));
+    if (wholesale && had_coupons && !filtered.includes('tags')) {
+        filtered.push('tags');
+    }
+    if (wholesale && had_actions) {
+        if (!filtered.includes('share')) filtered.push('share');
+        if (!filtered.includes('collect')) filtered.push('collect');
+        if (had_price && !filtered.includes('price_label')) filtered.push('price_label');
+    }
+    if (wholesale && content && content.wholesale_meta_ready !== true) {
+        if (!['views', 'stock', 'sales'].some((k) => filtered.includes(k))) {
+            filtered.push('views', 'stock', 'sales');
+        }
+        content.wholesale_meta_ready = true;
+    }
+    const keep = filtered.length > 0 || raw.every((k) => allow.has(k) || legacy_field.has(k));
+    return [...new Set(keep ? filtered : defaults)];
+};
+
+const tag_radius = { radius: 3, radius_top_left: 3, radius_top_right: 3, radius_bottom_left: 3, radius_bottom_right: 3 };
+const tag_padding = { padding: 0, padding_top: 2, padding_bottom: 2, padding_left: 6, padding_right: 6 };
+const member_tag_radius = { radius: 4, radius_top_left: 4, radius_top_right: 4, radius_bottom_left: 4, radius_bottom_right: 4 };
+const member_tag_padding = { padding: 0, padding_top: 2, padding_bottom: 2, padding_left: 6, padding_right: 6 };
+const price_label_padding = { padding: 0, padding_top: 0, padding_bottom: 0, padding_left: 0, padding_right: 0 };
+const red = 'rgba(255, 77, 79, 1)';
+const gray = 'rgba(153, 153, 153, 1)';
+
 export const apply_best_goods_price_style = (s: Record<string, any>, theme: string) => {
     if (!s || typeof s !== 'object') {
         return;
     }
-    const t = String(theme ?? '0');
+    const wholesale = String(theme) === '1';
     s.content_color_list = [{ color: 'rgba(255, 255, 255, 1)', color_percentage: undefined }];
     s.content_direction = '90deg';
     s.content_radius = 16;
+    if (!s.content_margin || typeof s.content_margin !== 'object') {
+        s.content_margin = { ...old_margin };
+    }
     s.content_padding = {
         ...old_padding,
         padding: 14,
@@ -57,44 +104,39 @@ export const apply_best_goods_price_style = (s: Record<string, any>, theme: stri
         padding_left: 14,
         padding_right: 14,
     };
-    s.market_price_color = 'rgba(153, 153, 153, 1)';
+    s.accent_color = red;
+    s.price_color = red;
+    s.price_size = 22;
+    s.price_symbol_color = red;
+    s.price_symbol_size = 14;
+    s.market_price_color = gray;
     s.market_price_size = 12;
+    s.market_price_gap = 8;
     s.title_color = 'rgba(51, 51, 51, 1)';
     s.title_size = 14;
     s.title_weight = 'bold';
-    s.meta_color = 'rgba(153, 153, 153, 1)';
+    s.meta_color = gray;
     s.meta_size = 11;
-    s.divider_color = 'rgba(240, 240, 240, 1)';
-    if (t === '1') {
-        s.accent_color = 'rgba(255, 140, 50, 1)';
-        s.price_color = 'rgba(255, 140, 50, 1)';
-        s.price_size = 20;
-        s.discount_color = 'rgba(255, 140, 50, 1)';
-        s.discount_size = 22;
-        s.member_tag_bg = 'rgba(255, 140, 50, 1)';
+    s.divider_color = 'rgba(247, 247, 247, 1)';
+    s.tag_color = red;
+    s.tag_border_color = red;
+    s.tag_bg_color = 'rgba(255, 255, 255, 1)';
+    s.tag_size = 10;
+    s.tag_radius = { ...tag_radius };
+    s.tag_padding = { ...tag_padding };
+    if (wholesale) {
+        s.member_tag_bg = red;
         s.member_tag_color = 'rgba(255, 255, 255, 1)';
         s.member_tag_size = 10;
-        s.coupon_bg = 'rgba(255, 140, 50, 1)';
-        s.coupon_color = 'rgba(255, 255, 255, 1)';
-        s.coupon_size = 10;
-        s.action_color = 'rgba(153, 153, 153, 1)';
+        s.member_tag_radius = { ...member_tag_radius };
+        s.member_tag_padding = { ...member_tag_padding };
+        s.action_color = gray;
         s.action_size = 10;
         s.action_icon_size = 18;
     } else {
-        s.accent_color = 'rgba(255, 77, 79, 1)';
-        s.price_label_color = 'rgba(255, 77, 79, 1)';
+        s.price_label_color = red;
         s.price_label_size = 11;
-        s.price_color = 'rgba(255, 77, 79, 1)';
-        s.price_size = 22;
-        s.svip_tag_bg = 'rgba(43, 43, 43, 1)';
-        s.svip_tag_color = 'rgba(232, 211, 176, 1)';
-        s.svip_price_bg = 'rgba(245, 230, 200, 1)';
-        s.svip_price_color = 'rgba(51, 51, 51, 1)';
-        s.svip_size = 10;
-        s.tag_color = 'rgba(255, 77, 79, 1)';
-        s.tag_border_color = 'rgba(255, 77, 79, 1)';
-        s.tag_bg_color = 'rgba(255, 255, 255, 1)';
-        s.tag_size = 10;
+        s.price_label_padding = { ...price_label_padding };
     }
 };
 
@@ -103,6 +145,15 @@ export type GoodsPriceComData = {
         content_top: object;
         theme: string;
         field_show: string[];
+        /** before 标题前面 / row 独立行 */
+        tag_position: string;
+        divider_show: boolean;
+        share_text: string;
+        share_icon: string;
+        share_img: uploadList[];
+        collect_text: string;
+        collect_icon: string;
+        collect_img: uploadList[];
     };
     style: {
         content_color_list: color_list[];
@@ -110,21 +161,21 @@ export type GoodsPriceComData = {
         content_background_img: uploadList[];
         content_background_img_style: string;
         content_radius: number;
+        content_margin: marginStyle;
         content_padding: paddingStyle;
+        /** 售价数字颜色，与商品信息一致 */
         accent_color: string;
         price_label_color: string;
         price_label_size: number;
+        price_label_padding: paddingStyle;
         price_color: string;
         price_size: number;
+        price_symbol_color: string;
+        price_symbol_size: number;
         market_price_color: string;
         market_price_size: number;
-        svip_tag_bg: string;
-        svip_tag_color: string;
-        svip_price_bg: string;
-        svip_price_color: string;
-        svip_size: number;
-        svip_icon_img: uploadList[];
-        svip_icon: string;
+        /** 原价与售价之间的间距（px） */
+        market_price_gap: number;
         title_color: string;
         title_size: number;
         title_weight: string;
@@ -134,14 +185,13 @@ export type GoodsPriceComData = {
         tag_border_color: string;
         tag_bg_color: string;
         tag_size: number;
-        discount_color: string;
-        discount_size: number;
+        tag_radius: radiusStyle;
+        tag_padding: paddingStyle;
         member_tag_bg: string;
         member_tag_color: string;
         member_tag_size: number;
-        coupon_bg: string;
-        coupon_color: string;
-        coupon_size: number;
+        member_tag_radius: radiusStyle;
+        member_tag_padding: paddingStyle;
         action_color: string;
         action_size: number;
         action_icon_size: number;
@@ -155,6 +205,14 @@ const defaultGoodsPrice: GoodsPriceComData = {
         content_top: { ...commonTop },
         theme: '0',
         field_show: [...goods_price_retail_field_show],
+        tag_position: 'before',
+        divider_show: true,
+        share_text: '分享',
+        share_icon: 'share',
+        share_img: [],
+        collect_text: '收藏',
+        collect_icon: 'collect',
+        collect_img: [],
     },
     style: {
         content_color_list: [{ color: 'rgba(255, 255, 255, 1)', color_percentage: undefined }],
@@ -162,6 +220,7 @@ const defaultGoodsPrice: GoodsPriceComData = {
         content_background_img: [],
         content_background_img_style: '2',
         content_radius: 16,
+        content_margin: { ...old_margin },
         content_padding: {
             ...old_padding,
             padding: 14,
@@ -170,41 +229,37 @@ const defaultGoodsPrice: GoodsPriceComData = {
             padding_left: 14,
             padding_right: 14,
         },
-        accent_color: 'rgba(255, 77, 79, 1)',
-        price_label_color: 'rgba(255, 77, 79, 1)',
+        accent_color: red,
+        price_label_color: red,
         price_label_size: 11,
-        price_color: 'rgba(255, 77, 79, 1)',
+        price_label_padding: { ...price_label_padding },
+        price_color: red,
         price_size: 22,
-        market_price_color: 'rgba(153, 153, 153, 1)',
+        price_symbol_color: red,
+        price_symbol_size: 14,
+        market_price_color: gray,
         market_price_size: 12,
-        svip_tag_bg: 'rgba(43, 43, 43, 1)',
-        svip_tag_color: 'rgba(232, 211, 176, 1)',
-        svip_price_bg: 'rgba(245, 230, 200, 1)',
-        svip_price_color: 'rgba(51, 51, 51, 1)',
-        svip_size: 10,
-        svip_icon_img: [],
-        svip_icon: '',
+        market_price_gap: 8,
         title_color: 'rgba(51, 51, 51, 1)',
         title_size: 14,
         title_weight: 'bold',
-        meta_color: 'rgba(153, 153, 153, 1)',
+        meta_color: gray,
         meta_size: 11,
-        tag_color: 'rgba(255, 77, 79, 1)',
-        tag_border_color: 'rgba(255, 77, 79, 1)',
+        tag_color: red,
+        tag_border_color: red,
         tag_bg_color: 'rgba(255, 255, 255, 1)',
         tag_size: 10,
-        discount_color: 'rgba(255, 140, 50, 1)',
-        discount_size: 22,
-        member_tag_bg: 'rgba(255, 140, 50, 1)',
+        tag_radius: { ...tag_radius },
+        tag_padding: { ...tag_padding },
+        member_tag_bg: red,
         member_tag_color: 'rgba(255, 255, 255, 1)',
         member_tag_size: 10,
-        coupon_bg: 'rgba(255, 140, 50, 1)',
-        coupon_color: 'rgba(255, 255, 255, 1)',
-        coupon_size: 10,
-        action_color: 'rgba(153, 153, 153, 1)',
+        member_tag_radius: { ...member_tag_radius },
+        member_tag_padding: { ...member_tag_padding },
+        action_color: gray,
         action_size: 10,
         action_icon_size: 18,
-        divider_color: 'rgba(240, 240, 240, 1)',
+        divider_color: 'rgba(247, 247, 247, 1)',
         common_style: {
             ...defaultCommon,
             padding: 10,

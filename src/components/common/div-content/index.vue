@@ -62,18 +62,21 @@
             <template v-else-if="item.key == 'sign-in'">
                 <model-sign-in :key="item.com_data" :value="item.com_data"></model-sign-in>
             </template>
-            <!-- 商品主图 -->
-            <template v-else-if="item.key == 'goods-hero'">
+            <!-- 商品相册 -->
+            <template v-else-if="item.key == 'goods-photo'">
                 <model-goods-hero :key="item.com_data" :value="item.com_data"></model-goods-hero>
             </template>
             <!-- 商品信息 -->
             <template v-else-if="item.key == 'goods-info'">
                 <model-goods-info :key="item.com_data" :value="item.com_data"></model-goods-info>
             </template>
-            <template v-else-if="item.key == 'goods-sku'">
+            <template v-else-if="item.key == 'goods-wholesale'">
+                <model-goods-wholesale :key="item.com_data" :value="item.com_data"></model-goods-wholesale>
+            </template>
+            <template v-else-if="item.key == 'goods-spec'">
                 <model-goods-sku :key="item.com_data" :value="item.com_data"></model-goods-sku>
             </template>
-            <template v-else-if="item.key == 'goods-price'">
+            <template v-else-if="item.key == 'goods-base'">
                 <model-goods-price :key="item.com_data" :value="item.com_data"></model-goods-price>
             </template>
             <template v-else-if="item.key == 'paid-member'">
@@ -94,7 +97,7 @@
                     :value="item.com_data"
                 ></model-goods-qa>
             </template>
-            <template v-else-if="item.key == 'goods-intro'">
+            <template v-else-if="item.key == 'goods-detail'">
                 <model-goods-intro :key="item.com_data" :value="item.com_data"></model-goods-intro>
             </template>
             <!-- 文章列表 -->

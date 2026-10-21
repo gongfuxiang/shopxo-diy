@@ -66,16 +66,17 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
             'notice',
             'title',
             'carousel',
-            'goods-hero',
+            'goods-photo',
             'goods-info',
-            'goods-sku',
-            'goods-price',
+            'goods-wholesale',
+            'goods-spec',
+            'goods-base',
             'paid-member',
             'goods-service',
             'goods-comment',
             'goods-tips',
             'goods-qa',
-            'goods-intro',
+            'goods-detail',
             'rich-text',
             'goods-list',
             'goods-tabs',
@@ -164,26 +165,56 @@ export const resolve_page_module_list = (
         list = ensure_module_item(list, { key: 'sign-in', name: '签到' });
     }
     if (page_type === 'goods-detail') {
-        list = ensure_module_item(list, { key: 'goods-hero', name: '商品主图' });
+        list = remap_goods_detail_keys(list);
+        list = ensure_module_item(list, { key: 'goods-photo', name: '商品相册' });
         list = ensure_module_item(list, { key: 'goods-info', name: '商品信息' });
-        list = ensure_module_item(list, { key: 'goods-sku', name: '商品规格' });
-        list = ensure_module_item(list, { key: 'goods-price', name: '商品标题' });
-        list = ensure_module_item(list, { key: 'paid-member', name: '付费会员' });
-        list = ensure_module_item(list, { key: 'goods-service', name: '商品服务' });
+        list = ensure_module_item(list, { key: 'goods-wholesale', name: '批发' });
+        list = place_module_after(list, 'goods-wholesale', 'goods-info');
+        list = ensure_module_item(list, { key: 'goods-spec', name: '商品规格' });
+        list = ensure_module_item(list, { key: 'goods-base', name: '商品基础' });
+        list = ensure_module_item(list, { key: 'paid-member', name: '超级会员' });
+        list = ensure_module_item(list, { key: 'goods-service', name: '商品参数' });
         list = ensure_module_item(list, { key: 'goods-comment', name: '商品评价' });
-        list = ensure_module_item(list, { key: 'goods-tips', name: '提示信息' });
+        list = ensure_module_item(list, { key: 'goods-tips', name: '商品服务' });
         list = ensure_module_item(list, { key: 'goods-qa', name: '问答' });
-        list = ensure_module_item(list, { key: 'goods-intro', name: '产品介绍' });
+        list = ensure_module_item(list, { key: 'goods-detail', name: '商品介绍' });
         // 统一侧栏展示名（覆盖后端旧名）
         list = rename_module_item(list, [
-            { key: 'goods-hero', name: '商品主图' },
+            { key: 'goods-photo', name: '商品相册' },
             { key: 'goods-info', name: '商品信息' },
-            { key: 'goods-sku', name: '商品规格' },
-            { key: 'goods-price', name: '商品标题' },
+            { key: 'goods-wholesale', name: '批发' },
+            { key: 'goods-spec', name: '商品规格' },
+            { key: 'goods-base', name: '商品基础' },
+            { key: 'paid-member', name: '超级会员' },
+            { key: 'goods-service', name: '商品参数' },
+            { key: 'goods-detail', name: '商品介绍' },
+            { key: 'goods-tips', name: '商品服务' },
         ]);
     }
     return list;
 };
+
+/** 商品详情模块旧 key，加载时换成现行标识 */
+const GOODS_DETAIL_KEY_ALIAS: Record<string, string> = {
+    'goods-hero': 'goods-photo',
+    'goods-sku': 'goods-spec',
+    'goods-price': 'goods-base',
+    'goods-intro': 'goods-detail',
+};
+
+const remap_goods_detail_keys = (module_list: ModuleGroup[]): ModuleGroup[] =>
+    module_list.map((group) => {
+        if (!Array.isArray(group.data)) {
+            return group;
+        }
+        return {
+            ...group,
+            data: group.data.map((d) => {
+                const next = GOODS_DETAIL_KEY_ALIAS[d.key];
+                return next ? { ...d, key: next } : d;
+            }),
+        };
+    });
 
 /** 按 key 覆盖组件展示名 */
 const rename_module_item = (
@@ -200,6 +231,45 @@ const rename_module_item = (
             data: group.data.map((d) => (map.has(d.key) ? { ...d, name: map.get(d.key)! } : d)),
         };
     });
+};
+
+/** 把组件挪到指定组件后面；找不到锚点时保持原位 */
+const place_module_after = (module_list: ModuleGroup[], key: string, after_key: string): ModuleGroup[] => {
+    let moved: { key: string; name?: string; [k: string]: any } | null = null;
+    const stripped = module_list.map((group) => {
+        if (!Array.isArray(group.data)) {
+            return group;
+        }
+        const data = group.data.filter((item) => {
+            if (item.key === key && !moved) {
+                moved = item;
+                return false;
+            }
+            return true;
+        });
+        return { ...group, data };
+    });
+    if (!moved) {
+        return module_list;
+    }
+    let placed = false;
+    const next = stripped.map((group) => {
+        if (placed || !Array.isArray(group.data)) {
+            return group;
+        }
+        const index = group.data.findIndex((item) => item.key === after_key);
+        if (index < 0) {
+            return group;
+        }
+        const data = group.data.slice();
+        data.splice(index + 1, 0, moved as { key: string; name?: string });
+        placed = true;
+        return { ...group, data };
+    });
+    if (!placed && next[0] && Array.isArray(next[0].data)) {
+        next[0].data.unshift(moved!);
+    }
+    return next;
 };
 
 /** 若列表中不存在指定组件，则追加到第一组（或新建一组） */

@@ -2,12 +2,22 @@
     <div class="styles">
         <el-form :model="form" label-width="80">
             <card-container>
-                <div class="mb-12">主图设置</div>
-                <el-form-item label="主图高度">
+                <div class="mb-12">相册设置</div>
+                <el-form-item label="样式">
+                    <el-radio-group v-model="form.hero_height_mode">
+                        <el-radio value="square">正方形</el-radio>
+                        <el-radio value="screen">屏幕高度比例</el-radio>
+                        <el-radio value="custom">自定义</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item v-if="form.hero_height_mode === 'custom'" label="高度">
                     <slider v-model="form.hero_height" :min="160" :max="600"></slider>
                 </el-form-item>
+                <el-form-item v-else-if="form.hero_height_mode === 'screen'" label="高度比例">
+                    <slider v-model="form.hero_height_ratio" :min="20" :max="100"></slider>
+                </el-form-item>
                 <el-form-item label="圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="24"></slider>
+                    <slider v-model="form.content_radius" :min="0" :max="100"></slider>
                 </el-form-item>
                 <el-form-item label="占位底色">
                     <background-common
@@ -20,11 +30,33 @@
             <div class="divider-line"></div>
             <card-container>
                 <div class="mb-12">指示器</div>
-                <el-form-item label="选中色">
-                    <color-picker v-model="form.accent_color" default-color="rgba(255, 77, 79, 1)"></color-picker>
-                </el-form-item>
-                <el-form-item label="未选中">
-                    <color-picker v-model="form.indicator_color" default-color="rgba(255, 255, 255, 0.75)"></color-picker>
+                <template v-if="is_number">
+                    <el-form-item label="数字颜色">
+                        <color-picker v-model="form.indicator_num_color" default-color="rgba(255, 255, 255, 1)"></color-picker>
+                    </el-form-item>
+                    <el-form-item label="背景色">
+                        <color-picker v-model="form.indicator_num_bg" default-color="rgba(0, 0, 0, 0.45)"></color-picker>
+                    </el-form-item>
+                    <el-form-item label="数字大小">
+                        <slider v-model="form.indicator_num_size" :min="10" :max="24"></slider>
+                    </el-form-item>
+                    <el-form-item label="背景圆角">
+                        <slider v-model="form.indicator_num_radius" :min="0" :max="20"></slider>
+                    </el-form-item>
+                    <el-form-item label="内边距">
+                        <padding :value="form.indicator_num_padding"></padding>
+                    </el-form-item>
+                </template>
+                <template v-else>
+                    <el-form-item label="选中色">
+                        <color-picker v-model="form.accent_color" default-color="rgba(255, 77, 79, 1)"></color-picker>
+                    </el-form-item>
+                    <el-form-item label="未选中">
+                        <color-picker v-model="form.indicator_color" default-color="rgba(255, 255, 255, 0.75)"></color-picker>
+                    </el-form-item>
+                </template>
+                <el-form-item label="靠边间距">
+                    <slider v-model="form.indicator_bottom" :min="0" :max="200"></slider>
                 </el-form-item>
             </card-container>
         </el-form>
@@ -38,15 +70,28 @@ const props = defineProps({
         type: Object,
         default: () => ({}),
     },
+    content: {
+        type: Object,
+        default: () => ({}),
+    },
 });
 
 const form = reactive(props.value);
+const is_number = computed(() => String(props.content?.indicator_type || 'dot') === 'number');
 
 if (!form.common_style || typeof form.common_style !== 'object') {
     form.common_style = {};
 }
+if (form.hero_height_mode === 'fixed') {
+    form.hero_height_mode = 'custom';
+} else if (!['square', 'screen', 'custom'].includes(String(form.hero_height_mode))) {
+    form.hero_height_mode = 'square';
+}
 if (form.hero_height == null || !(Number(form.hero_height) > 0)) {
     form.hero_height = 375;
+}
+if (form.hero_height_ratio == null || !(Number(form.hero_height_ratio) > 0)) {
+    form.hero_height_ratio = 50;
 }
 if (form.content_radius == null) {
     form.content_radius = 0;
@@ -63,6 +108,24 @@ if (form.accent_color == null) {
 }
 if (form.indicator_color == null) {
     form.indicator_color = 'rgba(255, 255, 255, 0.75)';
+}
+if (form.indicator_bottom == null) {
+    form.indicator_bottom = 16;
+}
+if (form.indicator_num_color == null) {
+    form.indicator_num_color = 'rgba(255, 255, 255, 1)';
+}
+if (form.indicator_num_bg == null) {
+    form.indicator_num_bg = 'rgba(0, 0, 0, 0.45)';
+}
+if (form.indicator_num_radius == null) {
+    form.indicator_num_radius = 10;
+}
+if (form.indicator_num_size == null) {
+    form.indicator_num_size = 12;
+}
+if (!form.indicator_num_padding || typeof form.indicator_num_padding !== 'object') {
+    form.indicator_num_padding = { padding: 0, padding_top: 2, padding_bottom: 2, padding_left: 8, padding_right: 8 };
 }
 
 const content_bg_event = (arry: color_list[]) => {

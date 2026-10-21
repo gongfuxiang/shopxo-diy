@@ -33,8 +33,8 @@ export const ensure_module_outer_padding = (common_style: Record<string, any> | 
 export const old_border_and_box_shadow = { border_is_show: '0', border_color: '#FF3F3F', border_style: 'solid',border_size: { padding: 1, padding_top: 1, padding_right: 1, padding_bottom: 1, padding_left: 1, }, box_shadow_color: '', box_shadow_x: 0, box_shadow_y: 0, box_shadow_blur: 0, box_shadow_spread: 0 };
 // 只好设置
 export const font_weight = [
-    { name: '加粗', value: 'bold' },
     { name: '正常', value: '400' },
+    { name: '加粗', value: 'bold' },
 ];
 
 /** 离开左右滑动时关闭标题浮起并恢复标题样式 */

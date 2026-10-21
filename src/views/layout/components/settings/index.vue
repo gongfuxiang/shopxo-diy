@@ -46,18 +46,21 @@
             <template v-else-if="value.key == 'sign-in'">
                 <model-sign-in-setting :type="radio" :value="value.com_data"></model-sign-in-setting>
             </template>
-            <!-- 商品主图 -->
-            <template v-else-if="value.key == 'goods-hero'">
+            <!-- 商品相册 -->
+            <template v-else-if="value.key == 'goods-photo'">
                 <model-goods-hero-setting :type="radio" :value="value.com_data"></model-goods-hero-setting>
             </template>
             <!-- 商品信息 -->
             <template v-else-if="value.key == 'goods-info'">
                 <model-goods-info-setting :type="radio" :value="value.com_data"></model-goods-info-setting>
             </template>
-            <template v-else-if="value.key == 'goods-sku'">
+            <template v-else-if="value.key == 'goods-wholesale'">
+                <model-goods-wholesale-setting :type="radio" :value="value.com_data"></model-goods-wholesale-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-spec'">
                 <model-goods-sku-setting :type="radio" :value="value.com_data"></model-goods-sku-setting>
             </template>
-            <template v-else-if="value.key == 'goods-price'">
+            <template v-else-if="value.key == 'goods-base'">
                 <model-goods-price-setting :type="radio" :value="value.com_data"></model-goods-price-setting>
             </template>
             <template v-else-if="value.key == 'paid-member'">
@@ -75,7 +78,7 @@
             <template v-else-if="value.key == 'goods-qa'">
                 <model-goods-qa-setting :key="'goods-qa-' + radio" :type="radio" :value="value.com_data"></model-goods-qa-setting>
             </template>
-            <template v-else-if="value.key == 'goods-intro'">
+            <template v-else-if="value.key == 'goods-detail'">
                 <model-goods-intro-setting :type="radio" :value="value.com_data"></model-goods-intro-setting>
             </template>
             <!-- 文章列表 -->

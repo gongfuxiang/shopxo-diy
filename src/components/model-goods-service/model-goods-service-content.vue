@@ -5,7 +5,7 @@
             <div class="divider-line"></div>
             <card-container class="mb-8">
                 <div class="mb-12">选择风格</div>
-                <div class="tips mb-12">活动、规格、参数、服务文案等由后台下发，此处仅选择展示风格</div>
+                <div class="tips mb-12">参数文案由后台下发，此处仅选择展示风格</div>
                 <el-form-item label="风格">
                     <el-radio-group v-model="form.theme" @change="theme_change">
                         <el-radio value="0">样式一</el-radio>
@@ -47,6 +47,10 @@ if (form.theme == null) {
 }
 if (!Array.isArray(form.field_show)) {
     form.field_show = [...goods_service_field_show];
+} else {
+    const allow = new Set(goods_service_field_show.map(String));
+    const filtered = form.field_show.map(String).filter((k) => allow.has(k));
+    form.field_show = filtered.length > 0 ? filtered : [...goods_service_field_show];
 }
 
 const theme_change = (val: string | number | boolean | undefined) => {

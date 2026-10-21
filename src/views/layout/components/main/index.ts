@@ -11,6 +11,7 @@ import defaultLineNav from '@/config/const/line-nav';
 import defaultSignIn from '@/config/const/sign-in';
 import defaultGoodsHero from '@/config/const/goods-hero';
 import defaultGoodsInfo from '@/config/const/goods-info';
+import defaultGoodsWholesale from '@/config/const/goods-wholesale';
 import defaultGoodsSku from '@/config/const/goods-sku';
 import defaultGoodsPrice from '@/config/const/goods-price';
 import defaultPaidMember from '@/config/const/paid-member';
@@ -75,16 +76,17 @@ interface DefaultSettings {
     store_order_nav: object;
     line_nav: object;
     sign_in: object;
-    goods_hero: object;
+    goods_photo: object;
     goods_info: object;
-    goods_sku: object;
-    goods_price: object;
+    goods_wholesale: object;
+    goods_spec: object;
+    goods_base: object;
     paid_member: object;
     goods_service: object;
     goods_comment: object;
     goods_tips: object;
     goods_qa: object;
-    goods_intro: object;
+    goods_detail: object;
     article_list: object;
     article_tabs: object;
     blog: object;
@@ -141,16 +143,17 @@ const defaultSettings: DefaultSettings = {
     store_order_nav: defaultStoreOrderNav,
     line_nav: defaultLineNav,
     sign_in: defaultSignIn,
-    goods_hero: defaultGoodsHero,
+    goods_photo: defaultGoodsHero,
     goods_info: defaultGoodsInfo,
-    goods_sku: defaultGoodsSku,
-    goods_price: defaultGoodsPrice,
+    goods_wholesale: defaultGoodsWholesale,
+    goods_spec: defaultGoodsSku,
+    goods_base: defaultGoodsPrice,
     paid_member: defaultPaidMember,
     goods_service: defaultGoodsService,
     goods_comment: defaultGoodsComment,
     goods_tips: defaultGoodsTips,
     goods_qa: defaultGoodsQa,
-    goods_intro: defaultGoodsIntro,
+    goods_detail: defaultGoodsIntro,
     article_list: defaultArticleList,
     article_tabs: defaultArticleTabs,
     blog: defaultBlogList,
