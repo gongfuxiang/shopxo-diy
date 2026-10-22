@@ -99,8 +99,8 @@
 </template>
 <script setup lang="ts">
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, margin_computer, radius_computer } from '@/utils';
-import { old_margin, old_padding, ensure_module_outer_padding } from '@/utils/common';
-import { goods_price_retail_field_show, normalize_goods_price_fields } from '@/config/const/goods-price';
+import { fill_corner_radius, old_margin, old_padding, ensure_module_outer_padding } from '@/utils/common';
+import { goods_price_retail_field_show, normalize_goods_price_fields } from '@/config/const/goods-detail-base';
 import PriceBlock from '@/components/model-goods-info/components/price-block.vue';
 
 const props = defineProps({
@@ -148,7 +148,7 @@ const action_img_style = ref('width:18px;height:18px;');
 const action_img_error_style = ref('width:12px;');
 const divider_style = ref('');
 const share_text = ref('分享');
-const share_icon = ref('share');
+const share_icon = ref('share-circle');
 const share_img = ref<any>(null);
 const collect_text = ref('收藏');
 const collect_icon = ref('collect');
@@ -181,7 +181,16 @@ watch(
             tag_before.value = content.tag_position !== 'row';
             divider_show.value = content.divider_show !== false;
             share_text.value = String(content.share_text || '分享');
-            share_icon.value = String(content.share_icon || 'share');
+            if (content.share_icon === 'share' && content.share_icon_ready !== '1') {
+                content.share_icon = 'share-circle';
+            }
+            if (!content.share_icon) {
+                content.share_icon = 'share-circle';
+            }
+            if (content.share_icon_ready !== '1') {
+                content.share_icon_ready = '1';
+            }
+            share_icon.value = String(content.share_icon);
             share_img.value = Array.isArray(content.share_img) && content.share_img.length > 0 ? content.share_img[0] : null;
             collect_text.value = String(content.collect_text || '收藏');
             collect_icon.value = String(content.collect_icon || 'collect');
@@ -211,7 +220,7 @@ watch(
             style_container.value = common_styles_computer(common_view);
             style_img_container.value = common_img_computer(common_view);
 
-            const radius = style.content_radius ?? 16;
+            fill_corner_radius(style, 'content_radius', 16);
             const pad =
                 style.content_padding && typeof style.content_padding === 'object'
                     ? style.content_padding
@@ -236,7 +245,7 @@ watch(
                 background_img_style: style.content_background_img_style || '2',
             });
             const card_margin = style.content_margin && typeof style.content_margin === 'object' ? style.content_margin : { ...old_margin };
-            card_style.value = `${bg}${bg_img}${padding_computer(pad)}${margin_computer(card_margin)}border-radius:${radius}px;box-sizing:border-box;overflow:hidden;`;
+            card_style.value = `${bg}${bg_img}${padding_computer(pad)}${margin_computer(card_margin)}${radius_computer(style.content_radius)}box-sizing:border-box;overflow:hidden;`;
 
             const accent = style.accent_color || style.price_color || '#ff4d4f';
             const price_label_pad =

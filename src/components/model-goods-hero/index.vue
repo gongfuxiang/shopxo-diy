@@ -34,11 +34,11 @@
     </div>
 </template>
 <script setup lang="ts">
-import { common_styles_computer, common_img_computer, gradient_computer, padding_computer } from '@/utils';
-import { ensure_module_outer_padding } from '@/utils/common';
+import { common_styles_computer, common_img_computer, gradient_computer, padding_computer, radius_computer } from '@/utils';
+import { fill_corner_radius, ensure_module_outer_padding } from '@/utils/common';
 import { commonStore } from '@/store';
 import { use_goods_photo_carousel } from '@/utils/goods-sample';
-import { goods_hero_indicator_positions } from '@/config/const/goods-hero';
+import { goods_hero_indicator_positions } from '@/config/const/goods-detail-photo';
 
 const indicator_position_values = goods_hero_indicator_positions.map((item) => item.value);
 const legacy_positions: Record<string, string> = {
@@ -142,7 +142,7 @@ watch(
             style_container.value = common_styles_computer(common_view);
             style_img_container.value = common_img_computer(common_view);
 
-            const radius = Number(style.content_radius) || 0;
+            fill_corner_radius(style, 'content_radius', 0);
             const color_list = style.content_color_list || [];
             const has_bg = Array.isArray(color_list) && color_list.some((c: color_list) => !!c?.color);
             // 清掉占位底色则不铺色，避免清空后仍强制浅蓝
@@ -152,7 +152,7 @@ watch(
                       direction: style.content_direction || '90deg',
                   })
                 : '';
-            hero_wrap_style.value = `${bg}border-radius:${radius}px;overflow:hidden;`;
+            hero_wrap_style.value = `${bg}${radius_computer(style.content_radius)}overflow:hidden;`;
             const height_mode = String(style.hero_height_mode || 'square');
             if (height_mode === 'square') {
                 hero_img_style.value = 'height:auto;aspect-ratio:1 / 1;';

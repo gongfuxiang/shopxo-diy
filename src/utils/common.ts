@@ -4,22 +4,49 @@ export const predefine_colors = ['#fff', '#ddd', '#ccc', '#999', '#666', '#333',
 // 数据的默认值，避免没有值的时候报错
 export const old_radius = { radius: 0, radius_top_left: 0, radius_top_right: 0, radius_bottom_left: 0, radius_bottom_right: 0 };
 
+/** 四角同一数值。旧的单个圆角用这个转成四角对象 */
+export const corner_radius = (n: number) => {
+    const v = Number.isFinite(n) ? n : 0;
+    return {
+        ...old_radius,
+        radius: v,
+        radius_top_left: v,
+        radius_top_right: v,
+        radius_bottom_right: v,
+        radius_bottom_left: v,
+    };
+};
+
+/** 还是数字或空时写成四角。已经是对象就不动，避免监听里反复赋值 */
+export const fill_corner_radius = (host: Record<string, any> | null | undefined, key: string, fallback: number) => {
+    if (!host || typeof host !== 'object') {
+        return;
+    }
+    const value = host[key];
+    if (value && typeof value === 'object') {
+        return;
+    }
+    const n = Number(value);
+    const size = value == null || value === '' || !Number.isFinite(n) ? fallback : n;
+    host[key] = corner_radius(size);
+};
+
 export const old_padding = { padding: 0, padding_top: 0, padding_bottom: 0, padding_left: 0, padding_right: 0 };
 
 export const old_margin = { margin: 0, margin_top: 0, margin_bottom: 0, margin_left: 0, margin_right: 0 };
 
 /**
  * 模块外层内边距兜底（仅预览，不写回数据）：
- * 四边均为 0/空时，返回带默认内边距的浅拷贝；已有内边距则原样返回。
- * 避免用户清空内边距后被 deep watch 再次写回。
+ * 四边都还没设过时，预览补默认内边距。
+ * 用户改成 0 是清空，预览保持 0，不再补回默认值。
  */
 export const ensure_module_outer_padding = (common_style: Record<string, any> | null | undefined, size = 10) => {
     if (!common_style || typeof common_style !== 'object') {
         return common_style;
     }
     const keys = ['padding_top', 'padding_bottom', 'padding_left', 'padding_right'] as const;
-    const all_zero = keys.every((k) => !Number(common_style[k]));
-    if (!all_zero) {
+    const unset = keys.every((k) => common_style[k] == null || common_style[k] === '');
+    if (!unset) {
         return common_style;
     }
     const view = { ...common_style };

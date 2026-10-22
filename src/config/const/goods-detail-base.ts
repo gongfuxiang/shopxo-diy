@@ -1,6 +1,6 @@
 import defaultCommon from './index';
 import commonTop from './common-top';
-import { old_margin, old_padding } from '@/utils/common';
+import { corner_radius, old_margin, old_padding } from '@/utils/common';
 
 /**
  * 商品详情 · 商品基础（价格 / 标题 / 标签）
@@ -92,7 +92,7 @@ export const apply_best_goods_price_style = (s: Record<string, any>, theme: stri
     const wholesale = String(theme) === '1';
     s.content_color_list = [{ color: 'rgba(255, 255, 255, 1)', color_percentage: undefined }];
     s.content_direction = '90deg';
-    s.content_radius = 16;
+    s.content_radius = corner_radius(16);
     if (!s.content_margin || typeof s.content_margin !== 'object') {
         s.content_margin = { ...old_margin };
     }
@@ -160,7 +160,7 @@ export type GoodsPriceComData = {
         content_direction: string;
         content_background_img: uploadList[];
         content_background_img_style: string;
-        content_radius: number;
+        content_radius: radiusStyle;
         content_margin: marginStyle;
         content_padding: paddingStyle;
         /** 售价数字颜色，与商品信息一致 */
@@ -200,7 +200,7 @@ export type GoodsPriceComData = {
     };
 };
 
-const defaultGoodsPrice: GoodsPriceComData = {
+const defaultGoodsDetailBase: GoodsPriceComData = {
     content: {
         content_top: { ...commonTop },
         theme: '0',
@@ -208,7 +208,7 @@ const defaultGoodsPrice: GoodsPriceComData = {
         tag_position: 'before',
         divider_show: true,
         share_text: '分享',
-        share_icon: 'share',
+        share_icon: 'share-circle',
         share_img: [],
         collect_text: '收藏',
         collect_icon: 'collect',
@@ -219,7 +219,7 @@ const defaultGoodsPrice: GoodsPriceComData = {
         content_direction: '90deg',
         content_background_img: [],
         content_background_img_style: '2',
-        content_radius: 16,
+        content_radius: corner_radius(16),
         content_margin: { ...old_margin },
         content_padding: {
             ...old_padding,
@@ -272,4 +272,4 @@ const defaultGoodsPrice: GoodsPriceComData = {
     },
 };
 
-export default defaultGoodsPrice;
+export default defaultGoodsDetailBase;

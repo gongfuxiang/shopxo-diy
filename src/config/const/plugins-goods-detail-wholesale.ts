@@ -1,6 +1,6 @@
 import defaultCommon from './index';
 import commonTop from './common-top';
-import { old_padding } from '@/utils/common';
+import { corner_radius, old_padding } from '@/utils/common';
 
 /**
  * 商品详情 · 批发
@@ -21,7 +21,7 @@ export type GoodsWholesaleComData = {
         content_direction: string;
         content_background_img: uploadList[];
         content_background_img_style: string;
-        content_radius: number;
+        content_radius: radiusStyle;
         content_padding: paddingStyle;
         /** 主色，阶梯价和折扣数字 */
         accent_color: string;
@@ -42,7 +42,7 @@ export type GoodsWholesaleComData = {
     };
 };
 
-const defaultGoodsWholesale: GoodsWholesaleComData = {
+const defaultPluginsGoodsDetailWholesale: GoodsWholesaleComData = {
     content: {
         content_top: { ...commonTop },
         more_show: true,
@@ -55,7 +55,7 @@ const defaultGoodsWholesale: GoodsWholesaleComData = {
         content_direction: '90deg',
         content_background_img: [],
         content_background_img_style: '2',
-        content_radius: 0,
+        content_radius: corner_radius(0),
         content_padding: {
             ...old_padding,
             padding: 12,
@@ -88,4 +88,4 @@ const defaultGoodsWholesale: GoodsWholesaleComData = {
     },
 };
 
-export default defaultGoodsWholesale;
+export default defaultPluginsGoodsDetailWholesale;

@@ -1,6 +1,6 @@
 import defaultCommon from './index';
 import commonTop from './common-top';
-import { old_padding } from '@/utils/common';
+import { corner_radius, old_padding } from '@/utils/common';
 
 /**
  * 商品详情 · 商品规格（独立模块）
@@ -43,7 +43,7 @@ export const apply_best_goods_sku_style = (s: Record<string, any>, theme: string
     }
     const t = String(theme ?? '0');
     s.content_direction = '90deg';
-    s.content_radius = 12;
+    s.content_radius = corner_radius(12);
     s.content_padding = {
         ...old_padding,
         padding: 12,
@@ -115,7 +115,7 @@ export type GoodsSkuComData = {
         content_direction: string;
         content_background_img: uploadList[];
         content_background_img_style: string;
-        content_radius: number;
+        content_radius: radiusStyle;
         content_padding: paddingStyle;
         sku_text_color: string;
         sku_text_size: number;
@@ -157,7 +157,7 @@ export type GoodsSkuComData = {
     };
 };
 
-const defaultGoodsSku: GoodsSkuComData = {
+const defaultGoodsDetailSpec: GoodsSkuComData = {
     content: {
         content_top: { ...commonTop },
         theme: '0',
@@ -168,7 +168,7 @@ const defaultGoodsSku: GoodsSkuComData = {
         content_direction: '90deg',
         content_background_img: [],
         content_background_img_style: '2',
-        content_radius: 12,
+        content_radius: corner_radius(12),
         content_padding: {
             ...old_padding,
             padding: 12,
@@ -220,4 +220,4 @@ const defaultGoodsSku: GoodsSkuComData = {
     },
 };
 
-export default defaultGoodsSku;
+export default defaultGoodsDetailSpec;

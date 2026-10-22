@@ -45,7 +45,7 @@ import {
     goods_hero_indicator_positions,
     goods_hero_indicator_directions,
     goods_hero_scroll_directions,
-} from '@/config/const/goods-hero';
+} from '@/config/const/goods-detail-photo';
 
 const indicator_position_values = goods_hero_indicator_positions.map((item) => item.value);
 const legacy_positions: Record<string, string> = {

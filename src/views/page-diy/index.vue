@@ -150,10 +150,27 @@ const noop_export = () => {
 };
 
 const GOODS_DETAIL_KEY_ALIAS: Record<string, string> = {
-    'goods-hero': 'goods-photo',
-    'goods-sku': 'goods-spec',
-    'goods-price': 'goods-base',
-    'goods-intro': 'goods-detail',
+    'goods-hero': 'goods-detail-photo',
+    'goods-photo': 'goods-detail-photo',
+    'goods-sku': 'goods-detail-spec',
+    'goods-spec': 'goods-detail-spec',
+    'goods-price': 'goods-detail-base',
+    'goods-base': 'goods-detail-base',
+    'goods-intro': 'goods-detail-detail',
+    'goods-detail': 'goods-detail-detail',
+    'goods-qa': 'plugins-goods-detail-ask',
+    'plugins-goods-ask': 'plugins-goods-detail-ask',
+    'goods-tips': 'plugins-goods-detail-goodsservice',
+    'plugins-goods-goodsservice': 'plugins-goods-detail-goodsservice',
+    'goods-service': 'goods-detail-params',
+    'goods-params': 'goods-detail-params',
+    'goods-comment': 'goods-detail-comment',
+    'paid-member': 'plugins-goods-detail-vip',
+    'plugins-goods-vip': 'plugins-goods-detail-vip',
+    'goods-wholesale': 'plugins-goods-detail-wholesale',
+    'plugins-goods-wholesale': 'plugins-goods-detail-wholesale',
+    'goods-info': 'goods-detail-info',
+    'plugins-goods-detail-coupon': 'goods-detail-discount-info',
 };
 
 const data_merge = (list: any[]) => {

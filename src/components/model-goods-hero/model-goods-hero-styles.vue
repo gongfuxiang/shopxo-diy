@@ -17,7 +17,7 @@
                     <slider v-model="form.hero_height_ratio" :min="20" :max="100"></slider>
                 </el-form-item>
                 <el-form-item label="圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="100"></slider>
+                    <radius :value="form.content_radius"></radius>
                 </el-form-item>
                 <el-form-item label="占位底色">
                     <background-common
@@ -65,6 +65,8 @@
     </div>
 </template>
 <script setup lang="ts">
+import { fill_corner_radius } from '@/utils/common';
+
 const props = defineProps({
     value: {
         type: Object,
@@ -93,9 +95,7 @@ if (form.hero_height == null || !(Number(form.hero_height) > 0)) {
 if (form.hero_height_ratio == null || !(Number(form.hero_height_ratio) > 0)) {
     form.hero_height_ratio = 50;
 }
-if (form.content_radius == null) {
-    form.content_radius = 0;
-}
+fill_corner_radius(form, 'content_radius', 0);
 if (!Array.isArray(form.content_color_list)) {
     form.content_color_list = [{ color: 'rgba(244, 252, 255, 1)', color_percentage: undefined }];
 }

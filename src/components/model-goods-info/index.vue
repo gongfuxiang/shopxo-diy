@@ -388,13 +388,13 @@
 </template>
 <script setup lang="ts">
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, margin_computer, radius_computer } from '@/utils';
-import { old_padding, ensure_module_outer_padding } from '@/utils/common';
-import { goods_info_retail_field_show, goods_info_wholesale_field_show } from '@/config/const/goods-info';
+import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
+import { fill_goods_info_card_radius, goods_info_retail_field_show, goods_info_wholesale_field_show } from '@/config/const/goods-detail-info';
 import { commonStore } from '@/store';
 import { use_goods_photo_carousel } from '@/utils/goods-sample';
 import PriceBlock from './components/price-block.vue';
 import HeroIndicator from './hero-indicator.vue';
-import { goods_info_indicator_positions } from '@/config/const/goods-info';
+import { goods_info_indicator_positions } from '@/config/const/goods-detail-info';
 
 const indicator_position_values = goods_info_indicator_positions.map((item) => item.value);
 const legacy_positions: Record<string, string> = {
@@ -564,7 +564,7 @@ const action_icon_size = ref(18);
 const action_img_style = ref('width:18px;height:18px;');
 const action_img_error_style = ref('width:12px;');
 const share_text = ref('分享');
-const share_icon = ref('share');
+const share_icon = ref('share-circle');
 const share_img = ref<any>(null);
 const collect_text = ref('收藏');
 const collect_icon = ref('collect');
@@ -641,7 +641,16 @@ watch(
             indicator_direction.value = ind_type === 'number' || content.indicator_direction !== 'vertical' ? 'horizontal' : 'vertical';
             indicator_position.value = normalize_indicator_position(String(content.indicator_position || ''), String(content.indicator_align || ''));
             share_text.value = String(content.share_text || '分享');
-            share_icon.value = String(content.share_icon || 'share');
+            if (content.share_icon === 'share' && content.share_icon_ready !== '1') {
+                content.share_icon = 'share-circle';
+            }
+            if (!content.share_icon) {
+                content.share_icon = 'share-circle';
+            }
+            if (content.share_icon_ready !== '1') {
+                content.share_icon_ready = '1';
+            }
+            share_icon.value = String(content.share_icon);
             share_img.value = Array.isArray(content.share_img) && content.share_img.length > 0 ? content.share_img[0] : null;
             collect_text.value = String(content.collect_text || '收藏');
             collect_icon.value = String(content.collect_icon || 'collect');
@@ -658,7 +667,9 @@ watch(
             const common_view = ensure_module_outer_padding(style.common_style, 10);
             style_container.value = common_styles_computer(common_view);
             style_img_container.value = common_img_computer(common_view);
-            const radius = style.content_radius ?? 16;
+            fill_goods_info_card_radius(style);
+            const radius_box = style.content_radius;
+            const radius = Math.max(Number(radius_box?.radius_top_left) || 0, Number(radius_box?.radius_top_right) || 0);
             const pad =
                 style.content_padding && typeof style.content_padding === 'object'
                     ? style.content_padding
@@ -679,7 +690,7 @@ watch(
             const card_margin =
                 style.content_margin && typeof style.content_margin === 'object' ? style.content_margin : { ...old_margin };
             card_margin_top.value = Number(card_margin.margin_top) || 0;
-            card_style.value = `${bg}${bg_img}border-radius:${radius}px ${radius}px 0 0;overflow:hidden;${padding_computer(pad)};${margin_computer(card_margin)};--content-radius:${radius}px;`;
+            card_style.value = `${bg}${bg_img}${radius_computer(radius_box)}overflow:hidden;${padding_computer(pad)};${margin_computer(card_margin)};--content-radius:${radius}px;`;
             content_radius.value = Number(radius) || 0;
 
             const height_mode = String(style.hero_height_mode || 'square');
@@ -707,8 +718,8 @@ watch(
                 : Array.isArray(hero_colors)
                   ? ''
                   : 'background:#f4fcff;';
-            const hero_radius = style.hero_radius == null ? 0 : Number(style.hero_radius) || 0;
-            hero_img_style.value = `${hero_size}${hero_bg}border-radius:${hero_radius}px;`;
+            fill_corner_radius(style, 'hero_radius', 0);
+            hero_img_style.value = `${hero_size}${hero_bg}${radius_computer(style.hero_radius)}`;
 
             const price_c = style.accent_color || '#ff4d4f';
             accent_css.value = price_c;

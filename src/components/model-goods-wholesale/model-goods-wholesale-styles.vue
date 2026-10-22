@@ -13,7 +13,7 @@
                     />
                 </el-form-item>
                 <el-form-item label="卡片圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="24"></slider>
+                    <radius :value="form.content_radius"></radius>
                 </el-form-item>
                 <el-form-item label="内边距">
                     <padding :value="form.content_padding"></padding>
@@ -77,7 +77,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { old_padding } from '@/utils/common';
+import { fill_corner_radius, old_padding } from '@/utils/common';
 
 const props = defineProps({
     value: {
@@ -105,9 +105,7 @@ if (!Array.isArray(form.content_background_img)) {
 if (form.content_background_img_style == null) {
     form.content_background_img_style = '2';
 }
-if (form.content_radius == null) {
-    form.content_radius = 0;
-}
+fill_corner_radius(form, 'content_radius', 0);
 if (!form.content_padding || typeof form.content_padding !== 'object') {
     form.content_padding = {
         ...old_padding,

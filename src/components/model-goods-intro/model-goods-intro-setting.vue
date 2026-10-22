@@ -9,7 +9,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { normalize_goods_intro_content } from '@/config/const/goods-intro';
+import { normalize_goods_intro_content } from '@/config/const/goods-detail-detail';
 
 const props = defineProps({
     type: {

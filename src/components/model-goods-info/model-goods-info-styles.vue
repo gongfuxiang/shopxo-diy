@@ -17,7 +17,7 @@
                     <slider v-model="form.hero_height_ratio" :min="20" :max="100"></slider>
                 </el-form-item>
                 <el-form-item label="圆角">
-                    <slider v-model="form.hero_radius" :min="0" :max="100"></slider>
+                    <radius :value="form.hero_radius"></radius>
                 </el-form-item>
                 <el-form-item label="占位底色">
                     <background-common
@@ -72,7 +72,7 @@
                     />
                 </el-form-item>
                 <el-form-item label="卡片圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="24"></slider>
+                    <radius :value="form.content_radius"></radius>
                 </el-form-item>
                 <el-form-item label="外边距">
                     <margin :value="form.content_margin"></margin>
@@ -314,7 +314,8 @@
     </div>
 </template>
 <script setup lang="ts">
-import { old_margin, old_padding } from '@/utils/common';
+import { fill_corner_radius, old_margin, old_padding } from '@/utils/common';
+import { fill_goods_info_card_radius } from '@/config/const/goods-detail-info';
 
 const props = defineProps({
     value: {
@@ -343,9 +344,7 @@ if (form.hero_height == null || !(Number(form.hero_height) > 0)) {
 if (form.hero_height_ratio == null || !(Number(form.hero_height_ratio) > 0)) {
     form.hero_height_ratio = 50;
 }
-if (form.hero_radius == null) {
-    form.hero_radius = 0;
-}
+fill_corner_radius(form, 'hero_radius', 0);
 if (!Array.isArray(form.hero_color_list)) {
     form.hero_color_list = [{ color: 'rgba(244, 252, 255, 1)', color_percentage: undefined }];
 }
@@ -364,9 +363,7 @@ if (!Array.isArray(form.content_background_img)) {
 if (form.content_background_img_style == null) {
     form.content_background_img_style = '2';
 }
-if (form.content_radius == null) {
-    form.content_radius = 16;
-}
+fill_goods_info_card_radius(form);
 if (!form.content_margin || typeof form.content_margin !== 'object') {
     form.content_margin = { ...old_margin };
 }

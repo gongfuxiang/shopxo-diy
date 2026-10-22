@@ -47,38 +47,47 @@
                 <model-sign-in-setting :type="radio" :value="value.com_data"></model-sign-in-setting>
             </template>
             <!-- 商品相册 -->
-            <template v-else-if="value.key == 'goods-photo'">
+            <template v-else-if="value.key == 'goods-detail-photo'">
                 <model-goods-hero-setting :type="radio" :value="value.com_data"></model-goods-hero-setting>
             </template>
             <!-- 商品信息 -->
-            <template v-else-if="value.key == 'goods-info'">
+            <template v-else-if="value.key == 'goods-detail-info'">
                 <model-goods-info-setting :type="radio" :value="value.com_data"></model-goods-info-setting>
             </template>
-            <template v-else-if="value.key == 'goods-wholesale'">
+            <template v-else-if="value.key == 'plugins-goods-detail-wholesale'">
                 <model-goods-wholesale-setting :type="radio" :value="value.com_data"></model-goods-wholesale-setting>
             </template>
-            <template v-else-if="value.key == 'goods-spec'">
+            <template v-else-if="value.key == 'goods-detail-spec'">
                 <model-goods-sku-setting :type="radio" :value="value.com_data"></model-goods-sku-setting>
             </template>
-            <template v-else-if="value.key == 'goods-base'">
+            <template v-else-if="value.key == 'goods-detail-base'">
                 <model-goods-price-setting :type="radio" :value="value.com_data"></model-goods-price-setting>
             </template>
-            <template v-else-if="value.key == 'paid-member'">
+            <template v-else-if="value.key == 'plugins-goods-detail-vip'">
                 <model-paid-member-setting :type="radio" :value="value.com_data"></model-paid-member-setting>
             </template>
-            <template v-else-if="value.key == 'goods-service'">
+            <template v-else-if="value.key == 'goods-detail-params'">
                 <model-goods-service-setting :type="radio" :value="value.com_data"></model-goods-service-setting>
             </template>
-            <template v-else-if="value.key == 'goods-comment'">
+            <template v-else-if="value.key == 'goods-detail-comment'">
                 <model-goods-comment-setting :type="radio" :value="value.com_data"></model-goods-comment-setting>
             </template>
-            <template v-else-if="value.key == 'goods-tips'">
+            <template v-else-if="value.key == 'plugins-goods-detail-goodsservice'">
                 <model-goods-tips-setting :type="radio" :value="value.com_data"></model-goods-tips-setting>
             </template>
-            <template v-else-if="value.key == 'goods-qa'">
-                <model-goods-qa-setting :key="'goods-qa-' + radio" :type="radio" :value="value.com_data"></model-goods-qa-setting>
+            <template v-else-if="value.key == 'goods-detail-discount-info'">
+                <model-goods-coupon-setting :type="radio" :value="value.com_data"></model-goods-coupon-setting>
             </template>
-            <template v-else-if="value.key == 'goods-detail'">
+            <template v-else-if="value.key == 'plugins-goods-detail-ask'">
+                <model-goods-qa-setting :key="'plugins-goods-detail-ask-' + radio" :type="radio" :value="value.com_data"></model-goods-qa-setting>
+            </template>
+            <template v-else-if="value.key == 'plugins-goods-detail-shop'">
+                <model-goods-shop-setting :type="radio" :value="value.com_data"></model-goods-shop-setting>
+            </template>
+            <template v-else-if="value.key == 'plugins-goods-detail-realstore'">
+                <model-goods-realstore-setting :type="radio" :value="value.com_data"></model-goods-realstore-setting>
+            </template>
+            <template v-else-if="value.key == 'goods-detail-detail'">
                 <model-goods-intro-setting :type="radio" :value="value.com_data"></model-goods-intro-setting>
             </template>
             <!-- 文章列表 -->

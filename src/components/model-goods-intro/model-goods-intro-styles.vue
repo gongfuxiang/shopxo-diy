@@ -23,11 +23,13 @@
                 </el-form-item>
                 <template v-if="title_bar_show === '1'">
                     <template v-if="title_bar_type === 'line'">
-                        <el-form-item label="长条上色">
-                            <color-picker v-model="form.title_bar_color" default-color="rgba(255, 77, 99, 1)"></color-picker>
-                        </el-form-item>
-                        <el-form-item label="长条下色">
-                            <color-picker v-model="form.title_bar_color_end" default-color="rgba(255, 176, 192, 1)"></color-picker>
+                        <el-form-item label="装饰竖条">
+                            <el-form-item label="上色" :label-width="36" class="mb-0 w form-item-child-label">
+                                <color-picker v-model="form.title_bar_color" default-color="rgba(255, 77, 99, 1)"></color-picker>
+                            </el-form-item>
+                            <el-form-item label="下色" :label-width="36" class="mb-0 w form-item-child-label">
+                                <color-picker v-model="form.title_bar_color_end" default-color="rgba(255, 176, 192, 1)"></color-picker>
+                            </el-form-item>
                         </el-form-item>
                     </template>
                     <template v-else>
@@ -60,15 +62,7 @@
                     <padding :value="form.content_padding"></padding>
                 </el-form-item>
                 <el-form-item label="内容圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="24"></slider>
-                </el-form-item>
-                <el-form-item label="提示文字">
-                    <color-text-size-group
-                        v-model:color="form.tip_color"
-                        v-model:size="form.tip_size"
-                        default-color="rgba(153, 153, 153, 1)"
-                        :type-list="['color', 'size']"
-                    ></color-text-size-group>
+                    <radius :value="form.content_radius"></radius>
                 </el-form-item>
             </card-container>
         </el-form>
@@ -78,8 +72,8 @@
 </template>
 <script setup lang="ts">
 import { isEmpty } from 'lodash';
-import { old_padding } from '@/utils/common';
-import { normalize_goods_intro_content } from '@/config/const/goods-intro';
+import { fill_corner_radius, old_padding } from '@/utils/common';
+import { normalize_goods_intro_content } from '@/config/const/goods-detail-detail';
 
 const props = defineProps({
     value: {
@@ -133,7 +127,7 @@ if (!Array.isArray(form.content_color_list)) {
 if (form.content_direction == null) form.content_direction = '90deg';
 if (!Array.isArray(form.content_background_img)) form.content_background_img = [];
 if (form.content_background_img_style == null) form.content_background_img_style = '2';
-if (form.content_radius == null) form.content_radius = 10;
+fill_corner_radius(form, 'content_radius', 10);
 if (!form.content_padding || typeof form.content_padding !== 'object') {
     form.content_padding = {
         ...old_padding,
@@ -144,8 +138,6 @@ if (!form.content_padding || typeof form.content_padding !== 'object') {
         padding_right: 16,
     };
 }
-if (form.tip_color == null) form.tip_color = 'rgba(153, 153, 153, 1)';
-if (form.tip_size == null) form.tip_size = 13;
 
 const content_bg_event = (arry: color_list[], type: number) => {
     form.content_color_list = arry;

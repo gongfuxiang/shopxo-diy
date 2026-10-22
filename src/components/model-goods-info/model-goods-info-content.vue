@@ -90,7 +90,7 @@ import {
     goods_info_indicator_positions,
     goods_info_indicator_directions,
     goods_info_scroll_directions,
-} from '@/config/const/goods-info';
+} from '@/config/const/goods-detail-info';
 
 const indicator_position_values = goods_info_indicator_positions.map((item) => item.value);
 const legacy_positions: Record<string, string> = {
@@ -208,8 +208,14 @@ if (form.indicator_type === 'number') {
 if (form.share_text == null) {
     form.share_text = '分享';
 }
+if (form.share_icon === 'share' && form.share_icon_ready !== '1') {
+    form.share_icon = 'share-circle';
+}
 if (!form.share_icon) {
-    form.share_icon = 'share';
+    form.share_icon = 'share-circle';
+}
+if (form.share_icon_ready !== '1') {
+    form.share_icon_ready = '1';
 }
 if (!Array.isArray(form.share_img)) {
     form.share_img = [];

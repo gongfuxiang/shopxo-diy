@@ -31,17 +31,17 @@
 
                 <!-- 对齐 CRMEB：DIY 无业务内容，仅占位提示；真实详情由后台下发 -->
                 <div class="body flex-col align-c jc-c" :style="body_style">
-                    <div class="tip" :style="tip_style">此模块暂无内容设置，仅支持通用样式设置</div>
-                    <div class="tip sub" :style="tip_sub_style">商品详情正文由后台商品数据下发</div>
+                    <div class="tip">此模块暂无内容设置，仅支持通用样式设置</div>
+                    <div class="tip sub">商品详情正文由后台商品数据下发</div>
                 </div>
             </div>
         </div>
     </div>
 </template>
 <script setup lang="ts">
-import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer } from '@/utils';
-import { old_padding, ensure_module_outer_padding } from '@/utils/common';
-import { normalize_goods_intro_content } from '@/config/const/goods-intro';
+import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
+import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
+import { normalize_goods_intro_content } from '@/config/const/goods-detail-detail';
 
 const props = defineProps({
     value: {
@@ -69,8 +69,6 @@ const header_box_style = ref('');
 const body_style = ref('');
 const title_bar_style = ref('');
 const title_style = ref('');
-const tip_style = ref('');
-const tip_sub_style = ref('');
 
 const show_title_bar = computed(() => title_bar_show.value === '1');
 const show_header = computed(() => show_title_bar.value || title_show.value === '1');
@@ -114,7 +112,7 @@ watch(
             style_container.value = common_styles_computer(common_view);
             style_img_container.value = common_img_computer(common_view);
 
-            const radius = style.content_radius ?? 10;
+            fill_corner_radius(style, 'content_radius', 10);
             const header_gap = Number(style.header_gap);
             const gap_val = Number.isFinite(header_gap) ? header_gap : 0;
 
@@ -131,7 +129,7 @@ watch(
                 background_img: style.content_background_img || [],
                 background_img_style: style.content_background_img_style || '2',
             });
-            wrap_style.value = `${card_bg}${card_bg_img}border-radius:${radius}px;overflow:hidden;gap:${gap_val}px;`;
+            wrap_style.value = `${card_bg}${card_bg_img}${radius_computer(style.content_radius)}overflow:hidden;gap:${gap_val}px;`;
 
             const header_pad =
                 style.header_padding && typeof style.header_padding === 'object'
@@ -171,11 +169,6 @@ watch(
             title_bar_img_style.value = `width:${bar_size}px;height:${bar_size}px;`;
             title_bar_img_error_style.value = `width:${Math.max(8, Math.round(bar_size * 0.6))}px;`;
             title_style.value = `color:${style.title_color || '#333'};font-size:${title_size}px;font-weight:${style.title_weight || 'bold'};`;
-
-            const tip_size = Number(style.tip_size) || 13;
-            const tip_color = style.tip_color || 'rgba(153,153,153,1)';
-            tip_style.value = `color:${tip_color};font-size:${tip_size}px;text-align:center;line-height:1.6;`;
-            tip_sub_style.value = `color:${tip_color};font-size:${Math.max(11, tip_size - 1)}px;text-align:center;line-height:1.5;opacity:0.85;margin-top:4px;`;
         }
     },
     { immediate: true, deep: true }
@@ -209,5 +202,15 @@ watch(
 }
 .tip {
     width: 100%;
+    color: rgba(153, 153, 153, 1);
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.6;
+}
+.tip.sub {
+    font-size: 12px;
+    line-height: 1.5;
+    opacity: 0.85;
+    margin-top: 4px;
 }
 </style>

@@ -9,17 +9,20 @@ import defaultUserOrderNav from '@/config/const/user-order-nav';
 import defaultStoreOrderNav from '@/config/const/store-order-nav';
 import defaultLineNav from '@/config/const/line-nav';
 import defaultSignIn from '@/config/const/sign-in';
-import defaultGoodsHero from '@/config/const/goods-hero';
-import defaultGoodsInfo from '@/config/const/goods-info';
-import defaultGoodsWholesale from '@/config/const/goods-wholesale';
-import defaultGoodsSku from '@/config/const/goods-sku';
-import defaultGoodsPrice from '@/config/const/goods-price';
-import defaultPaidMember from '@/config/const/paid-member';
-import defaultGoodsService from '@/config/const/goods-service';
-import defaultGoodsComment from '@/config/const/goods-comment';
-import defaultGoodsTips from '@/config/const/goods-tips';
-import defaultGoodsQa from '@/config/const/goods-qa';
-import defaultGoodsIntro from '@/config/const/goods-intro';
+import defaultGoodsDetailPhoto from '@/config/const/goods-detail-photo';
+import defaultGoodsDetailInfo from '@/config/const/goods-detail-info';
+import defaultPluginsGoodsDetailWholesale from '@/config/const/plugins-goods-detail-wholesale';
+import defaultGoodsDetailSpec from '@/config/const/goods-detail-spec';
+import defaultGoodsDetailBase from '@/config/const/goods-detail-base';
+import defaultPluginsGoodsDetailVip from '@/config/const/plugins-goods-detail-vip';
+import defaultGoodsDetailParams from '@/config/const/goods-detail-params';
+import defaultGoodsDetailComment from '@/config/const/goods-detail-comment';
+import defaultPluginsGoodsDetailGoodsservice from '@/config/const/plugins-goods-detail-goodsservice';
+import defaultGoodsDetailDiscountInfo from '@/config/const/goods-detail-discount-info';
+import defaultPluginsGoodsDetailAsk from '@/config/const/plugins-goods-detail-ask';
+import defaultPluginsGoodsDetailShop from '@/config/const/plugins-goods-detail-shop';
+import defaultPluginsGoodsDetailRealstore from '@/config/const/plugins-goods-detail-realstore';
+import defaultGoodsDetailDetail from '@/config/const/goods-detail-detail';
 import defaultRowLine from '@/config/const/row-line';
 import defaultSearch from '@/config/const/search';
 import defaultNavGroup from '@/config/const/nav-group';
@@ -76,17 +79,20 @@ interface DefaultSettings {
     store_order_nav: object;
     line_nav: object;
     sign_in: object;
-    goods_photo: object;
-    goods_info: object;
-    goods_wholesale: object;
-    goods_spec: object;
-    goods_base: object;
-    paid_member: object;
-    goods_service: object;
-    goods_comment: object;
-    goods_tips: object;
-    goods_qa: object;
-    goods_detail: object;
+    goods_detail_photo: object;
+    goods_detail_info: object;
+    plugins_goods_detail_wholesale: object;
+    goods_detail_spec: object;
+    goods_detail_base: object;
+    plugins_goods_detail_vip: object;
+    goods_detail_params: object;
+    goods_detail_comment: object;
+    plugins_goods_detail_goodsservice: object;
+    goods_detail_discount_info: object;
+    plugins_goods_detail_ask: object;
+    plugins_goods_detail_shop: object;
+    plugins_goods_detail_realstore: object;
+    goods_detail_detail: object;
     article_list: object;
     article_tabs: object;
     blog: object;
@@ -143,17 +149,20 @@ const defaultSettings: DefaultSettings = {
     store_order_nav: defaultStoreOrderNav,
     line_nav: defaultLineNav,
     sign_in: defaultSignIn,
-    goods_photo: defaultGoodsHero,
-    goods_info: defaultGoodsInfo,
-    goods_wholesale: defaultGoodsWholesale,
-    goods_spec: defaultGoodsSku,
-    goods_base: defaultGoodsPrice,
-    paid_member: defaultPaidMember,
-    goods_service: defaultGoodsService,
-    goods_comment: defaultGoodsComment,
-    goods_tips: defaultGoodsTips,
-    goods_qa: defaultGoodsQa,
-    goods_detail: defaultGoodsIntro,
+    goods_detail_photo: defaultGoodsDetailPhoto,
+    goods_detail_info: defaultGoodsDetailInfo,
+    plugins_goods_detail_wholesale: defaultPluginsGoodsDetailWholesale,
+    goods_detail_spec: defaultGoodsDetailSpec,
+    goods_detail_base: defaultGoodsDetailBase,
+    plugins_goods_detail_vip: defaultPluginsGoodsDetailVip,
+    goods_detail_params: defaultGoodsDetailParams,
+    goods_detail_comment: defaultGoodsDetailComment,
+    plugins_goods_detail_goodsservice: defaultPluginsGoodsDetailGoodsservice,
+    goods_detail_discount_info: defaultGoodsDetailDiscountInfo,
+    plugins_goods_detail_ask: defaultPluginsGoodsDetailAsk,
+    plugins_goods_detail_shop: defaultPluginsGoodsDetailShop,
+    plugins_goods_detail_realstore: defaultPluginsGoodsDetailRealstore,
+    goods_detail_detail: defaultGoodsDetailDetail,
     article_list: defaultArticleList,
     article_tabs: defaultArticleTabs,
     blog: defaultBlogList,

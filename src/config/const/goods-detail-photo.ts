@@ -1,3 +1,4 @@
+import { corner_radius } from '@/utils/common';
 import defaultCommon from './index';
 import commonTop from './common-top';
 
@@ -65,7 +66,7 @@ export type GoodsHeroComData = {
         hero_height: number;
         /** 屏幕高度比例（%），默认 50 */
         hero_height_ratio: number;
-        content_radius: number;
+        content_radius: radiusStyle;
         content_color_list: color_list[];
         content_direction: string;
         /** 指示器选中色（线段、点线） */
@@ -88,7 +89,7 @@ export type GoodsHeroComData = {
     };
 };
 
-const defaultGoodsHero: GoodsHeroComData = {
+const defaultGoodsDetailPhoto: GoodsHeroComData = {
     content: {
         content_top: { ...commonTop },
         field_show: [...goods_hero_field_show],
@@ -102,7 +103,7 @@ const defaultGoodsHero: GoodsHeroComData = {
         hero_height_mode: 'square',
         hero_height: 375,
         hero_height_ratio: 50,
-        content_radius: 0,
+        content_radius: corner_radius(0),
         content_color_list: [{ color: 'rgba(244, 252, 255, 1)', color_percentage: undefined }],
         content_direction: '90deg',
         accent_color: 'rgba(255, 77, 79, 1)',
@@ -125,4 +126,4 @@ const defaultGoodsHero: GoodsHeroComData = {
     },
 };
 
-export default defaultGoodsHero;
+export default defaultGoodsDetailPhoto;

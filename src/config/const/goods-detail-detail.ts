@@ -1,6 +1,6 @@
 import defaultCommon from './index';
 import commonTop from './common-top';
-import { old_padding } from '@/utils/common';
+import { corner_radius, old_padding } from '@/utils/common';
 
 /**
  * 商品详情 · 商品介绍（对齐 CRMEB）
@@ -10,7 +10,7 @@ import { old_padding } from '@/utils/common';
  */
 
 /** 图片/图标模式的默认选中图标 */
-export const goods_intro_default_icon = 'setup';
+export const goods_intro_default_icon = 'menu-recommend';
 
 export const goods_intro_aligns = [
     { name: '居左', value: 'left' },
@@ -49,6 +49,12 @@ export const normalize_goods_intro_content = (content: Record<string, any>) => {
     if (content.title_bar_icon == null) {
         content.title_bar_icon = '';
     }
+    if (content.title_bar_icon === 'setup' && content.title_bar_icon_ready !== '1') {
+        content.title_bar_icon = goods_intro_default_icon;
+    }
+    if (content.title_bar_icon_ready !== '1') {
+        content.title_bar_icon_ready = '1';
+    }
     // 默认图标仅在内容面板切换「图片/图标」时写入，避免预览 normalize 把用户清空的图标又填回
 };
 
@@ -80,15 +86,13 @@ export type GoodsIntroComData = {
         content_direction: string;
         content_background_img: uploadList[];
         content_background_img_style: string;
-        content_radius: number;
+        content_radius: radiusStyle;
         content_padding: paddingStyle;
-        tip_color: string;
-        tip_size: number;
         common_style: object;
     };
 };
 
-const defaultGoodsIntro: GoodsIntroComData = {
+const defaultGoodsDetailDetail: GoodsIntroComData = {
     content: {
         content_top: { ...commonTop },
         title_text: '商品详情',
@@ -121,7 +125,7 @@ const defaultGoodsIntro: GoodsIntroComData = {
         content_direction: '90deg',
         content_background_img: [],
         content_background_img_style: '2',
-        content_radius: 10,
+        content_radius: corner_radius(10),
         content_padding: {
             ...old_padding,
             padding: 20,
@@ -130,8 +134,6 @@ const defaultGoodsIntro: GoodsIntroComData = {
             padding_left: 16,
             padding_right: 16,
         },
-        tip_color: 'rgba(153, 153, 153, 1)',
-        tip_size: 13,
         common_style: {
             ...defaultCommon,
             padding: 10,
@@ -144,4 +146,4 @@ const defaultGoodsIntro: GoodsIntroComData = {
     },
 };
 
-export default defaultGoodsIntro;
+export default defaultGoodsDetailDetail;

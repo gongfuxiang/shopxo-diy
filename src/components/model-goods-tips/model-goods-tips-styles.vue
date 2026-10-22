@@ -13,7 +13,7 @@
                     />
                 </el-form-item>
                 <el-form-item label="卡片圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="24"></slider>
+                    <radius :value="form.content_radius"></radius>
                 </el-form-item>
                 <el-form-item label="内边距">
                     <padding :value="form.content_padding"></padding>
@@ -21,8 +21,8 @@
             </card-container>
             <div class="divider-line"></div>
             <card-container>
-                <div class="mb-12">文案设置</div>
-                <el-form-item label="文案">
+                <div class="mb-12">名称设置</div>
+                <el-form-item label="名称">
                     <color-text-size-group
                         v-model:color="form.text_color"
                         v-model:size="form.text_size"
@@ -31,18 +31,12 @@
                     ></color-text-size-group>
                 </el-form-item>
                 <el-form-item label="图标">
-                    <color-text-size-group
-                        v-model:color="form.icon_color"
-                        v-model:size="form.icon_size"
-                        default-color="rgba(255, 77, 130, 1)"
-                        slider-name="大小"
-                        :type-list="['color', 'size']"
-                    ></color-text-size-group>
+                    <slider v-model="form.icon_size" :min="10" :max="100"></slider>
                 </el-form-item>
                 <el-form-item label="条目间距">
-                    <slider v-model="form.item_gap" :min="4" :max="28"></slider>
+                    <slider v-model="form.item_gap" :min="4" :max="50"></slider>
                 </el-form-item>
-                <el-form-item label="箭头">
+                <el-form-item v-if="is_bar" label="箭头">
                     <color-text-size-group
                         v-model:color="form.arrow_color"
                         v-model:size="form.arrow_size"
@@ -58,7 +52,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { old_padding } from '@/utils/common';
+import { fill_corner_radius, old_padding } from '@/utils/common';
 
 const props = defineProps({
     value: {
@@ -72,6 +66,7 @@ const props = defineProps({
 });
 
 const form = reactive(props.value);
+const is_bar = computed(() => String(props.content?.theme ?? '0') === '0');
 
 if (!Array.isArray(form.content_color_list)) {
     form.content_color_list = [{ color: 'rgba(255, 255, 255, 1)', color_percentage: undefined }];
@@ -85,9 +80,7 @@ if (!Array.isArray(form.content_background_img)) {
 if (form.content_background_img_style == null) {
     form.content_background_img_style = '2';
 }
-if (form.content_radius == null) {
-    form.content_radius = 10;
-}
+fill_corner_radius(form, 'content_radius', 10);
 if (!form.content_padding || typeof form.content_padding !== 'object') {
     form.content_padding = {
         ...old_padding,

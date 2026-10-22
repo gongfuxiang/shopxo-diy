@@ -5,7 +5,16 @@
                 <div class="mb-12">问答头部</div>
                 <div class="tips mb-12">头部与内容区默认可不设背景；点重置可清空</div>
                 <el-form-item label="头部背景">
-                    <color-picker v-model="form.header_bg" default-color=""></color-picker>
+                    <background-common
+                        v-model:color_list="form.header_color_list"
+                        v-model:direction="form.header_direction"
+                        v-model:img_style="form.header_background_img_style"
+                        v-model:img="form.header_background_img"
+                        @mult_color_picker_event="header_bg_event"
+                    />
+                </el-form-item>
+                <el-form-item label="头部圆角">
+                    <radius :value="form.header_radius"></radius>
                 </el-form-item>
                 <el-form-item label="头部内边距">
                     <padding :value="form.header_padding"></padding>
@@ -19,8 +28,13 @@
                     ></color-text-size-group>
                 </el-form-item>
                 <template v-if="title_bar_show === '1'">
-                    <el-form-item v-if="title_bar_type === 'line'" label="竖线颜色">
-                        <color-picker v-model="form.title_bar_color" default-color="rgba(255, 105, 120, 1)"></color-picker>
+                    <el-form-item v-if="title_bar_type === 'line'" label="装饰竖条">
+                        <el-form-item label="上色" :label-width="36" class="mb-0 w form-item-child-label">
+                            <color-picker v-model="form.title_bar_color" default-color="rgba(255, 105, 120, 1)"></color-picker>
+                        </el-form-item>
+                        <el-form-item label="下色" :label-width="36" class="mb-0 w form-item-child-label">
+                            <color-picker v-model="form.title_bar_color_end" default-color="rgba(255, 176, 192, 1)"></color-picker>
+                        </el-form-item>
                     </el-form-item>
                     <template v-else>
                         <el-form-item label="装饰大小">
@@ -39,27 +53,39 @@
                         :type-list="['color', 'size']"
                     ></color-text-size-group>
                 </el-form-item>
-                <el-form-item v-if="field_on('more') || header_theme === '0'" label="右侧文案">
+                <el-form-item v-if="right_box && field_on('more')" label="右侧名称">
+                    <div class="flex-col w gap-10">
+                        <el-form-item label="背景色" :label-width="36" class="mb-0 w form-item-child-label">
+                            <color-picker v-model="form.more_pill_bg" :default-color="right_bg_default"></color-picker>
+                        </el-form-item>
+                        <el-form-item label="文字色" :label-width="36" class="mb-0 w form-item-child-label">
+                            <color-picker v-model="form.more_color" :default-color="right_text_default"></color-picker>
+                        </el-form-item>
+                        <el-form-item label="大小" :label-width="36" class="mb-0 w form-item-child-label">
+                            <slider v-model="form.more_size" :min="10" :max="40"></slider>
+                        </el-form-item>
+                        <el-form-item label="圆角" :label-width="36" class="mb-0 w form-item-child-label">
+                            <radius :value="form.more_radius"></radius>
+                        </el-form-item>
+                        <el-form-item label="内边距" :label-width="36" class="mb-0 w form-item-child-label">
+                            <padding :value="form.more_padding"></padding>
+                        </el-form-item>
+                    </div>
+                </el-form-item>
+                <el-form-item v-else-if="field_on('more')" label="右侧名称">
                     <color-text-size-group
                         v-model:color="form.more_color"
                         v-model:size="form.more_size"
-                        default-color="rgba(255, 77, 79, 1)"
+                        default-color="rgba(153, 153, 153, 1)"
+                        slider-name="大小"
                         :type-list="['color', 'size']"
                     ></color-text-size-group>
                 </el-form-item>
-                <template v-if="header_theme === '0'">
-                    <el-form-item label="胶囊底色">
-                        <color-picker v-model="form.more_pill_bg" default-color="rgba(255, 240, 240, 1)"></color-picker>
-                    </el-form-item>
-                    <el-form-item label="胶囊描边">
-                        <color-picker v-model="form.more_pill_border" default-color="rgba(255, 105, 120, 0.45)"></color-picker>
-                    </el-form-item>
-                </template>
-                <el-form-item label="箭头">
+                <el-form-item label="右侧箭头">
                     <color-text-size-group
                         v-model:color="form.arrow_color"
                         v-model:size="form.arrow_size"
-                        default-color="rgba(255, 77, 79, 1)"
+                        :default-color="header_theme === '2' ? 'rgba(255, 77, 79, 1)' : 'rgba(153, 153, 153, 1)'"
                         slider-name="大小"
                         :type-list="['color', 'size']"
                     ></color-text-size-group>
@@ -87,11 +113,14 @@
                 <el-form-item label="内容内边距">
                     <padding :value="form.content_padding"></padding>
                 </el-form-item>
+                <el-form-item label="内容圆角">
+                    <radius :value="form.content_radius"></radius>
+                </el-form-item>
                 <el-form-item label="条目背景">
                     <color-picker v-model="form.item_bg" default-color="rgba(255, 255, 255, 1)"></color-picker>
                 </el-form-item>
                 <el-form-item v-if="list_theme === '1' || list_theme === '2'" label="条目圆角">
-                    <slider v-model="form.item_radius" :min="0" :max="20"></slider>
+                    <radius :value="form.item_radius"></radius>
                 </el-form-item>
                 <el-form-item v-if="list_theme === '2'" label="卡片宽度">
                     <slider v-model="form.slide_width" :min="180" :max="300"></slider>
@@ -99,7 +128,7 @@
                 <el-form-item v-if="list_theme === '1' || list_theme === '2'" label="条目间距">
                     <slider v-model="form.item_gap" :min="0" :max="24"></slider>
                 </el-form-item>
-                <el-form-item v-if="list_theme === '0' || list_theme === '3'" label="分割线">
+                <el-form-item v-if="list_theme === '0'" label="分割线">
                     <color-picker v-model="form.divider_color" default-color="rgba(238, 238, 238, 1)"></color-picker>
                 </el-form-item>
                 <el-form-item label="条目内边距">
@@ -129,13 +158,39 @@
                         </el-form-item>
                     </color-text-size-group>
                 </el-form-item>
-                <el-form-item v-if="list_theme === '3' && field_on('action')" label="我要提问">
-                    <color-text-size-group
-                        v-model:color="form.action_color"
-                        v-model:size="form.action_size"
-                        default-color="rgba(153, 153, 153, 1)"
-                        :type-list="['color', 'size']"
-                    ></color-text-size-group>
+                <el-form-item v-if="ask_on" label="底部提问">
+                    <div class="flex-col w gap-10">
+                        <el-form-item label="颜色" :label-width="36" class="mb-0 w form-item-child-label">
+                            <color-picker v-model="form.action_color" default-color="rgba(153, 153, 153, 1)"></color-picker>
+                        </el-form-item>
+                        <el-form-item label="字号" :label-width="36" class="mb-0 w form-item-child-label">
+                            <slider v-model="form.action_size" :min="10" :max="40"></slider>
+                        </el-form-item>
+                        <el-form-item label="背景" :label-width="36" class="mb-0 w form-item-child-label">
+                            <color-picker v-model="form.ask_bg" default-color=""></color-picker>
+                        </el-form-item>
+                        <el-form-item label="内边距" :label-width="36" class="mb-0 w form-item-child-label">
+                            <padding :value="form.ask_padding"></padding>
+                        </el-form-item>
+                        <el-form-item label="圆角" :label-width="36" class="mb-0 w form-item-child-label">
+                            <radius :value="form.ask_radius"></radius>
+                        </el-form-item>
+                        <el-form-item label="宽度" :label-width="36" class="mb-0 w form-item-child-label">
+                            <el-radio-group v-model="form.ask_width">
+                                <el-radio value="full">整行</el-radio>
+                                <el-radio value="auto">自动</el-radio>
+                            </el-radio-group>
+                        </el-form-item>
+                        <el-form-item label="箭头" :label-width="36" class="mb-0 w form-item-child-label">
+                            <color-text-size-group
+                                v-model:color="form.ask_arrow_color"
+                                v-model:size="form.ask_arrow_size"
+                                default-color="rgba(153, 153, 153, 1)"
+                                slider-name="大小"
+                                :type-list="['color', 'size']"
+                            ></color-text-size-group>
+                        </el-form-item>
+                    </div>
                 </el-form-item>
             </card-container>
         </el-form>
@@ -145,8 +200,8 @@
 </template>
 <script setup lang="ts">
 import { isEmpty } from 'lodash';
-import { old_margin, old_padding } from '@/utils/common';
-import { normalize_goods_qa_content } from '@/config/const/goods-qa';
+import { old_margin, old_padding, old_radius } from '@/utils/common';
+import { normalize_goods_qa_content, qa_right_box_defaults, qa_corner_radius } from '@/config/const/plugins-goods-detail-ask';
 
 const props = defineProps({
     value: {
@@ -165,12 +220,16 @@ if (props.content && typeof props.content === 'object') {
 }
 const header_theme = computed(() => {
     const t = String(props.content?.header_theme ?? '');
-    return ['0', '1'].includes(t) ? t : '0';
+    return ['0', '1', '2'].includes(t) ? t : '0';
 });
 const list_theme = computed(() => {
     const t = String(props.content?.list_theme ?? '');
-    return ['0', '1', '2', '3'].includes(t) ? t : '0';
+    return ['0', '1', '2'].includes(t) ? t : '0';
 });
+const right_box = computed(() => header_theme.value === '0' || header_theme.value === '2');
+const right_bg_default = computed(() => (header_theme.value === '2' ? 'rgba(255, 240, 240, 1)' : ''));
+const right_text_default = computed(() => (header_theme.value === '2' ? 'rgba(255, 77, 79, 1)' : 'rgba(153, 153, 153, 1)'));
+const ask_on = computed(() => String(props.content?.ask_show ?? '1') !== '0');
 const title_bar_show = computed(() => (String(props.content?.title_bar_show ?? '0') === '1' ? '1' : '0'));
 const title_bar_type = computed(() => (props.content?.title_bar_type === 'img-icon' ? 'img-icon' : 'line'));
 const has_title_bar_icon = computed(() => !isEmpty(props.content?.title_bar_icon));
@@ -208,8 +267,9 @@ if (!Array.isArray(form.content_background_img)) {
 if (form.content_background_img_style == null) {
     form.content_background_img_style = '2';
 }
-if (form.content_radius == null) {
-    form.content_radius = 0;
+if (form.content_radius == null || typeof form.content_radius !== 'object') {
+    const n = Number(form.content_radius);
+    form.content_radius = qa_corner_radius(Number.isFinite(n) ? n : 10);
 }
 if (!form.content_margin || typeof form.content_margin !== 'object') {
     form.content_margin = { ...old_margin };
@@ -227,12 +287,29 @@ if (!form.content_padding || typeof form.content_padding !== 'object') {
 if (form.header_bg == null) {
     form.header_bg = '';
 }
+if (!Array.isArray(form.header_color_list)) {
+    form.header_color_list = form.header_bg
+        ? [{ color: form.header_bg, color_percentage: undefined }]
+        : [{ color: '', color_percentage: undefined }];
+}
+if (form.header_direction == null) {
+    form.header_direction = '90deg';
+}
+if (!Array.isArray(form.header_background_img)) {
+    form.header_background_img = [];
+}
+if (form.header_background_img_style == null) {
+    form.header_background_img_style = '2';
+}
+if (!form.header_radius || typeof form.header_radius !== 'object') {
+    form.header_radius = { ...old_radius };
+}
 if (!form.header_padding || typeof form.header_padding !== 'object') {
     form.header_padding = {
         ...old_padding,
         padding: 12,
         padding_top: 12,
-        padding_bottom: 12,
+        padding_bottom: 8,
         padding_left: 0,
         padding_right: 0,
     };
@@ -251,6 +328,9 @@ if (form.title_weight == null) {
 }
 if (form.title_bar_color == null) {
     form.title_bar_color = 'rgba(255, 105, 120, 1)';
+}
+if (form.title_bar_color_end == null) {
+    form.title_bar_color_end = 'rgba(255, 176, 192, 1)';
 }
 if (form.title_bar_size == null) {
     form.title_bar_size = 14;
@@ -274,7 +354,13 @@ if (form.more_pill_bg == null) {
     form.more_pill_bg = 'rgba(255, 240, 240, 1)';
 }
 if (form.more_pill_border == null) {
-    form.more_pill_border = 'rgba(255, 105, 120, 0.45)';
+    form.more_pill_border = '';
+}
+if (!form.more_radius || typeof form.more_radius !== 'object') {
+    form.more_radius = qa_right_box_defaults(header_theme.value === '2').more_radius;
+}
+if (!form.more_padding || typeof form.more_padding !== 'object') {
+    form.more_padding = qa_right_box_defaults(header_theme.value === '2').more_padding;
 }
 if (form.divider_color == null) {
     form.divider_color = 'rgba(238, 238, 238, 1)';
@@ -285,6 +371,24 @@ if (form.action_color == null) {
 if (form.action_size == null) {
     form.action_size = 13;
 }
+if (form.ask_arrow_color == null) {
+    form.ask_arrow_color = 'rgba(153, 153, 153, 1)';
+}
+if (form.ask_arrow_size == null) {
+    form.ask_arrow_size = 12;
+}
+if (form.ask_bg == null) {
+    form.ask_bg = '';
+}
+if (form.ask_width !== 'auto' && form.ask_width !== 'full') {
+    form.ask_width = 'full';
+}
+if (!form.ask_padding || typeof form.ask_padding !== 'object') {
+    form.ask_padding = { ...old_padding };
+}
+if (!form.ask_radius || typeof form.ask_radius !== 'object') {
+    form.ask_radius = qa_corner_radius(0);
+}
 if (form.arrow_color == null) {
     form.arrow_color = 'rgba(153, 153, 153, 1)';
 }
@@ -294,8 +398,9 @@ if (form.arrow_size == null) {
 if (form.item_bg == null) {
     form.item_bg = 'rgba(255, 255, 255, 1)';
 }
-if (form.item_radius == null) {
-    form.item_radius = 10;
+if (form.item_radius == null || typeof form.item_radius !== 'object') {
+    const n = Number(form.item_radius);
+    form.item_radius = qa_corner_radius(Number.isFinite(n) ? n : 0);
 }
 if (form.item_gap == null) {
     form.item_gap = 10;
@@ -346,6 +451,10 @@ const content_bg_event = (arry: color_list[], type: number) => {
     form.content_color_list = arry;
     form.content_direction = type.toString();
 };
+const header_bg_event = (arry: color_list[], type: number) => {
+    form.header_color_list = arry;
+    form.header_direction = type.toString();
+};
 const common_styles_update = (val: Object) => {
     form.common_style = val;
 };
@@ -358,5 +467,9 @@ const common_styles_update = (val: Object) => {
     color: #bbb;
     font-size: 11px;
     line-height: 1.5;
+}
+:deep(.form-item-child-label > .el-form-item__label) {
+    width: calc(3em + 12px) !important;
+    white-space: nowrap;
 }
 </style>

@@ -52,7 +52,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { goods_price_themes, goods_price_retail_fields, goods_price_wholesale_fields, goods_price_theme_fields, normalize_goods_price_fields, apply_best_goods_price_style } from '@/config/const/goods-price';
+import { goods_price_themes, goods_price_retail_fields, goods_price_wholesale_fields, goods_price_theme_fields, normalize_goods_price_fields, apply_best_goods_price_style } from '@/config/const/goods-detail-base';
 
 const props = defineProps({
     value: {
@@ -82,8 +82,14 @@ if (form.divider_show == null) {
 if (form.share_text == null) {
     form.share_text = '分享';
 }
+if (form.share_icon === 'share' && form.share_icon_ready !== '1') {
+    form.share_icon = 'share-circle';
+}
 if (!form.share_icon) {
-    form.share_icon = 'share';
+    form.share_icon = 'share-circle';
+}
+if (form.share_icon_ready !== '1') {
+    form.share_icon_ready = '1';
 }
 if (!Array.isArray(form.share_img)) {
     form.share_img = [];

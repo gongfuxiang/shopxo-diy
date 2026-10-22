@@ -1,6 +1,30 @@
 import defaultCommon from './index';
 import commonTop from './common-top';
-import { old_margin, old_padding } from '@/utils/common';
+import { corner_radius, old_margin, old_padding, old_radius } from '@/utils/common';
+
+/** 商品信息卡片默认只圆上面两角，下面贴着页面 */
+export const goods_info_card_radius = (n: number) => {
+    const top = Number.isFinite(n) ? n : 16;
+    return {
+        ...old_radius,
+        radius: top,
+        radius_top_left: top,
+        radius_top_right: top,
+        radius_bottom_left: 0,
+        radius_bottom_right: 0,
+    };
+};
+
+export const fill_goods_info_card_radius = (style: Record<string, any> | null | undefined) => {
+    if (!style || typeof style !== 'object') {
+        return;
+    }
+    if (style.content_radius && typeof style.content_radius === 'object') {
+        return;
+    }
+    const n = Number(style.content_radius);
+    style.content_radius = goods_info_card_radius(Number.isFinite(n) ? n : 16);
+};
 
 /**
  * 商品详情 · 商品信息
@@ -101,8 +125,8 @@ export type GoodsInfoComData = {
         hero_height: number;
         /** 相册屏幕高度比例（%） */
         hero_height_ratio: number;
-        /** 相册圆角（px），与卡片圆角分开 */
-        hero_radius: number;
+        /** 相册四角圆角，与卡片圆角分开 */
+        hero_radius: radiusStyle;
         /** 相册占位底色 */
         hero_color_list: color_list[];
         hero_direction: string;
@@ -110,7 +134,7 @@ export type GoodsInfoComData = {
         content_direction: string;
         content_background_img: uploadList[];
         content_background_img_style: string;
-        content_radius: number; // 卡片圆角，默认与预览一致 16
+        content_radius: radiusStyle; // 卡片圆角，默认上圆角 16、下直角
         /** 卡片外边距 */
         content_margin: marginStyle;
         content_padding: paddingStyle;
@@ -209,7 +233,7 @@ export type GoodsInfoComData = {
     };
 };
 
-const defaultGoodsInfo: GoodsInfoComData = {
+const defaultGoodsDetailInfo: GoodsInfoComData = {
     content: {
         content_top: { ...commonTop },
         theme: '0',
@@ -222,7 +246,7 @@ const defaultGoodsInfo: GoodsInfoComData = {
         tag_position: 'before',
         divider_show: true,
         share_text: '分享',
-        share_icon: 'share',
+        share_icon: 'share-circle',
         share_img: [],
         collect_text: '收藏',
         collect_icon: 'collect',
@@ -232,14 +256,14 @@ const defaultGoodsInfo: GoodsInfoComData = {
         hero_height_mode: 'square',
         hero_height: 375,
         hero_height_ratio: 50,
-        hero_radius: 0,
+        hero_radius: corner_radius(0),
         hero_color_list: [{ color: 'rgba(244, 252, 255, 1)', color_percentage: undefined }],
         hero_direction: '90deg',
         content_color_list: [{ color: 'rgba(255, 255, 255, 1)', color_percentage: undefined }],
         content_direction: '90deg',
         content_background_img: [],
         content_background_img_style: '2',
-        content_radius: 16,
+        content_radius: goods_info_card_radius(16),
         content_margin: { ...old_margin },
         content_padding: {
             ...old_padding,
@@ -329,4 +353,4 @@ const defaultGoodsInfo: GoodsInfoComData = {
     },
 };
 
-export default defaultGoodsInfo;
+export default defaultGoodsDetailInfo;

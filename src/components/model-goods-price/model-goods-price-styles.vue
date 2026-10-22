@@ -13,7 +13,7 @@
                     />
                 </el-form-item>
                 <el-form-item label="卡片圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="24"></slider>
+                    <radius :value="form.content_radius"></radius>
                 </el-form-item>
                 <el-form-item label="外边距">
                     <margin :value="form.content_margin"></margin>
@@ -147,7 +147,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { old_margin, old_padding } from '@/utils/common';
+import { fill_corner_radius, old_margin, old_padding } from '@/utils/common';
 
 const props = defineProps({
     value: {
@@ -173,7 +173,7 @@ if (!Array.isArray(form.content_color_list)) {
 if (form.content_direction == null) form.content_direction = '90deg';
 if (!Array.isArray(form.content_background_img)) form.content_background_img = [];
 if (form.content_background_img_style == null) form.content_background_img_style = '2';
-if (form.content_radius == null) form.content_radius = 16;
+fill_corner_radius(form, 'content_radius', 16);
 if (!form.content_margin || typeof form.content_margin !== 'object') {
     form.content_margin = { ...old_margin };
 }

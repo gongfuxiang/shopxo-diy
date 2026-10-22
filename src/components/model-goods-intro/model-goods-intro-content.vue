@@ -12,18 +12,13 @@
                 <el-form-item v-if="form.title_show === '1'" label="标题文案">
                     <el-input v-model="form.title_text" maxlength="20" placeholder="商品详情"></el-input>
                 </el-form-item>
-                <el-form-item label="对齐方式">
-                    <el-radio-group v-model="form.header_align">
-                        <el-radio v-for="item in aligns" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
-                    </el-radio-group>
-                </el-form-item>
                 <el-form-item label="左侧装饰">
                     <el-switch v-model="form.title_bar_show" active-value="1" inactive-value="0"></el-switch>
                 </el-form-item>
                 <template v-if="form.title_bar_show === '1'">
                     <el-form-item label="装饰类型">
                         <el-radio-group v-model="form.title_bar_type" @change="title_bar_type_change">
-                            <el-radio value="line">长条</el-radio>
+                            <el-radio value="line">装饰竖条</el-radio>
                             <el-radio value="img-icon">图片/图标</el-radio>
                         </el-radio-group>
                     </el-form-item>
@@ -37,6 +32,11 @@
                         ></upload>
                     </el-form-item>
                 </template>
+                <el-form-item label="对齐方式">
+                    <el-radio-group v-model="form.header_align">
+                        <el-radio v-for="item in aligns" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
+                    </el-radio-group>
+                </el-form-item>
             </card-container>
         </el-form>
     </div>
@@ -46,7 +46,7 @@ import {
     goods_intro_aligns,
     goods_intro_default_icon,
     normalize_goods_intro_content,
-} from '@/config/const/goods-intro';
+} from '@/config/const/goods-detail-detail';
 
 const props = defineProps({
     value: {

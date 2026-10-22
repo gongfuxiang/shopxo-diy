@@ -16,7 +16,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { goods_sku_themes, goods_sku_theme_fields, apply_best_goods_sku_style } from '@/config/const/goods-sku';
+import { goods_sku_themes, goods_sku_theme_fields, apply_best_goods_sku_style } from '@/config/const/goods-detail-spec';
 
 const props = defineProps({
     value: {

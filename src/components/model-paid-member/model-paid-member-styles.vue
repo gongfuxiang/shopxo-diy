@@ -13,7 +13,7 @@
                     />
                 </el-form-item>
                 <el-form-item label="卡片圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="24"></slider>
+                    <radius :value="form.content_radius"></radius>
                 </el-form-item>
                 <el-form-item label="内边距">
                     <padding :value="form.content_padding"></padding>
@@ -21,39 +21,40 @@
             </card-container>
             <div class="divider-line"></div>
             <card-container>
-                <div class="mb-12">角标设置</div>
-                <div class="tips mb-12">角标内容由后台下发，此处仅配置样式</div>
-                <el-form-item label="角标文字">
-                    <color-text-size-group
-                        v-model:color="form.badge_color"
-                        v-model:size="form.badge_size"
-                        default-color="rgba(232, 211, 176, 1)"
-                        :type-list="['color', 'size']"
-                    >
-                        <el-form-item label="背景" :label-width="36" class="mb-0 w form-item-child-label">
-                            <color-picker v-model="form.badge_bg" default-color="rgba(43, 43, 43, 1)"></color-picker>
-                        </el-form-item>
-                    </color-text-size-group>
+                <div class="mb-12">图标</div>
+                <el-form-item label="背景样式">
+                    <el-radio-group v-model="form.badge_shape">
+                        <el-radio value="badge">角标</el-radio>
+                        <el-radio value="plain">普通</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item label="背景">
+                    <color-picker v-model="form.badge_bg" default-color="rgba(43, 43, 43, 1)"></color-picker>
+                </el-form-item>
+                <el-form-item v-if="!badge_is_img" label="颜色">
+                    <color-picker v-model="form.badge_color" default-color="rgba(232, 211, 176, 1)"></color-picker>
+                </el-form-item>
+                <el-form-item v-if="badge_is_img" label="图片大小">
+                    <slider v-model="form.badge_icon_size" :min="12" :max="40"></slider>
+                </el-form-item>
+                <el-form-item v-else label="字号">
+                    <slider v-model="badge_size" :max="100"></slider>
+                </el-form-item>
+                <el-form-item label="圆角">
+                    <radius :value="form.badge_radius"></radius>
+                </el-form-item>
+                <el-form-item label="内边距">
+                    <padding :value="form.badge_padding"></padding>
                 </el-form-item>
             </card-container>
             <div class="divider-line"></div>
             <card-container>
                 <div class="mb-12">文案设置</div>
                 <el-form-item label="主文案">
-                    <color-text-size-group
-                        v-model:color="form.text_color"
-                        v-model:size="form.text_size"
-                        default-color="rgba(51, 51, 51, 1)"
-                        :type-list="['color', 'size']"
-                    ></color-text-size-group>
+                    <color-picker v-model="form.text_color" default-color="rgba(51, 51, 51, 1)"></color-picker>
                 </el-form-item>
-                <el-form-item label="金额">
-                    <color-text-size-group
-                        v-model:color="form.amount_color"
-                        v-model:typeface="form.amount_weight"
-                        v-model:size="form.amount_size"
-                        default-color="rgba(255, 90, 70, 1)"
-                    ></color-text-size-group>
+                <el-form-item label="字号">
+                    <slider v-model="form.text_size" :max="100"></slider>
                 </el-form-item>
                 <el-form-item v-if="theme === '2'" label="左侧色条">
                     <color-picker v-model="form.accent_bar_color" default-color="rgba(196, 122, 58, 1)"></color-picker>
@@ -61,26 +62,21 @@
             </card-container>
             <div class="divider-line"></div>
             <card-container>
-                <div class="mb-12">按钮设置</div>
-                <el-form-item label="按钮文字">
-                    <color-text-size-group
-                        v-model:color="form.action_color"
-                        v-model:size="form.action_size"
-                        default-color="rgba(196, 122, 58, 1)"
-                        :type-list="['color', 'size']"
-                    >
-                        <template v-if="theme !== '0'">
-                            <el-form-item label="背景" :label-width="36" class="mb-0 w form-item-child-label">
-                                <color-picker v-model="form.action_bg"></color-picker>
-                            </el-form-item>
-                            <el-form-item label="圆角" :label-width="36" class="mb-0 w form-item-child-label">
-                                <slider v-model="form.action_radius" :min="0" :max="24"></slider>
-                            </el-form-item>
-                        </template>
-                    </color-text-size-group>
+                <div class="mb-12">右侧按钮</div>
+                <el-form-item label="颜色">
+                    <color-picker v-model="form.action_color" :default-color="action_color_default"></color-picker>
                 </el-form-item>
-                <el-form-item v-if="theme === '0'" label="按钮图标">
-                    <slider v-model="form.action_icon_size" :min="8" :max="20"></slider>
+                <el-form-item label="字号">
+                    <slider v-model="form.action_size" :max="100"></slider>
+                </el-form-item>
+                <el-form-item label="背景">
+                    <color-picker v-model="form.action_bg" :default-color="action_bg_default"></color-picker>
+                </el-form-item>
+                <el-form-item label="圆角">
+                    <radius :value="form.action_radius"></radius>
+                </el-form-item>
+                <el-form-item label="内边距">
+                    <padding :value="form.action_padding"></padding>
                 </el-form-item>
             </card-container>
         </el-form>
@@ -89,7 +85,8 @@
     </div>
 </template>
 <script setup lang="ts">
-import { old_padding } from '@/utils/common';
+import { fill_corner_radius, old_padding } from '@/utils/common';
+import { paid_member_action_pad, paid_member_action_radius, paid_member_badge_padding, paid_member_badge_radius } from '@/config/const/plugins-goods-detail-vip';
 
 const props = defineProps({
     value: {
@@ -104,6 +101,20 @@ const props = defineProps({
 
 const form = reactive(props.value);
 const theme = computed(() => String(props.content?.theme ?? '0'));
+const badge_type = computed(() => (String(props.content?.badge_type) === 'icon' ? 'icon' : 'text'));
+const badge_is_img = computed(() => badge_type.value === 'icon' && Array.isArray(props.content?.badge_img) && props.content.badge_img.length > 0);
+const badge_size = computed({
+    get: () => (badge_type.value === 'icon' ? form.badge_icon_size : form.badge_size),
+    set: (val: number) => {
+        if (badge_type.value === 'icon') {
+            form.badge_icon_size = val;
+        } else {
+            form.badge_size = val;
+        }
+    },
+});
+const action_color_default = computed(() => (theme.value === '1' ? 'rgba(43, 43, 43, 1)' : theme.value === '2' ? 'rgba(255, 255, 255, 1)' : 'rgba(196, 122, 58, 1)'));
+const action_bg_default = computed(() => (theme.value === '1' ? 'rgba(232, 211, 176, 1)' : theme.value === '2' ? 'rgba(196, 122, 58, 1)' : ''));
 
 if (!Array.isArray(form.content_color_list)) {
     form.content_color_list = [{ color: 'rgba(255, 243, 214, 1)', color_percentage: undefined }];
@@ -117,9 +128,7 @@ if (!Array.isArray(form.content_background_img)) {
 if (form.content_background_img_style == null) {
     form.content_background_img_style = '2';
 }
-if (form.content_radius == null) {
-    form.content_radius = 10;
-}
+fill_corner_radius(form, 'content_radius', 10);
 if (!form.content_padding || typeof form.content_padding !== 'object') {
     form.content_padding = {
         ...old_padding,
@@ -130,7 +139,10 @@ if (!form.content_padding || typeof form.content_padding !== 'object') {
         padding_right: 10,
     };
 }
-if (form.badge_bg == null) {
+if (form.badge_shape !== 'badge' && form.badge_shape !== 'plain') {
+    form.badge_shape = String(props.content?.theme ?? '0') === '0' ? 'badge' : 'plain';
+}
+if (form.badge_bg === undefined) {
     form.badge_bg = 'rgba(43, 43, 43, 1)';
 }
 if (form.badge_color == null) {
@@ -138,6 +150,15 @@ if (form.badge_color == null) {
 }
 if (form.badge_size == null) {
     form.badge_size = 10;
+}
+if (!form.badge_padding || typeof form.badge_padding !== 'object') {
+    form.badge_padding = paid_member_badge_padding();
+}
+if (!form.badge_radius || typeof form.badge_radius !== 'object') {
+    form.badge_radius = paid_member_badge_radius();
+}
+if (form.badge_icon_size == null) {
+    form.badge_icon_size = 14;
 }
 if (form.text_color == null) {
     form.text_color = 'rgba(51, 51, 51, 1)';
@@ -163,11 +184,15 @@ if (form.action_size == null) {
 if (form.action_icon_size == null) {
     form.action_icon_size = 11;
 }
-if (form.action_bg == null) {
-    form.action_bg = 'rgba(196, 122, 58, 1)';
+if (form.action_bg === undefined) {
+    form.action_bg = '';
 }
-if (form.action_radius == null) {
-    form.action_radius = 14;
+if (form.action_radius == null || typeof form.action_radius !== 'object') {
+    const n = Number(form.action_radius);
+    form.action_radius = paid_member_action_radius(Number.isFinite(n) ? n : 0);
+}
+if (!form.action_padding || typeof form.action_padding !== 'object') {
+    form.action_padding = paid_member_action_pad(String(props.content?.theme ?? '0'));
 }
 if (form.accent_bar_color == null) {
     form.accent_bar_color = 'rgba(196, 122, 58, 1)';
@@ -185,9 +210,8 @@ const common_styles_update = (val: Object) => {
 .styles {
     width: 100%;
 }
-.tips {
-    color: #bbb;
-    font-size: 11px;
-    line-height: 1.5;
+:deep(.form-item-child-label > .el-form-item__label) {
+    width: calc(3em + 12px) !important;
+    white-space: nowrap;
 }
 </style>

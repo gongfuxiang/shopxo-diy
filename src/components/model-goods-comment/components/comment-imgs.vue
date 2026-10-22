@@ -3,7 +3,7 @@
         <div
             v-for="n in Math.min(item.img_count, 4)"
             :key="n"
-            class="img-box re flex-shrink"
+            class="img-box re"
             :style="imgBoxStyle"
         >
             <image-empty v-model="goods_inner" fit="cover" :error-img-style="imgErrorStyle"></image-empty>
@@ -38,9 +38,11 @@ watch(
 <style lang="scss" scoped>
 .imgs {
     width: 100%;
-    overflow: hidden;
+    min-width: 0;
+    flex-wrap: wrap;
 }
 .img-box {
+    max-width: 100%;
     background: #f5f5f5;
     :deep(.el-image),
     :deep(.image-slot) {

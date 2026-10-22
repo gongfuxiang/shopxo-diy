@@ -30,8 +30,8 @@
     </div>
 </template>
 <script setup lang="ts">
-import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer } from '@/utils';
-import { old_padding, ensure_module_outer_padding } from '@/utils/common';
+import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
+import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
 
 const props = defineProps({
     value: {
@@ -86,7 +86,7 @@ watch(
         const common_view = ensure_module_outer_padding(style.common_style, 10);
         style_container.value = common_styles_computer(common_view);
         style_img_container.value = common_img_computer(common_view);
-        const radius = style.content_radius ?? 0;
+        fill_corner_radius(style, 'content_radius', 0);
         const pad =
             style.content_padding && typeof style.content_padding === 'object'
                 ? style.content_padding
@@ -110,7 +110,7 @@ watch(
             background_img: style.content_background_img || [],
             background_img_style: style.content_background_img_style || '2',
         });
-        card_style.value = `${bg}${bg_img}border-radius:${radius}px;overflow:hidden;${padding_computer(pad)}`;
+        card_style.value = `${bg}${bg_img}${radius_computer(style.content_radius)}overflow:hidden;${padding_computer(pad)}`;
         const accent = style.accent_color || '#ff4d4f';
         const value_size = Number(style.value_size) || 22;
         value_style.value = `color:${accent};font-size:${value_size}px;`;
