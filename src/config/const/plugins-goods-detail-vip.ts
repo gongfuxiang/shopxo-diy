@@ -4,13 +4,16 @@ import { corner_radius, old_padding, old_radius } from '@/utils/common';
 
 /**
  * 商品详情 · 超级会员
- * 0 样式一：浅金横条 + 角标
+ * 0 样式一：浅金横条 + 描边 + 角标
  * 1 样式二：暗金横条 + 胶囊按钮
  * 2 样式三：白底描边 + 左侧色条
  * 角标可设文字或图标图片；文案、金额、操作由后台下发
  */
 
 export const paid_member_badge_icon = 'admin-store-vip';
+
+/** 样式一浅金描边，避免浅金贴在白底上看不清 */
+export const paid_member_theme0_border = '#FADFA4';
 
 /** 图标内边距，对齐原来角标的上下 2、左 7、右 6 */
 export const paid_member_badge_padding = () => ({
@@ -131,6 +134,10 @@ export type PaidMemberComData = {
         action_unified: string;
         /** 样式三左侧色条 */
         accent_bar_color: string;
+        /** 卡片描边，空字符串表示不要边框 */
+        card_border: string;
+        /** 默认描边只补一次，之后清空会保留 */
+        card_border_ready?: boolean;
         common_style: object;
     };
 };
@@ -179,6 +186,8 @@ const defaultPluginsGoodsDetailVip: PaidMemberComData = {
         action_padding: paid_member_action_pad('0'),
         action_unified: '1',
         accent_bar_color: 'rgba(196, 122, 58, 1)',
+        card_border: paid_member_theme0_border,
+        card_border_ready: true,
         common_style: {
             ...defaultCommon,
             padding: 10,

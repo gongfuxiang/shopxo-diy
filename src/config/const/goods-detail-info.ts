@@ -26,6 +26,23 @@ export const fill_goods_info_card_radius = (style: Record<string, any> | null | 
     style.content_radius = goods_info_card_radius(Number.isFinite(n) ? n : 16);
 };
 
+/** 通用内边距不设默认。旧数据四边都是 10 时清成 0，只处理一次 */
+export const clear_goods_info_outer_padding_default = (style: Record<string, any> | null | undefined) => {
+    const common = style?.common_style;
+    if (!common || typeof common !== 'object' || common.outer_padding_ready === true) {
+        return;
+    }
+    const sides = ['padding_top', 'padding_bottom', 'padding_left', 'padding_right'] as const;
+    const is_old_ten = sides.every((key) => Number(common[key]) === 10) && (common.padding == null || Number(common.padding) === 10);
+    if (is_old_ten) {
+        common.padding = 0;
+        sides.forEach((key) => {
+            common[key] = 0;
+        });
+    }
+    common.outer_padding_ready = true;
+};
+
 /**
  * 商品详情 · 商品信息
  * 0 样式一：顶部缩略图规格 + 售价卡
@@ -343,11 +360,6 @@ const defaultGoodsDetailInfo: GoodsInfoComData = {
         divider_color: 'rgba(247, 247, 247, 1)',
         common_style: {
             ...defaultCommon,
-            padding: 10,
-            padding_top: 10,
-            padding_bottom: 10,
-            padding_left: 10,
-            padding_right: 10,
             color_list: [{ color: '', color_percentage: undefined }],
         },
     },

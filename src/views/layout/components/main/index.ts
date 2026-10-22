@@ -15,6 +15,7 @@ import defaultPluginsGoodsDetailWholesale from '@/config/const/plugins-goods-det
 import defaultGoodsDetailSpec from '@/config/const/goods-detail-spec';
 import defaultGoodsDetailBase from '@/config/const/goods-detail-base';
 import defaultPluginsGoodsDetailVip from '@/config/const/plugins-goods-detail-vip';
+import defaultPluginsGoodsDetailDistribution from '@/config/const/plugins-goods-detail-distribution';
 import defaultGoodsDetailParams from '@/config/const/goods-detail-params';
 import defaultGoodsDetailComment from '@/config/const/goods-detail-comment';
 import defaultPluginsGoodsDetailGoodsservice from '@/config/const/plugins-goods-detail-goodsservice';
@@ -85,6 +86,7 @@ interface DefaultSettings {
     goods_detail_spec: object;
     goods_detail_base: object;
     plugins_goods_detail_vip: object;
+    plugins_goods_detail_distribution: object;
     goods_detail_params: object;
     goods_detail_comment: object;
     plugins_goods_detail_goodsservice: object;
@@ -155,6 +157,7 @@ const defaultSettings: DefaultSettings = {
     goods_detail_spec: defaultGoodsDetailSpec,
     goods_detail_base: defaultGoodsDetailBase,
     plugins_goods_detail_vip: defaultPluginsGoodsDetailVip,
+    plugins_goods_detail_distribution: defaultPluginsGoodsDetailDistribution,
     goods_detail_params: defaultGoodsDetailParams,
     goods_detail_comment: defaultGoodsDetailComment,
     plugins_goods_detail_goodsservice: defaultPluginsGoodsDetailGoodsservice,

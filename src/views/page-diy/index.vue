@@ -167,6 +167,8 @@ const GOODS_DETAIL_KEY_ALIAS: Record<string, string> = {
     'goods-comment': 'goods-detail-comment',
     'paid-member': 'plugins-goods-detail-vip',
     'plugins-goods-vip': 'plugins-goods-detail-vip',
+    'plugins-goods-detali-distribution': 'plugins-goods-detail-distribution',
+    'plugins-goods-distribution': 'plugins-goods-detail-distribution',
     'goods-wholesale': 'plugins-goods-detail-wholesale',
     'plugins-goods-wholesale': 'plugins-goods-detail-wholesale',
     'goods-info': 'goods-detail-info',

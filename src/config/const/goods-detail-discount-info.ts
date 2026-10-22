@@ -8,6 +8,11 @@ import { corner_radius, fill_corner_radius, old_padding } from '@/utils/common';
  * 右侧查看是展示开关。点击弹窗由手机端处理。
  */
 
+/** 右侧「查看」和箭头的默认灰 */
+export const goods_discount_info_view_gray = 'rgba(153, 153, 153, 1)';
+/** 旧默认色，打开已有页面时换成灰色 */
+const goods_discount_info_view_pink = 'rgba(255, 77, 109, 1)';
+
 export const goods_discount_info_themes = [
     { name: '边框', value: '0' },
     { name: '文字', value: '1' },
@@ -86,6 +91,23 @@ export const normalize_goods_discount_info_style = (style: Record<string, any>) 
     if (!style.view_padding || typeof style.view_padding !== 'object') {
         style.view_padding = { ...old_padding };
     }
+    // 旧默认粉色只迁移一次，之后手动改回粉色会保留
+    if (style.view_gray_ready !== true) {
+        if (style.view_color == null || style.view_color === goods_discount_info_view_pink) {
+            style.view_color = goods_discount_info_view_gray;
+        }
+        if (style.arrow_color == null || style.arrow_color === goods_discount_info_view_pink) {
+            style.arrow_color = goods_discount_info_view_gray;
+        }
+        style.view_gray_ready = true;
+    } else {
+        if (style.view_color == null) {
+            style.view_color = goods_discount_info_view_gray;
+        }
+        if (style.arrow_color == null) {
+            style.arrow_color = goods_discount_info_view_gray;
+        }
+    }
 };
 
 export type GoodsDiscountInfoComData = {
@@ -119,6 +141,8 @@ export type GoodsDiscountInfoComData = {
         view_bg: string;
         view_padding: paddingStyle;
         arrow_color: string;
+        /** 旧默认粉色已迁到灰色后为 true，避免反复覆盖手动设置 */
+        view_gray_ready?: boolean;
         arrow_size: number;
         common_style: object;
     };
@@ -155,10 +179,11 @@ const defaultGoodsDetailDiscountInfo: GoodsDiscountInfoComData = {
         item_border: 'rgba(255, 77, 109, 1)',
         item_radius: corner_radius(4),
         item_padding: item_padding_default(),
-        view_color: 'rgba(255, 77, 109, 1)',
+        view_color: goods_discount_info_view_gray,
         view_bg: '',
         view_padding: { ...old_padding },
-        arrow_color: 'rgba(255, 77, 109, 1)',
+        arrow_color: goods_discount_info_view_gray,
+        view_gray_ready: true,
         arrow_size: 10,
         common_style: {
             ...defaultCommon,

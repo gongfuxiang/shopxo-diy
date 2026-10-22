@@ -72,6 +72,7 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
             'goods-detail-spec',
             'goods-detail-base',
             'plugins-goods-detail-vip',
+            'plugins-goods-detail-distribution',
             'goods-detail-params',
             'goods-detail-comment',
             'plugins-goods-detail-goodsservice',
@@ -175,6 +176,7 @@ export const resolve_page_module_list = (
         list = ensure_module_item(list, { key: 'goods-detail-spec', name: '商品规格' });
         list = ensure_module_item(list, { key: 'goods-detail-base', name: '商品基础' });
         list = ensure_module_item(list, { key: 'plugins-goods-detail-vip', name: '超级会员' });
+        list = ensure_module_item(list, { key: 'plugins-goods-detail-distribution', name: '分销' });
         list = ensure_module_item(list, { key: 'goods-detail-params', name: '商品参数' });
         list = ensure_module_item(list, { key: 'goods-detail-comment', name: '商品评价' });
         list = ensure_module_item(list, { key: 'plugins-goods-detail-goodsservice', name: '商品服务' });
@@ -191,6 +193,7 @@ export const resolve_page_module_list = (
             { key: 'goods-detail-spec', name: '商品规格' },
             { key: 'goods-detail-base', name: '商品基础' },
             { key: 'plugins-goods-detail-vip', name: '超级会员' },
+            { key: 'plugins-goods-detail-distribution', name: '分销' },
             { key: 'goods-detail-params', name: '商品参数' },
             { key: 'goods-detail-detail', name: '商品介绍' },
             { key: 'plugins-goods-detail-goodsservice', name: '商品服务' },
@@ -224,6 +227,8 @@ const GOODS_DETAIL_KEY_ALIAS: Record<string, string> = {
     'goods-comment': 'goods-detail-comment',
     'paid-member': 'plugins-goods-detail-vip',
     'plugins-goods-vip': 'plugins-goods-detail-vip',
+    'plugins-goods-detali-distribution': 'plugins-goods-detail-distribution',
+    'plugins-goods-distribution': 'plugins-goods-detail-distribution',
     'goods-wholesale': 'plugins-goods-detail-wholesale',
     'plugins-goods-wholesale': 'plugins-goods-detail-wholesale',
     'goods-info': 'goods-detail-info',
@@ -268,6 +273,7 @@ const GOODS_DETAIL_PLUGIN_KEYS = [
     'plugins-goods-detail-ask',
     'plugins-goods-detail-goodsservice',
     'plugins-goods-detail-vip',
+    'plugins-goods-detail-distribution',
     'plugins-goods-detail-wholesale',
     'plugins-goods-detail-shop',
     'plugins-goods-detail-realstore',
