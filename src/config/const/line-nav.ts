@@ -1,7 +1,54 @@
-import { get_math } from '@/utils';
+import { get_cookie, get_math } from '@/utils';
+import { commonStore } from '@/store';
 import defaultCommon from './index';
 import commonTop from './common-top';
-import { old_margin, old_padding } from '@/utils/common';
+import { corner_radius, old_margin, old_padding } from '@/utils/common';
+
+/** 横向导航默认背景，目录和组件标识 line-nav 一致 */
+const LINE_NAV_BG_PATH = '/static/diy/images/components/model-line-nav/content-bg.png';
+
+const line_nav_host = () => {
+    try {
+        const host = commonStore().common.config.attachment_host;
+        if (host) {
+            return String(host).replace(/\/$/, '');
+        }
+    } catch {
+        /* pinia 还没就绪时走下面的兜底 */
+    }
+    const cookie = get_cookie('attachment_host');
+    if (cookie && cookie !== 'null') {
+        return String(cookie).replace(/\/$/, '');
+    }
+    if (import.meta.env.VITE_APP_BASE_API == '/dev-admin') {
+        return 'http://shopxo.com';
+    }
+    return '';
+};
+
+/** 带附件域名的默认背景，手机端按这个地址取图 */
+export const line_nav_background = (): uploadList[] => {
+    return [{ url: `${line_nav_host()}${LINE_NAV_BG_PATH}`, title: '横向导航背景' }];
+};
+
+/** 还没设过背景图时补上默认图。用户清空后 content_bg_img_ready 为 1，不再补回 */
+export const ensure_line_nav_background = (style: Record<string, any> | null | undefined) => {
+    if (!style || style.content_bg_img_ready === '1') {
+        return;
+    }
+    const img = style.content_background_img;
+    const empty = !Array.isArray(img) || img.length === 0;
+    if (!empty) {
+        style.content_bg_img_ready = '1';
+        return;
+    }
+    if (!line_nav_host()) {
+        return;
+    }
+    style.content_background_img = line_nav_background();
+    style.content_background_img_style = '4';
+    style.content_bg_img_ready = '1';
+};
 
 export type LineNavItem = {
     id: string;
@@ -47,7 +94,10 @@ export type LineNavComData = {
         content_direction: string;
         content_background_img: uploadList[];
         content_background_img_style: string;
-        content_radius: number;
+        /** 默认背景已写入。用户清空后保持空 */
+        content_bg_img_ready?: string;
+        /** 内容四角圆角 */
+        content_radius: radiusStyle;
         content_padding: paddingStyle;
         common_style: object;
     };
@@ -97,8 +147,8 @@ const defaultLineNav: LineNavComData = {
         content_color_list: [{ color: 'rgba(44, 51, 68, 1)', color_percentage: undefined }],
         content_direction: '180deg',
         content_background_img: [],
-        content_background_img_style: '2',
-        content_radius: 12,
+        content_background_img_style: '4',
+        content_radius: corner_radius(12),
         content_padding: {
             padding: 14,
             padding_top: 14,

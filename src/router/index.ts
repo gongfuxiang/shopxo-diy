@@ -26,11 +26,6 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: { hidden: true },
     },
     {
-        path: '/user-center',
-        component: PageDiy,
-        meta: { hidden: true, pageType: 'user-center' },
-    },
-    {
         path: '/goods-detail',
         component: PageDiy,
         meta: { hidden: true, pageType: 'goods-detail' },

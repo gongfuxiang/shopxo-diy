@@ -3,7 +3,7 @@ import commonTop from './common-top';
 import { corner_radius, old_padding, old_radius } from '@/utils/common';
 
 /**
- * 商品详情 · 多门店
+ * 商品详情 · 多门店店铺
  * 头部风格对齐问答 / 商品评价：
  *   0 更多（灰色，无底）
  *   1 查看全部

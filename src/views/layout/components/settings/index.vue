@@ -23,28 +23,28 @@
                 <model-user-info-setting :type="radio" :value="value.com_data"></model-user-info-setting>
             </template>
             <!-- 超级会员 -->
-            <template v-else-if="value.key == 'svip'">
-                <model-svip-setting :type="radio" :value="value.com_data"></model-svip-setting>
+            <template v-else-if="value.key == 'plugins-user-vip'">
+                <model-plugins-user-vip-setting :type="radio" :value="value.com_data"></model-plugins-user-vip-setting>
             </template>
-            <!-- 我的服务 -->
-            <template v-else-if="value.key == 'my-service'">
-                <model-my-service-setting :type="radio" :value="value.com_data"></model-my-service-setting>
+            <!-- 服务导航 -->
+            <template v-else-if="value.key == 'service-nav'">
+                <model-service-nav-setting :type="radio" :value="value.com_data"></model-service-nav-setting>
             </template>
             <!-- 我的订单 -->
             <template v-else-if="value.key == 'user-order-nav'">
                 <model-order-nav-setting :type="radio" :value="value.com_data"></model-order-nav-setting>
             </template>
             <!-- 门店订单 -->
-            <template v-else-if="value.key == 'store-order-nav'">
+            <template v-else-if="value.key == 'plugins-realstore-order-nav'">
                 <model-order-nav-setting :type="radio" :value="value.com_data"></model-order-nav-setting>
             </template>
-            <!-- 横向入口 -->
+            <!-- 横向导航 -->
             <template v-else-if="value.key == 'line-nav'">
                 <model-line-nav-setting :type="radio" :value="value.com_data"></model-line-nav-setting>
             </template>
             <!-- 签到 -->
-            <template v-else-if="value.key == 'sign-in'">
-                <model-sign-in-setting :type="radio" :value="value.com_data"></model-sign-in-setting>
+            <template v-else-if="value.key == 'plugins-signin'">
+                <model-plugins-signin-setting :type="radio" :value="value.com_data"></model-plugins-signin-setting>
             </template>
             <!-- 商品相册 -->
             <template v-else-if="value.key == 'goods-detail-photo'">
@@ -188,11 +188,11 @@
             <template v-else-if="value.key == 'blog-tabs'">
                 <model-blog-tabs-setting :type="radio" :value="value.com_data"></model-blog-tabs-setting>
             </template>
-            <!-- 多门店 -->
+            <!-- 多门店店铺 -->
             <template v-else-if="value.key == 'realstore'">
                 <model-realstore-setting :type="radio" :value="value.com_data"></model-realstore-setting>
             </template>
-            <!-- 多商户 -->
+            <!-- 多商户店铺 -->
             <template v-else-if="value.key == 'shop'">
                 <model-shop-setting :type="radio" :value="value.com_data"></model-shop-setting>
             </template>

@@ -140,7 +140,7 @@ import { SortableEvent, VueDraggable } from 'vue-draggable-plus';
 import { useRoute } from 'vue-router';
 import defaultSettings from './index';
 import { footerNavCounterStore, commonStore } from '@/store';
-import { resolve_page_diy_type } from '@/views/page-diy/types';
+import { decorate_common_module_list, resolve_page_diy_type } from '@/views/page-diy/types';
 const footer_nav_counter_store = footerNavCounterStore();
 const common_store = commonStore();
 const route = useRoute();
@@ -602,12 +602,16 @@ const on_scroll_event = (e: any) => {
 };
 //#endregion
 //#region 页面设置 导出 导入
-/** 解析左侧组件库：专用页用 props.moduleList，首页用 common.module_list */
+/** 解析左侧组件库：商品详情用传入列表，首页用系统列表并补上通用组件 */
 const resolve_module_list = () => {
     if (Array.isArray(props.moduleList)) {
         return props.moduleList;
     }
-    return common_store.common.module_list || [];
+    const raw = common_store.common.module_list || [];
+    if (!Array.isArray(raw) || raw.length === 0) {
+        return [];
+    }
+    return decorate_common_module_list(raw);
 };
 
 const sync_components = () => {
@@ -634,7 +638,7 @@ onMounted(async () => {
         if (!Array.isArray(props.moduleList)) {
             const interval = setInterval(() => {
                 if (common_store.common.module_list.length > 0) {
-                    components.value = cloneDeep(common_store.common.module_list);
+                    components.value = decorate_common_module_list(common_store.common.module_list);
                     clearInterval(interval);
                 }
             }, 1000);

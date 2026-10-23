@@ -1,17 +1,18 @@
 <template>
     <div class="setting-content">
         <template v-if="type == '1'">
-            <model-my-service-content :value="value.content"></model-my-service-content>
+            <model-service-nav-content :value="value.content"></model-service-nav-content>
         </template>
         <template v-else-if="type == '2'">
-            <model-my-service-styles
+            <model-service-nav-styles
                 :value="value.style"
                 :theme="value.content?.theme"
                 :title-show="value.content?.title_show"
                 :arrow-show="value.content?.arrow_show"
                 :display-style="value.content?.display_style"
                 :row="value.content?.row"
-            ></model-my-service-styles>
+                :content="value.content"
+            ></model-service-nav-styles>
         </template>
     </div>
 </template>

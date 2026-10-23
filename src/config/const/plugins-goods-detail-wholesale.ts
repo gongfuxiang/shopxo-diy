@@ -3,7 +3,7 @@ import commonTop from './common-top';
 import { corner_radius, old_padding } from '@/utils/common';
 
 /**
- * 商品详情 · 批发
+ * 商品详情 · 批发价格
  * 阶梯价 / 折扣由后台下发，DIY 只调样式
  */
 

@@ -25,12 +25,12 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
         moduleListKey: 'user_center_module_list',
         moduleKeys: [
             'user-info',
-            'svip',
-            'my-service',
+            'plugins-user-vip',
+            'service-nav',
             'user-order-nav',
-            'store-order-nav',
+            'plugins-realstore-order-nav',
             'line-nav',
-            'sign-in',
+            'plugins-signin',
             'nav-group',
             'notice',
             'title',
@@ -146,7 +146,7 @@ export const filter_module_list_by_keys = (module_list: ModuleGroup[], allow_key
  * 解析专用页左侧组件库：
  * 1. 后端独立列表有数据 → 直接用
  * 2. 否则从系统 module_list 按白名单分配
- * 3. 个人中心兜底注入前端新增组件（后端暂未下发时）
+ * 3. 各页都补上全局组件（签到、横向导航等）
  */
 export const resolve_page_module_list = (
     page_type: PageDiyType,
@@ -160,52 +160,103 @@ export const resolve_page_module_list = (
     } else {
         list = filter_module_list_by_keys(common?.module_list || [], meta.moduleKeys);
     }
-    if (page_type === 'user-center') {
-        list = ensure_module_item(list, { key: 'svip', name: '超级会员' });
-        list = ensure_module_item(list, { key: 'my-service', name: '我的服务' });
-        list = ensure_module_item(list, { key: 'user-order-nav', name: '我的订单' });
-        list = ensure_module_item(list, { key: 'store-order-nav', name: '门店订单' });
-        list = ensure_module_item(list, { key: 'line-nav', name: '横向入口' });
-        list = ensure_module_item(list, { key: 'sign-in', name: '签到' });
-    }
     if (page_type === 'goods-detail') {
         list = remap_goods_detail_keys(list);
         list = ensure_module_item(list, { key: 'goods-detail-photo', name: '商品相册' });
         list = ensure_module_item(list, { key: 'goods-detail-info', name: '商品信息' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-wholesale', name: '批发' });
+        list = ensure_module_item(list, { key: 'plugins-goods-detail-wholesale', name: '批发价格' });
         list = ensure_module_item(list, { key: 'goods-detail-spec', name: '商品规格' });
         list = ensure_module_item(list, { key: 'goods-detail-base', name: '商品基础' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-vip', name: '超级会员' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-distribution', name: '分销' });
+        list = ensure_module_item(list, { key: 'plugins-goods-detail-vip', name: '超级会员提示' });
+        list = ensure_module_item(list, { key: 'plugins-goods-detail-distribution', name: '分销提示' });
         list = ensure_module_item(list, { key: 'goods-detail-params', name: '商品参数' });
         list = ensure_module_item(list, { key: 'goods-detail-comment', name: '商品评价' });
         list = ensure_module_item(list, { key: 'plugins-goods-detail-goodsservice', name: '商品服务' });
         list = ensure_module_item(list, { key: 'goods-detail-discount-info', name: '优惠信息' });
         list = ensure_module_item(list, { key: 'plugins-goods-detail-ask', name: '问答' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-shop', name: '多商户' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-realstore', name: '多门店' });
+        list = ensure_module_item(list, { key: 'plugins-goods-detail-shop', name: '多商户店铺' });
+        list = ensure_module_item(list, { key: 'plugins-goods-detail-realstore', name: '多门店店铺' });
         list = ensure_module_item(list, { key: 'goods-detail-detail', name: '商品介绍' });
         // 统一侧栏展示名（覆盖后端旧名）
         list = rename_module_item(list, [
             { key: 'goods-detail-photo', name: '商品相册' },
             { key: 'goods-detail-info', name: '商品信息' },
-            { key: 'plugins-goods-detail-wholesale', name: '批发' },
+            { key: 'plugins-goods-detail-wholesale', name: '批发价格' },
             { key: 'goods-detail-spec', name: '商品规格' },
             { key: 'goods-detail-base', name: '商品基础' },
-            { key: 'plugins-goods-detail-vip', name: '超级会员' },
-            { key: 'plugins-goods-detail-distribution', name: '分销' },
+            { key: 'plugins-goods-detail-vip', name: '超级会员提示' },
+            { key: 'plugins-goods-detail-distribution', name: '分销提示' },
             { key: 'goods-detail-params', name: '商品参数' },
             { key: 'goods-detail-detail', name: '商品介绍' },
             { key: 'plugins-goods-detail-goodsservice', name: '商品服务' },
             { key: 'goods-detail-discount-info', name: '优惠信息' },
             { key: 'plugins-goods-detail-ask', name: '问答' },
-            { key: 'plugins-goods-detail-shop', name: '多商户' },
-            { key: 'plugins-goods-detail-realstore', name: '多门店' },
+            { key: 'plugins-goods-detail-shop', name: '多商户店铺' },
+            { key: 'plugins-goods-detail-realstore', name: '多门店店铺' },
         ]);
         list = move_modules_to_group(list, GOODS_DETAIL_PLUGIN_KEYS, 'plugins', '插件');
         list = append_module_to_group(list, 'goods-detail-discount-info', 'base', '基础组件');
     }
+    return decorate_common_module_list(list);
+};
+
+/** 个人中心模块旧 key，侧栏和已保存数据都换成现行标识 */
+export const USER_CENTER_KEY_ALIAS: Record<string, string> = {
+    'sign-in': 'plugins-signin',
+    'store-order-nav': 'plugins-realstore-order-nav',
+    'my-service': 'service-nav',
+    svip: 'plugins-user-vip',
+};
+
+/** 首页和各页通用：补上这些组件，签到、门店订单、超级会员开通进插件分组 */
+export const decorate_common_module_list = (module_list: ModuleGroup[]): ModuleGroup[] => {
+    const plugin_items = [
+        { key: 'plugins-signin', name: '签到' },
+        { key: 'plugins-realstore-order-nav', name: '门店订单' },
+        { key: 'plugins-user-vip', name: '超级会员开通' },
+    ];
+    const base_items = [
+        { key: 'service-nav', name: '服务导航' },
+        { key: 'user-order-nav', name: '我的订单' },
+        { key: 'line-nav', name: '横向导航' },
+    ];
+    let list = remap_user_center_keys(module_list || []);
+    [...plugin_items, ...base_items].forEach((item) => {
+        list = ensure_module_item(list, item);
+    });
+    list = rename_module_item(list, [
+        { key: 'service-nav', name: '服务导航' },
+        { key: 'plugins-user-vip', name: '超级会员开通' },
+        { key: 'line-nav', name: '横向导航' },
+    ]);
+    list = move_modules_to_group(
+        list,
+        plugin_items.map((item) => item.key),
+        'plugins',
+        '插件'
+    );
+    base_items.forEach((item) => {
+        list = append_module_to_group(list, item.key, 'base', '基础组件');
+    });
     return list;
+};
+
+const remap_user_center_keys = (module_list: ModuleGroup[]): ModuleGroup[] => {
+    const seen = new Set<string>();
+    return module_list.map((group) => {
+        if (!Array.isArray(group.data)) {
+            return group;
+        }
+        const data = group.data.flatMap((d) => {
+            const key = USER_CENTER_KEY_ALIAS[d.key] || d.key;
+            if (seen.has(key)) {
+                return [];
+            }
+            seen.add(key);
+            return [key === d.key ? d : { ...d, key }];
+        });
+        return { ...group, data };
+    });
 };
 
 /** 商品详情模块旧 key，加载时换成现行标识 */

@@ -13,7 +13,7 @@
                     />
                 </el-form-item>
                 <el-form-item label="内容圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="24"></slider>
+                    <radius :value="form.content_radius"></radius>
                 </el-form-item>
                 <el-form-item label="内边距">
                     <padding :value="form.content_padding"></padding>
@@ -78,7 +78,8 @@
     </div>
 </template>
 <script setup lang="ts">
-import { old_margin, old_padding } from '@/utils/common';
+import { fill_corner_radius, old_margin, old_padding } from '@/utils/common';
+import { ensure_line_nav_background } from '@/config/const/line-nav';
 
 const props = defineProps({
     value: {
@@ -155,17 +156,16 @@ if (!form.divider_h_margin || typeof form.divider_h_margin !== 'object') {
         margin_right: 12,
     };
 }
-if (form.content_radius == null) {
-    form.content_radius = 12;
-}
+fill_corner_radius(form, 'content_radius', 12);
 if (!Array.isArray(form.content_color_list)) {
     form.content_color_list = [{ color: 'rgba(44, 51, 68, 1)', color_percentage: undefined }];
 }
 if (!Array.isArray(form.content_background_img)) {
     form.content_background_img = [];
 }
+ensure_line_nav_background(form);
 if (form.content_background_img_style == null) {
-    form.content_background_img_style = '2';
+    form.content_background_img_style = '4';
 }
 
 const content_bg_event = (arry: color_list[], type: number) => {

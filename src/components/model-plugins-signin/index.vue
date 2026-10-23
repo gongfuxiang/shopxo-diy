@@ -2,7 +2,7 @@
     <div :style="style_container">
         <div :style="style_img_container">
             <!-- 样式一：七日进度 + 签到按钮（数据由后台下发，此处预览用 mock） -->
-            <div v-if="theme === '0'" class="sign-in theme0 flex-row align-c" :style="card_style">
+            <div v-if="theme === '0'" class="plugins-signin theme0 flex-row align-c" :style="card_style">
                 <div class="day-list flex-1 flex-row jc-sa align-c">
                     <div v-for="(item, index) in mock.day_list" :key="index" class="day-item flex-col align-c gap-4">
                         <div class="reward-box flex-row align-c jc-c" :class="'type-' + item.reward_type" :style="item.reward_type === 'done' ? done_box_style : ''">
@@ -29,7 +29,7 @@
             </div>
 
             <!-- 样式二：礼盒 + 文案 + 立即签到 -->
-            <div v-else class="sign-in theme1 flex-row align-c gap-10" :style="card_style">
+            <div v-else class="plugins-signin theme1 flex-row align-c gap-10" :style="card_style">
                 <div class="gift-wrap flex-shrink flex-row align-c jc-c" :style="gift_wrap_style">
                     <image-empty
                         v-if="has_gift_img"
@@ -198,7 +198,7 @@ watch(
 );
 </script>
 <style lang="scss" scoped>
-.sign-in {
+.plugins-signin {
     width: 100%;
     box-sizing: border-box;
 }

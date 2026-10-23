@@ -1,15 +1,15 @@
 <template>
     <div class="setting-content">
         <template v-if="type == '1'">
-            <model-svip-content :value="value.content" :styles="value.style"></model-svip-content>
+            <model-plugins-signin-content :value="value.content" :styles="value.style"></model-plugins-signin-content>
         </template>
         <template v-else-if="type == '2'">
-            <model-svip-styles :value="value.style" :content="value.content"></model-svip-styles>
+            <model-plugins-signin-styles :value="value.style" :content="value.content"></model-plugins-signin-styles>
         </template>
     </div>
 </template>
 <script setup lang="ts">
-const props = defineProps({
+defineProps({
     type: {
         type: String,
         default: '1',

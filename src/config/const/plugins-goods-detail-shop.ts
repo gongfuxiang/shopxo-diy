@@ -3,7 +3,7 @@ import commonTop from './common-top';
 import { corner_radius, old_padding } from '@/utils/common';
 
 /**
- * 商品详情 · 多商户
+ * 商品详情 · 多商户店铺
  * 当前商品所属店铺。Logo、认证图标、名称、简介由后台下发。
  */
 

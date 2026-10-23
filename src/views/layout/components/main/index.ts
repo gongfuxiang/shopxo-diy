@@ -3,12 +3,12 @@ import defaultFooterNav from '@/config/const/footer-nav';
 import defaultGoodsBottomNav from '@/config/const/goods-bottom-nav';
 import defaultVideo from '@/config/const/video';
 import defaultUserInfo from '@/config/const/user-info';
-import defaultSvip from '@/config/const/svip';
-import defaultMyService from '@/config/const/my-service';
+import defaultPluginsUserVip from '@/config/const/plugins-user-vip';
+import defaultServiceNav from '@/config/const/service-nav';
 import defaultUserOrderNav from '@/config/const/user-order-nav';
-import defaultStoreOrderNav from '@/config/const/store-order-nav';
+import defaultPluginsRealstoreOrderNav from '@/config/const/plugins-realstore-order-nav';
 import defaultLineNav from '@/config/const/line-nav';
-import defaultSignIn from '@/config/const/sign-in';
+import defaultPluginsSignin from '@/config/const/plugins-signin';
 import defaultGoodsDetailPhoto from '@/config/const/goods-detail-photo';
 import defaultGoodsDetailInfo from '@/config/const/goods-detail-info';
 import defaultPluginsGoodsDetailWholesale from '@/config/const/plugins-goods-detail-wholesale';
@@ -74,12 +74,12 @@ interface DefaultSettings {
     goods_bottom_nav: object;
     video: object;
     user_info: object;
-    svip: object;
-    my_service: object;
+    plugins_user_vip: object;
+    service_nav: object;
     user_order_nav: object;
-    store_order_nav: object;
+    plugins_realstore_order_nav: object;
     line_nav: object;
-    sign_in: object;
+    plugins_signin: object;
     goods_detail_photo: object;
     goods_detail_info: object;
     plugins_goods_detail_wholesale: object;
@@ -145,12 +145,12 @@ const defaultSettings: DefaultSettings = {
     goods_bottom_nav: defaultGoodsBottomNav,
     video: defaultVideo,
     user_info: defaultUserInfo,
-    svip: defaultSvip,
-    my_service: defaultMyService,
+    plugins_user_vip: defaultPluginsUserVip,
+    service_nav: defaultServiceNav,
     user_order_nav: defaultUserOrderNav,
-    store_order_nav: defaultStoreOrderNav,
+    plugins_realstore_order_nav: defaultPluginsRealstoreOrderNav,
     line_nav: defaultLineNav,
-    sign_in: defaultSignIn,
+    plugins_signin: defaultPluginsSignin,
     goods_detail_photo: defaultGoodsDetailPhoto,
     goods_detail_info: defaultGoodsDetailInfo,
     plugins_goods_detail_wholesale: defaultPluginsGoodsDetailWholesale,

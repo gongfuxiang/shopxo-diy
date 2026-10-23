@@ -13,7 +13,7 @@
                     />
                 </el-form-item>
                 <el-form-item label="内容圆角">
-                    <slider v-model="form.content_radius" :min="0" :max="24"></slider>
+                    <radius :value="form.content_radius"></radius>
                 </el-form-item>
                 <el-form-item label="内边距">
                     <padding :value="form.content_padding"></padding>
@@ -26,18 +26,18 @@
                         :type-list="['color', 'size']"
                     ></color-text-size-group>
                 </el-form-item>
+                <template v-if="title_bar_show === '1'">
+                    <el-form-item label="图标大小">
+                        <slider v-model="form.title_bar_size" :min="10" :max="100"></slider>
+                    </el-form-item>
+                    <el-form-item v-if="has_title_bar_icon" label="图标颜色">
+                        <color-picker v-model="form.title_bar_icon_color" default-color="rgba(255, 77, 99, 1)"></color-picker>
+                    </el-form-item>
+                </template>
             </card-container>
             <div class="divider-line"></div>
             <card-container>
                 <div class="mb-12">服务项设置</div>
-                <el-form-item label="文字">
-                    <color-text-size-group
-                        v-model:color="form.item_color"
-                        v-model:size="form.item_size"
-                        default-color="rgba(51, 51, 51, 1)"
-                        :type-list="['color', 'size']"
-                    ></color-text-size-group>
-                </el-form-item>
                 <el-form-item label="图标">
                     <color-text-size-group
                         v-model:color="form.icon_color"
@@ -47,10 +47,21 @@
                         :type-list="['color', 'size']"
                     ></color-text-size-group>
                 </el-form-item>
+                <el-form-item label="文字">
+                    <color-text-size-group
+                        v-model:color="form.item_color"
+                        v-model:size="form.item_size"
+                        default-color="rgba(51, 51, 51, 1)"
+                        :type-list="['color', 'size']"
+                    ></color-text-size-group>
+                </el-form-item>
+                <el-form-item label="间距">
+                    <slider v-model="form.icon_text_gap" :min="0" :max="40"></slider>
+                </el-form-item>
                 <el-form-item label="内边距">
                     <padding :value="form.item_padding"></padding>
                 </el-form-item>
-                <template v-if="theme === '1'">
+                <template v-if="theme === '0'">
                     <el-form-item label="右侧文案">
                         <color-text-size-group
                             v-model:color="form.right_text_color"
@@ -69,14 +80,21 @@
                         ></color-text-size-group>
                     </el-form-item>
                 </template>
-                <template v-if="theme === '1'">
-                    <el-form-item label="横线">
+                <template v-if="theme === '0'">
+                    <el-form-item label="分割线">
                         <color-text-size-group
                             v-model:color="form.divider_color"
                             v-model:size="form.divider_height"
                             slider-name="高度"
                             :type-list="['color', 'size']"
                         >
+                            <el-form-item label="类型" :label-width="36" class="mb-0 w form-item-child-label">
+                                <el-radio-group v-model="form.divider_style">
+                                    <el-radio value="dashed"><icon name="line-point" class="re top-2" size="32"></icon></el-radio>
+                                    <el-radio value="solid"><icon name="line" class="re top-2" size="32"></icon></el-radio>
+                                    <el-radio value="dotted"><icon name="line-point" class="re top-2" size="32"></icon></el-radio>
+                                </el-radio-group>
+                            </el-form-item>
                             <el-form-item label="边距" :label-width="36" class="mb-0 w form-item-child-label">
                                 <margin :value="form.divider_margin"></margin>
                             </el-form-item>
@@ -84,7 +102,7 @@
                     </el-form-item>
                 </template>
             </card-container>
-            <template v-if="theme === '0' && display_style === 'slide'">
+            <template v-if="theme === '1' && display_style === 'slide'">
                 <div class="divider-line"></div>
                 <card-container>
                     <div class="mb-12">轮播设置</div>
@@ -114,7 +132,9 @@
     </div>
 </template>
 <script setup lang="ts">
+import { isEmpty } from 'lodash';
 import { old_margin } from '@/utils/common';
+import { normalize_service_nav_style } from '@/config/const/service-nav';
 
 const props = defineProps({
     value: {
@@ -141,6 +161,10 @@ const props = defineProps({
         type: [Number, String],
         default: 1,
     },
+    content: {
+        type: Object,
+        default: () => ({}),
+    },
 });
 
 const form = ref(props.value);
@@ -149,6 +173,8 @@ const theme = computed(() => String(props.theme ?? '0'));
 const arrow_show = computed(() => String(props.arrowShow ?? '1'));
 const display_style = computed(() => String(props.displayStyle ?? 'fixed'));
 const row = computed(() => Number(props.row) || 1);
+const title_bar_show = computed(() => (String(props.content?.title_bar_show ?? '0') === '1' ? '1' : '0'));
+const has_title_bar_icon = computed(() => !isEmpty(props.content?.title_bar_icon));
 const valid_directions = ['90deg', '180deg', '45deg', '315deg'];
 if (!valid_directions.includes(form.value.content_direction)) {
     form.value.content_direction = '90deg';
@@ -204,6 +230,9 @@ if (form.value.icon_size === undefined) {
 if (form.value.icon_color === undefined) {
     form.value.icon_color = 'rgba(51, 51, 51, 1)';
 }
+if (form.value.icon_text_gap == null || form.value.icon_text_gap === '') {
+    form.value.icon_text_gap = 12;
+}
 ensure_item_padding();
 if (form.value.arrow_color === undefined) {
     form.value.arrow_color = 'rgba(153, 153, 153, 1)';
@@ -223,6 +252,9 @@ if (form.value.divider_color === undefined) {
 if (form.value.divider_height === undefined) {
     form.value.divider_height = 1;
 }
+if (!form.value.divider_style) {
+    form.value.divider_style = 'solid';
+}
 if (form.value.divider_margin === undefined) {
     form.value.divider_margin = { ...old_margin };
 } else {
@@ -237,9 +269,7 @@ if (!Array.isArray(form.value.content_background_img)) {
 if (form.value.content_background_img_style === undefined) {
     form.value.content_background_img_style = '0';
 }
-if (form.value.content_radius === undefined) {
-    form.value.content_radius = 10;
-}
+normalize_service_nav_style(form.value);
 if (form.value.content_padding === undefined || typeof form.value.content_padding === 'number') {
     const n = typeof form.value.content_padding === 'number' ? form.value.content_padding : 14;
     form.value.content_padding = {

@@ -216,6 +216,11 @@ p {
         font-size: 1.2rem;
     }
 }
+// 所有组件的二级、三级名称与子级标签保持同一套灰色
+.el-form-item .el-form-item > .el-form-item__label {
+    color: #999;
+    font-size: 1.2rem;
+}
 
 // 弹窗样式调整
 .dialog-center.el-dialog {

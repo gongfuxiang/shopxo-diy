@@ -74,8 +74,8 @@ if (!Array.isArray(form.nav_list)) {
         if (!Array.isArray(item.img)) {
             item.img = [];
         }
-        // 无图时补已选中默认图标（写入数据，非展示兜底）
-        if (!item.icon && item.img.length === 0) {
+        // 没设过图标才补默认。空字符串是用户清掉的，保持为空
+        if (item.icon == null && item.img.length === 0) {
             item.icon = 'setup';
         }
     });
@@ -102,10 +102,9 @@ const on_sort = (item: any) => {
 const add = () => {
     form.nav_list.push({
         id: get_math(),
-        title: '',
+        title: '导航名称',
         img: [],
-        // 新增时默认选中图标并写入数据
-        icon: 'setup',
+        icon: 'list-dot',
         link: {},
     });
 };

@@ -37,7 +37,7 @@ import CommonAPI from '@/api/common';
 import { commonStore } from '@/store';
 import { magic_config } from '@/config/const/tabs-magic';
 import { get_business, get_type } from '@/utils/common';
-import { PAGE_DIY_MAP, resolve_page_diy_type, resolve_page_module_list, type PageDiyType } from './types';
+import { PAGE_DIY_MAP, resolve_page_diy_type, resolve_page_module_list, USER_CENTER_KEY_ALIAS, type PageDiyType } from './types';
 import { useRoute } from 'vue-router';
 
 const common_store = commonStore();
@@ -179,6 +179,8 @@ const data_merge = (list: any[]) => {
     (list || []).forEach((item: any) => {
         if (item?.key && GOODS_DETAIL_KEY_ALIAS[item.key]) {
             item.key = GOODS_DETAIL_KEY_ALIAS[item.key];
+        } else if (item?.key && USER_CENTER_KEY_ALIAS[item.key]) {
+            item.key = USER_CENTER_KEY_ALIAS[item.key];
         }
         item.com_data = default_merge(item.com_data, item.key);
     });

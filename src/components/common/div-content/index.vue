@@ -39,28 +39,28 @@
                 <model-user-info :key="item.com_data" :value="item.com_data"></model-user-info>
             </template>
             <!-- 超级会员 -->
-            <template v-else-if="item.key == 'svip'">
-                <model-svip :key="item.com_data" :value="item.com_data"></model-svip>
+            <template v-else-if="item.key == 'plugins-user-vip'">
+                <model-plugins-user-vip :key="item.com_data" :value="item.com_data"></model-plugins-user-vip>
             </template>
-            <!-- 我的服务 -->
-            <template v-else-if="item.key == 'my-service'">
-                <model-my-service :key="item.com_data" :value="item.com_data"></model-my-service>
+            <!-- 服务导航 -->
+            <template v-else-if="item.key == 'service-nav'">
+                <model-service-nav :key="item.com_data" :value="item.com_data"></model-service-nav>
             </template>
             <!-- 我的订单 -->
             <template v-else-if="item.key == 'user-order-nav'">
                 <model-order-nav :key="item.com_data" :value="item.com_data"></model-order-nav>
             </template>
             <!-- 门店订单 -->
-            <template v-else-if="item.key == 'store-order-nav'">
+            <template v-else-if="item.key == 'plugins-realstore-order-nav'">
                 <model-order-nav :key="item.com_data" :value="item.com_data"></model-order-nav>
             </template>
-            <!-- 横向入口 -->
+            <!-- 横向导航 -->
             <template v-else-if="item.key == 'line-nav'">
                 <model-line-nav :key="item.com_data" :value="item.com_data"></model-line-nav>
             </template>
             <!-- 签到 -->
-            <template v-else-if="item.key == 'sign-in'">
-                <model-sign-in :key="item.com_data" :value="item.com_data"></model-sign-in>
+            <template v-else-if="item.key == 'plugins-signin'">
+                <model-plugins-signin :key="item.com_data" :value="item.com_data"></model-plugins-signin>
             </template>
             <!-- 商品相册 -->
             <template v-else-if="item.key == 'goods-detail-photo'">
@@ -200,11 +200,11 @@
             <template v-else-if="item.key == 'blog-tabs'">
                 <model-blog-tabs :key="item.com_data" :value="item.com_data"></model-blog-tabs>
             </template>
-            <!-- 多商户 -->
+            <!-- 多商户店铺 -->
             <template v-else-if="item.key == 'realstore'">
                 <model-realstore :key="item.com_data" :value="item.com_data"></model-realstore>
             </template>
-            <!-- 多门店 -->
+            <!-- 多门店店铺 -->
             <template v-else-if="item.key == 'shop'">
                 <model-shop :key="item.com_data" :value="item.com_data"></model-shop>
             </template>

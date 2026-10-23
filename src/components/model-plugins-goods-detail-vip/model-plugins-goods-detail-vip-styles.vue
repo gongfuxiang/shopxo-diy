@@ -81,6 +81,7 @@
                 <el-form-item label="内边距">
                     <padding :value="form.action_padding"></padding>
                 </el-form-item>
+                <border-config label="边线" :size-max="50" :default-color="action_color_default" v-model:show="form.action_border_is_show" v-model:color="form.action_border_color" v-model:style="form.action_border_style" v-model:size="form.action_border_size"></border-config>
             </card-container>
         </el-form>
         <div class="divider-line"></div>
@@ -89,7 +90,7 @@
 </template>
 <script setup lang="ts">
 import { fill_corner_radius, old_padding } from '@/utils/common';
-import { paid_member_action_pad, paid_member_action_radius, paid_member_badge_padding, paid_member_badge_radius, paid_member_theme0_border } from '@/config/const/plugins-goods-detail-vip';
+import { ensure_paid_member_action_border, paid_member_action_pad, paid_member_action_radius, paid_member_badge_padding, paid_member_badge_radius, paid_member_theme0_border } from '@/config/const/plugins-goods-detail-vip';
 
 const props = defineProps({
     value: {
@@ -198,6 +199,7 @@ if (form.action_radius == null || typeof form.action_radius !== 'object') {
 if (!form.action_padding || typeof form.action_padding !== 'object') {
     form.action_padding = paid_member_action_pad(String(props.content?.theme ?? '0'));
 }
+ensure_paid_member_action_border(form, action_color_default.value);
 if (form.accent_bar_color == null) {
     form.accent_bar_color = 'rgba(196, 122, 58, 1)';
 }

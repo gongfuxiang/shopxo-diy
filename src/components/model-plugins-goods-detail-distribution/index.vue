@@ -16,10 +16,19 @@
     </div>
 </template>
 <script setup lang="ts">
-import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
+import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer, border_computer } from '@/utils';
 import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
-import { distribution_action_pad, distribution_action_radius, distribution_field_show, distribution_theme0_border, normalize_distribution_content } from '@/config/const/plugins-goods-detail-distribution';
-import level_sample from '@/assets/images/distribution-level.png';
+import { distribution_action_pad, distribution_action_radius, distribution_field_show, distribution_theme0_border, ensure_distribution_action_border, normalize_distribution_content } from '@/config/const/plugins-goods-detail-distribution';
+import { commonStore } from '@/store';
+
+const common_store = commonStore();
+
+/** 等级示例图，文件在后端 public/static/diy/images */
+const level_sample = computed(() => {
+    const host = String(common_store.common?.config?.attachment_host || '').replace(/\/$/, '');
+    const base = host || (import.meta.env.VITE_APP_BASE_API == '/dev-admin' ? 'http://shopxo.com' : '');
+    return `${base}/static/diy/images/components/model-plugins-goods-detail-distribution/distribution-level.png`;
+});
 
 const props = defineProps({
     value: {
@@ -118,7 +127,15 @@ watch(
             }
             const action_pad = style.action_padding && typeof style.action_padding === 'object' ? style.action_padding : distribution_action_pad();
             const action_bg = style.action_bg ? `background:${style.action_bg};` : '';
-            action_style.value = `color:${style.action_color || '#fff'};font-size:${style.action_size || 13}px;${radius_computer(style.action_radius)}${padding_computer(action_pad)}${action_bg}`;
+            const action_color = style.action_color || '#fff';
+            ensure_distribution_action_border(style, action_color);
+            const action_border = border_computer({
+                border_is_show: style.action_border_is_show,
+                border_color: style.action_border_color,
+                border_style: style.action_border_style,
+                border_size: style.action_border_size,
+            });
+            action_style.value = `color:${action_color};font-size:${style.action_size || 13}px;box-sizing:border-box;${radius_computer(style.action_radius)}${padding_computer(action_pad)}${action_bg}${action_border}`;
             accent_bar_style.value = `background:${style.accent_bar_color || 'rgba(242, 72, 84, 1)'};`;
         }
     },

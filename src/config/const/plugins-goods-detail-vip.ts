@@ -45,6 +45,50 @@ export const paid_member_action_radius = (size: number) => ({
     radius_bottom_left: size,
 });
 
+/** 右侧按钮边线粗细，四边默认 1 */
+export const paid_member_action_border_size = () => ({
+    ...old_padding,
+    padding: 1,
+    padding_top: 1,
+    padding_bottom: 1,
+    padding_left: 1,
+    padding_right: 1,
+});
+
+/** 补齐缺失的按钮边线。已关闭或已清空的值保持不动 */
+export const ensure_paid_member_action_border = (style: Record<string, any>, color: string) => {
+    if (!style || typeof style !== 'object') {
+        return;
+    }
+    if (style.action_border_is_show == null) {
+        style.action_border_is_show = '0';
+    }
+    if (!style.action_border_style) {
+        style.action_border_style = 'solid';
+    }
+    if (style.action_border_color == null) {
+        style.action_border_color = color;
+    }
+    if (!style.action_border_size || typeof style.action_border_size !== 'object') {
+        style.action_border_size = paid_member_action_border_size();
+    }
+};
+
+/** 切换风格时关掉边线，并写回该风格按钮文字的颜色 */
+export const reset_paid_member_action_border = (style: Record<string, any>, color: string) => {
+    if (!style || typeof style !== 'object') {
+        return;
+    }
+    style.action_border_is_show = '0';
+    style.action_border_style = 'solid';
+    style.action_border_color = color;
+    if (!style.action_border_size || typeof style.action_border_size !== 'object') {
+        style.action_border_size = paid_member_action_border_size();
+    } else {
+        Object.assign(style.action_border_size, paid_member_action_border_size());
+    }
+};
+
 /** 按钮内边距。样式一默认无内边距，样式二、三默认上下 5、左右 12 */
 export const paid_member_action_pad = (theme: string) => {
     const compact = String(theme) !== '1' && String(theme) !== '2';
@@ -130,6 +174,10 @@ export type PaidMemberComData = {
         action_bg: string;
         action_radius: radiusStyle;
         action_padding: paddingStyle;
+        action_border_is_show: string;
+        action_border_color: string;
+        action_border_style: string;
+        action_border_size: paddingStyle;
         /** 按钮样式已按风格统一，避免旧数据把未生效的背景画出来 */
         action_unified: string;
         /** 样式三左侧色条 */
@@ -184,6 +232,10 @@ const defaultPluginsGoodsDetailVip: PaidMemberComData = {
         action_bg: '',
         action_radius: paid_member_action_radius(0),
         action_padding: paid_member_action_pad('0'),
+        action_border_is_show: '0',
+        action_border_color: 'rgba(196, 122, 58, 1)',
+        action_border_style: 'solid',
+        action_border_size: paid_member_action_border_size(),
         action_unified: '1',
         accent_bar_color: 'rgba(196, 122, 58, 1)',
         card_border: paid_member_theme0_border,

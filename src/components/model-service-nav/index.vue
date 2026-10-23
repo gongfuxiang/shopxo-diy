@@ -1,12 +1,31 @@
 <template>
     <div v-if="has_content" :style="style_container">
         <div class="re" :style="style_img_container">
-            <div class="my-service" :style="content_bg_style">
-                <div class="my-service-inner" :style="content_inner_style">
-                    <div v-if="title_show == '1'" class="service-title fw-b mb-12" :style="title_style">{{ title || '我的服务' }}</div>
+            <div class="service-nav" :style="content_bg_style">
+                <div class="service-nav-inner" :style="content_inner_style">
+                    <div v-if="show_title_row" class="service-title fw-b mb-12" :style="title_style">
+                        <template v-if="title_bar_show === '1'">
+                            <image-empty
+                                v-if="title_bar_img"
+                                v-model="title_bar_img"
+                                fit="contain"
+                                class="title-bar-img flex-shrink"
+                                :style="title_bar_img_style"
+                                :error-img-style="title_bar_img_error_style"
+                            ></image-empty>
+                            <icon
+                                v-else-if="title_bar_icon"
+                                :name="title_bar_icon"
+                                :size="String(title_bar_size)"
+                                :color="title_bar_icon_color"
+                                class="flex-shrink"
+                            ></icon>
+                        </template>
+                        <span v-if="title_show === '1'" class="text-line-1">{{ title || '我的服务' }}</span>
+                    </div>
 
-                    <!-- 样式一：宫格（固定 / 分页滑动对齐导航组） -->
-                    <div v-if="theme === '0' && service_list.length > 0" class="service-grid-wrap">
+                    <!-- 九宫格（固定 / 分页滑动） -->
+                    <div v-if="theme === '1' && service_list.length > 0" class="service-grid-wrap">
                         <template v-if="display_style === 'slide'">
                             <swiper
                                 :key="carousel_key"
@@ -26,8 +45,8 @@
                                         <div
                                             v-for="(item, index) in page.split_list"
                                             :key="item.id || index"
-                                            class="service-grid-item flex-col align-c gap-8"
-                                            :style="is_translation ? translation_item_style : ''"
+                                            class="service-grid-item flex-col align-c"
+                                            :style="is_translation ? translation_item_style : icon_text_gap_style"
                                         >
                                             <div class="service-icon flex-row align-c jc-c" :style="icon_box_style">
                                                 <image-empty
@@ -45,7 +64,7 @@
                             </swiper>
                         </template>
                         <div v-else class="service-grid" :style="grid_style">
-                            <div v-for="(item, index) in service_list" :key="item.id || index" class="service-grid-item flex-col align-c gap-8">
+                            <div v-for="(item, index) in service_list" :key="item.id || index" class="service-grid-item flex-col align-c" :style="icon_text_gap_style">
                                 <div class="service-icon flex-row align-c jc-c" :style="icon_box_style">
                                     <image-empty
                                         v-if="item.img?.length > 0"
@@ -60,11 +79,11 @@
                         </div>
                     </div>
 
-                    <!-- 样式二：列表（一行一个 + 分割线） -->
-                    <div v-else-if="theme === '1' && service_list.length > 0" class="service-list">
+                    <!-- 列表（一行一个 + 分割线） -->
+                    <div v-else-if="theme === '0' && service_list.length > 0" class="service-list">
                         <template v-for="(item, index) in service_list" :key="item.id || index">
                             <div class="service-list-item flex-row align-c jc-sb gap-8" :style="item_padding_style">
-                                <div class="flex-row align-c gap-12 oh flex-1">
+                                <div class="flex-row align-c oh flex-1" :style="icon_text_gap_style">
                                     <div class="service-icon flex-row align-c jc-c flex-shrink" :style="icon_box_style">
                                         <image-empty
                                             v-if="item.img?.length > 0"
@@ -95,7 +114,7 @@
             </div>
             <!-- 指示器相对整块模块定位（在内容内边距之外），与导航组一致 -->
             <div
-                v-if="theme === '0' && display_style === 'slide' && indicator_show && page_list.length > 1"
+                v-if="theme === '1' && display_style === 'slide' && indicator_show && page_list.length > 1"
                 :class="['left', 'right'].includes(indicator_new_location) ? 'indicator_up_down_location' : 'indicator_about_location'"
                 :style="indicator_location_style"
             >
@@ -129,6 +148,7 @@ import {
     get_indicator_location,
 } from '@/utils';
 import { old_margin } from '@/utils/common';
+import { normalize_service_nav_content, normalize_service_nav_style } from '@/config/const/service-nav';
 import { cloneDeep, isEmpty } from 'lodash';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { Autoplay } from 'swiper/modules';
@@ -145,6 +165,13 @@ const props = defineProps({
 const theme = ref('0');
 const title_show = ref('1');
 const title = ref('我的服务');
+const title_bar_show = ref('0');
+const title_bar_img = ref<any>(null);
+const title_bar_icon = ref('');
+const title_bar_size = ref(14);
+const title_bar_icon_color = ref('rgba(255, 77, 99, 1)');
+const title_bar_img_style = ref('');
+const title_bar_img_error_style = ref('width:60%;');
 const column = ref(4);
 const display_style = ref('fixed');
 const row = ref(1);
@@ -185,15 +212,23 @@ const carousel_key = ref('0');
 const slide_grid_ref = ref();
 const swiper_height = ref('auto');
 
-/** 标题关闭且无服务项时不渲染，避免空底占位 */
-const has_content = computed(() => title_show.value === '1' || service_list.value.length > 0);
+const show_title_row = computed(() => title_show.value === '1' || title_bar_show.value === '1');
+/** 标题、装饰都关闭且无服务项时不渲染，避免空底占位 */
+const has_content = computed(() => show_title_row.value || service_list.value.length > 0);
+
+const align_justify = (align: string) => {
+    if (align === 'center') return 'center';
+    if (align === 'right') return 'flex-end';
+    return 'flex-start';
+};
 
 /** 1 行 + 平移：每屏露出 column 个，逐个滑 */
 const is_translation = computed(
     () => display_style.value === 'slide' && row.value === 1 && rolling_fashion.value === 'translation'
 );
 const translation_grid_style = computed(() => 'display:flex;width:100%;');
-const translation_item_style = computed(() => 'width:100%;box-sizing:border-box;');
+const icon_text_gap_style = ref('gap:12px;');
+const translation_item_style = computed(() => `width:100%;box-sizing:border-box;${icon_text_gap_style.value}`);
 
 const page_list = computed(() => {
     const list = cloneDeep(service_list.value || []);
@@ -266,34 +301,25 @@ watch(
         const content = newVal?.content;
         const new_style = newVal?.style;
         if (content) {
-            theme.value = content.theme ?? '0';
-            title_show.value = String(content.title_show ?? '1');
+            normalize_service_nav_content(content);
+            theme.value = content.theme === '1' ? '1' : '0';
+            title_show.value = String(content.title_show ?? '1') === '0' ? '0' : '1';
             title.value = content.title || '我的服务';
+            title_bar_show.value = String(content.title_bar_show) === '1' ? '1' : '0';
+            title_bar_icon.value = String(content.title_bar_icon || '');
+            title_bar_img.value = Array.isArray(content.title_bar_img) && content.title_bar_img.length > 0 ? content.title_bar_img[0] : null;
             column.value = Number(content.column) || 4;
             display_style.value = content.display_style ?? 'fixed';
             row.value = Number(content.row) || 1;
-            arrow_show.value = String(content.arrow_show ?? '1');
+            arrow_show.value = String(content.arrow_show ?? '1') === '0' ? '0' : '1';
             arrow_img.value = Array.isArray(content.arrow_img) ? content.arrow_img : [];
-            // 箭头开启且无图时，保证数据里已选中默认图标
-            if (arrow_show.value === '1' && arrow_img.value.length === 0 && !content.arrow_icon) {
-                content.arrow_icon = 'arrow-right';
-            }
             arrow_icon.value = content.arrow_icon || '';
-            const list = Array.isArray(content.service_list) ? content.service_list : [];
-            list.forEach((item: any) => {
-                if (!Array.isArray(item.img)) {
-                    item.img = [];
-                }
-                if (!item.icon && item.img.length === 0) {
-                    item.icon = 'setup';
-                }
-            });
-            service_list.value = list;
+            service_list.value = Array.isArray(content.service_list) ? content.service_list : [];
         }
         if (new_style) {
+            normalize_service_nav_style(new_style);
             style_container.value = common_styles_computer(new_style.common_style);
             style_img_container.value = common_img_computer(new_style.common_style);
-            const radius = new_style.content_radius ?? 10;
             const pad =
                 new_style.content_padding && typeof new_style.content_padding === 'object'
                     ? new_style.content_padding
@@ -312,16 +338,24 @@ watch(
                       direction: new_style.content_direction || '90deg',
                   })
                 : '';
-            content_bg_style.value = `${bg}border-radius:${radius}px;overflow:hidden;`;
+            content_bg_style.value = `${bg}${radius_computer(new_style.content_radius)}overflow:hidden;`;
             const bg_img = background_computer({
                 background_img: new_style.content_background_img || [],
                 background_img_style: new_style.content_background_img_style || '0',
             });
             content_inner_style.value = `${bg_img}${padding_computer(pad)}`;
             const title_align = content?.title_align || new_style.title_align || 'left';
-            title_style.value = `width:100%;color:${new_style.title_color || '#333'};font-size:${new_style.title_size || 15}px;text-align:${title_align};`;
+            const title_size = Number(new_style.title_size) || 15;
+            title_style.value = `width:100%;display:flex;align-items:center;gap:6px;justify-content:${align_justify(title_align)};color:${new_style.title_color || '#333'};font-size:${title_size}px;`;
+            const bar_size = Number(new_style.title_bar_size) || 14;
+            title_bar_size.value = bar_size;
+            title_bar_icon_color.value = new_style.title_bar_icon_color || 'rgba(255, 77, 99, 1)';
+            title_bar_img_style.value = `width:${bar_size}px;height:${bar_size}px;`;
+            title_bar_img_error_style.value = `width:${Math.max(8, Math.round(bar_size * 0.6))}px;`;
             item_style.value = `color:${new_style.item_color || '#333'};font-size:${new_style.item_size || 12}px;`;
             icon_size.value = new_style.icon_size ?? 28;
+            const icon_text_gap = Number(new_style.icon_text_gap);
+            icon_text_gap_style.value = `gap:${Number.isFinite(icon_text_gap) ? icon_text_gap : 12}px;`;
             icon_color.value = new_style.icon_color || 'rgba(51, 51, 51, 1)';
             arrow_color.value = new_style.arrow_color || 'rgba(153, 153, 153, 1)';
             arrow_size.value = new_style.arrow_size ?? 12;
@@ -335,16 +369,11 @@ watch(
             grid_style.value = `grid-template-columns:repeat(${column.value}, 1fr);row-gap:${row_gap}px;column-gap:${col_gap}px;`;
             const divider_color = new_style.divider_color || 'rgba(240, 240, 240, 1)';
             const divider_height = new_style.divider_height ?? 1;
+            if (!['dashed', 'solid', 'dotted'].includes(new_style.divider_style)) {
+                new_style.divider_style = 'solid';
+            }
             const dm = resolve_divider_margin(new_style);
-            const divider_m = {
-                ...old_margin,
-                margin_left: dm.margin_left,
-                margin_right: dm.margin_right,
-                margin_top: 0,
-                margin_bottom: 0,
-                margin: 0,
-            };
-            divider_style.value = `height:${divider_height}px;background:${divider_color};${margin_computer(divider_m)}`;
+            divider_style.value = `display:block;width:auto;box-sizing:content-box;height:0;border:0;border-top:${divider_height}px ${new_style.divider_style} ${divider_color};background:transparent;${margin_computer(dm)}`;
 
             is_roll.value = String(new_style.is_roll ?? '1');
             interval_time.value = Number(new_style.interval_time) || 3;
@@ -380,7 +409,7 @@ watch(
 );
 </script>
 <style lang="scss" scoped>
-.my-service {
+.service-nav {
     width: 100%;
 }
 .service-grid-wrap {
@@ -407,8 +436,16 @@ watch(
     max-width: 7em;
     text-align: right;
 }
+.service-title {
+    min-width: 0;
+}
+.title-bar-img {
+    display: block;
+    overflow: hidden;
+    align-self: center;
+}
 .service-divider {
-    width: 100%;
+    width: auto;
     box-sizing: border-box;
 }
 .dot-item {

@@ -4,7 +4,7 @@
             <common-content-top :value="form.content_top"></common-content-top>
             <div class="divider-line"></div>
 
-            <!-- 横向入口：展示设置 -->
+            <!-- 横向导航：展示设置 -->
             <template v-if="is_line">
                 <card-container class="mb-8">
                     <div class="mb-12">展示设置</div>
@@ -106,7 +106,7 @@
 import { isEmpty } from 'lodash';
 
 /**
- * 入口类内容面板：variant=line 横向入口 | service 我的服务
+ * 入口类内容面板：variant=line 横向导航 | service 我的服务
  * 列表字段兼容 nav_list / service_list，不改存量 key
  */
 const props = defineProps({

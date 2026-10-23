@@ -48,7 +48,6 @@ import { common_styles_computer, common_img_computer, gradient_computer, backgro
 import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
 import { goods_shop_field_show, normalize_goods_shop_content } from '@/config/const/plugins-goods-detail-shop';
 import { commonStore } from '@/store';
-import bond_icon from '@/assets/images/goods-shop-bond.png';
 
 const props = defineProps({
     value: {
@@ -67,9 +66,11 @@ const mock = {
 
 /** 预览用两枚不同认证标：认证、保证金。真实图标由店铺认证图标统一下发 */
 const badges = computed(() => {
-    const host = common_store.common?.config?.attachment_host || '';
-    const auth = `${host}/static/diy/images/components/model-shop/auth.png`;
-    return [auth, bond_icon];
+    const host = String(common_store.common?.config?.attachment_host || '').replace(/\/$/, '');
+    const base = host || (import.meta.env.VITE_APP_BASE_API == '/dev-admin' ? 'http://shopxo.com' : '');
+    const auth = `${base}/static/diy/images/components/model-shop/auth.png`;
+    const bond = `${base}/static/diy/images/components/model-plugins-goods-detail-shop/goods-shop-bond.png`;
+    return [auth, bond];
 });
 
 const field_show = ref<string[]>([...goods_shop_field_show]);

@@ -7,24 +7,24 @@
                 <div class="mb-12">选择风格</div>
                 <el-form-item label="风格">
                     <el-radio-group v-model="form.theme">
-                        <el-radio value="0">样式一</el-radio>
-                        <el-radio value="1">样式二</el-radio>
+                        <el-radio value="0">列表</el-radio>
+                        <el-radio value="1">九宫格</el-radio>
                     </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.theme === '0'" label="每行数量">
+                <el-form-item v-if="form.theme === '1'" label="每行数量">
                     <el-radio-group v-model="form.column">
                         <el-radio :value="3">三列</el-radio>
                         <el-radio :value="4">四列</el-radio>
                         <el-radio :value="5">五列</el-radio>
                     </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.theme === '0'" label="展示样式">
+                <el-form-item v-if="form.theme === '1'" label="展示样式">
                     <el-radio-group v-model="form.display_style">
                         <el-radio value="fixed">固定显示</el-radio>
                         <el-radio value="slide">分页滑动</el-radio>
                     </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.theme === '0' && form.display_style === 'slide'" label="显示行数">
+                <el-form-item v-if="form.theme === '1' && form.display_style === 'slide'" label="显示行数">
                     <el-radio-group v-model="form.row">
                         <el-radio :value="1">1行</el-radio>
                         <el-radio :value="2">2行</el-radio>
@@ -42,14 +42,32 @@
                 <el-form-item v-if="form.title_show == '1'" label="标题">
                     <el-input v-model="form.title" placeholder="请输入标题" maxlength="12" show-word-limit clearable></el-input>
                 </el-form-item>
-                <el-form-item v-if="form.title_show == '1'" label="对齐">
+                <el-form-item label="图片/图标" class="align-s">
+                    <el-row class="w">
+                        <el-col :span="24">
+                            <el-switch v-model="form.title_bar_show" active-value="1" inactive-value="0" @change="title_icon_change"></el-switch>
+                        </el-col>
+                    </el-row>
+                    <el-row v-if="form.title_bar_show === '1'" class="mt-10 w">
+                        <el-col :span="24">
+                            <upload
+                                v-model="form.title_bar_img"
+                                v-model:icon-value="form.title_bar_icon"
+                                is-icon
+                                :limit="1"
+                                size="50"
+                            ></upload>
+                        </el-col>
+                    </el-row>
+                </el-form-item>
+                <el-form-item v-if="form.title_show == '1' || form.title_bar_show === '1'" label="对齐">
                     <el-radio-group v-model="form.title_align">
                         <el-radio value="left">居左</el-radio>
                         <el-radio value="center">居中</el-radio>
                         <el-radio value="right">居右</el-radio>
                     </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.theme === '1'" label="右侧图标" class="align-s">
+                <el-form-item v-if="form.theme === '0'" label="右侧图标" class="align-s">
                     <el-row class="w">
                         <el-col :span="24">
                             <el-switch v-model="form.arrow_show" active-value="1" inactive-value="0" @change="arrow_show_change"></el-switch>
@@ -84,7 +102,7 @@
                                         <el-form-item label="标题" class="mb-0 form-label-nowrap" label-width="70">
                                             <el-input v-model="row.title" placeholder="请输入标题" maxlength="10" show-word-limit clearable></el-input>
                                         </el-form-item>
-                                        <el-form-item v-if="form.theme === '1'" label="右侧文案" class="mb-0 form-label-nowrap" label-width="70">
+                                        <el-form-item v-if="form.theme === '0'" label="右侧文案" class="mb-0 form-label-nowrap" label-width="70">
                                             <el-input
                                                 v-model="row.right_text"
                                                 placeholder="箭头左侧，可空"
@@ -109,7 +127,7 @@
 </template>
 <script setup lang="ts">
 import { get_math } from '@/utils';
-import { isEmpty } from 'lodash';
+import { service_nav_default_icon, normalize_service_nav_content } from '@/config/const/service-nav';
 
 const props = defineProps({
     value: {
@@ -119,6 +137,19 @@ const props = defineProps({
 });
 
 const form = reactive(props.value);
+normalize_service_nav_content(form);
+
+const title_icon_change = (val: string | number | boolean | undefined) => {
+    form.title_bar_show = String(val) === '1' ? '1' : '0';
+    form.title_bar_type = 'img-icon';
+    if (form.title_bar_show !== '1') {
+        return;
+    }
+    const has_img = Array.isArray(form.title_bar_img) && form.title_bar_img.length > 0;
+    if (!has_img && !form.title_bar_icon) {
+        form.title_bar_icon = service_nav_default_icon;
+    }
+};
 
 const remove = (index: number) => {
     form.service_list.splice(index, 1);
@@ -145,60 +176,10 @@ const arrow_show_change = (val: string | number | boolean | undefined) => {
     if (!Array.isArray(form.arrow_img)) {
         form.arrow_img = [];
     }
-    if (form.arrow_img.length === 0 && !form.arrow_icon) {
+    if (form.arrow_img.length === 0 && form.arrow_icon == null) {
         form.arrow_icon = 'arrow-right';
     }
 };
-
-onMounted(() => {
-    if (form.theme === undefined) {
-        form.theme = '0';
-    }
-    if (form.title_show === undefined) {
-        form.title_show = '1';
-    }
-    if (form.arrow_show === undefined) {
-        form.arrow_show = '1';
-    }
-    if (!Array.isArray(form.arrow_img)) {
-        form.arrow_img = [];
-    }
-    // 箭头开启且无图时，写入已选中默认图标
-    if (form.arrow_show == '1' && (!Array.isArray(form.arrow_img) || form.arrow_img.length === 0) && !form.arrow_icon) {
-        form.arrow_icon = 'arrow-right';
-    }
-    if (form.title === undefined) {
-        form.title = '我的服务';
-    }
-    if (form.title_align === undefined) {
-        form.title_align = 'left';
-    }
-    if (form.column === undefined) {
-        form.column = 4;
-    }
-    if (form.display_style === undefined) {
-        form.display_style = 'fixed';
-    }
-    if (form.row === undefined) {
-        form.row = 1;
-    }
-    if (isEmpty(form.service_list)) {
-        form.service_list = [];
-    } else {
-        form.service_list.forEach((item: any) => {
-            if (!Array.isArray(item.img)) {
-                item.img = [];
-            }
-            // 无图时补已选中默认图标（写入数据，非展示兜底）
-            if (!item.icon && item.img.length === 0) {
-                item.icon = 'setup';
-            }
-            if (item.right_text === undefined) {
-                item.right_text = '';
-            }
-        });
-    }
-});
 </script>
 <style lang="scss" scoped>
 .content {

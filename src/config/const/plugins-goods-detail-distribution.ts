@@ -29,6 +29,50 @@ export const distribution_action_radius = (size: number) => ({
     radius_bottom_left: size,
 });
 
+/** 推广按钮边线粗细，四边默认 1 */
+export const distribution_action_border_size = () => ({
+    ...old_padding,
+    padding: 1,
+    padding_top: 1,
+    padding_bottom: 1,
+    padding_left: 1,
+    padding_right: 1,
+});
+
+/** 补齐缺失的按钮边线。已关闭或已清空的值保持不动 */
+export const ensure_distribution_action_border = (style: Record<string, any>, color: string) => {
+    if (!style || typeof style !== 'object') {
+        return;
+    }
+    if (style.action_border_is_show == null) {
+        style.action_border_is_show = '0';
+    }
+    if (!style.action_border_style) {
+        style.action_border_style = 'solid';
+    }
+    if (style.action_border_color == null) {
+        style.action_border_color = color;
+    }
+    if (!style.action_border_size || typeof style.action_border_size !== 'object') {
+        style.action_border_size = distribution_action_border_size();
+    }
+};
+
+/** 切换风格时关掉边线，并写回该风格按钮文字的颜色 */
+export const reset_distribution_action_border = (style: Record<string, any>, color: string) => {
+    if (!style || typeof style !== 'object') {
+        return;
+    }
+    style.action_border_is_show = '0';
+    style.action_border_style = 'solid';
+    style.action_border_color = color;
+    if (!style.action_border_size || typeof style.action_border_size !== 'object') {
+        style.action_border_size = distribution_action_border_size();
+    } else {
+        Object.assign(style.action_border_size, distribution_action_border_size());
+    }
+};
+
 export const distribution_action_pad = () => ({
     ...old_padding,
     padding: 6,
@@ -111,6 +155,7 @@ export const apply_distribution_theme_style = (style: Record<string, any>, theme
     }
     style.action_radius = distribution_action_radius(20);
     style.action_padding = distribution_action_pad();
+    reset_distribution_action_border(style, style.action_color);
 };
 
 export type GoodsDistributionComData = {
@@ -138,6 +183,10 @@ export type GoodsDistributionComData = {
         action_bg: string;
         action_radius: radiusStyle;
         action_padding: paddingStyle;
+        action_border_is_show: string;
+        action_border_color: string;
+        action_border_style: string;
+        action_border_size: paddingStyle;
         accent_bar_color: string;
         /** 卡片描边，空字符串表示不要边框 */
         card_border: string;
@@ -172,6 +221,10 @@ const default_style = (): GoodsDistributionComData['style'] => {
         action_bg: 'rgba(242, 72, 84, 1)',
         action_radius: distribution_action_radius(20),
         action_padding: distribution_action_pad(),
+        action_border_is_show: '0',
+        action_border_color: 'rgba(255, 255, 255, 1)',
+        action_border_style: 'solid',
+        action_border_size: distribution_action_border_size(),
         accent_bar_color: 'rgba(242, 72, 84, 1)',
         card_border: distribution_theme0_border,
         card_border_ready: true,

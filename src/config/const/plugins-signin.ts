@@ -2,7 +2,7 @@ import defaultCommon from './index';
 import commonTop from './common-top';
 import { old_padding } from '@/utils/common';
 
-export type SignInComData = {
+export type PluginsSigninComData = {
     content: {
         content_top: object;
         /** 0 样式一·七日进度 | 1 样式二·横幅激励；文案/奖励等由后台下发 */
@@ -46,7 +46,7 @@ export type SignInComData = {
     };
 };
 
-const defaultSignIn: SignInComData = {
+const defaultPluginsSignin: PluginsSigninComData = {
     content: {
         content_top: { ...commonTop },
         theme: '0',
@@ -104,4 +104,4 @@ const defaultSignIn: SignInComData = {
     },
 };
 
-export default defaultSignIn;
+export default defaultPluginsSignin;

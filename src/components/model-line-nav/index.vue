@@ -37,8 +37,9 @@
     </div>
 </template>
 <script setup lang="ts">
-import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer } from '@/utils';
-import { old_margin, old_padding } from '@/utils/common';
+import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
+import { fill_corner_radius, old_margin, old_padding } from '@/utils/common';
+import { ensure_line_nav_background } from '@/config/const/line-nav';
 
 const props = defineProps({
     value: {
@@ -94,7 +95,7 @@ watch(
                 if (!Array.isArray(item.img)) {
                     item.img = [];
                 }
-                if (!item.icon && item.img.length === 0) {
+                if (item.icon == null && item.img.length === 0) {
                     item.icon = 'setup';
                 }
             });
@@ -110,7 +111,7 @@ watch(
         if (style) {
             style_container.value = common_styles_computer(style.common_style);
             style_img_container.value = common_img_computer(style.common_style);
-            const radius = style.content_radius ?? 8;
+            fill_corner_radius(style, 'content_radius', 12);
             const pad =
                 style.content_padding && typeof style.content_padding === 'object'
                     ? style.content_padding
@@ -123,11 +124,12 @@ watch(
                       direction: style.content_direction || '90deg',
                   })
                 : '';
+            ensure_line_nav_background(style);
             const bg_img = background_computer({
                 background_img: style.content_background_img || [],
-                background_img_style: style.content_background_img_style || '2',
+                background_img_style: style.content_background_img_style || '4',
             });
-            card_style.value = `${bg}border-radius:${radius}px;overflow:hidden;${padding_computer(pad)}`;
+            card_style.value = `${bg}${radius_computer(style.content_radius)}overflow:hidden;${padding_computer(pad)}`;
             card_bg_img_style.value = bg_img ? `${bg_img}border-radius:inherit;` : '';
             item_style.value = `color:${style.item_color || '#333'};font-size:${style.item_size || 13}px;font-weight:${style.item_weight || '400'};`;
             icon_size.value = style.icon_size ?? 18;

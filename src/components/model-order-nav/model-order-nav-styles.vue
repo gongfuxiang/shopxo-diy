@@ -43,10 +43,11 @@
                         v-model:size="form.divider_width"
                         default-color="rgba(238, 238, 238, 1)"
                         slider-name="宽度"
+                        :slider-max="50"
                         :type-list="['color', 'size']"
                     >
                         <el-form-item label="边距" :label-width="36" class="mb-0 w form-item-child-label">
-                            <margin :value="form.divider_margin"></margin>
+                            <margin :value="form.divider_margin" :max="50"></margin>
                         </el-form-item>
                     </color-text-size-group>
                 </el-form-item>

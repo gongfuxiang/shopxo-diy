@@ -11,7 +11,7 @@
             </el-radio-group>
         </div>
         <el-form-item v-if="typeList.includes('size')" :label="sliderName" :label-width="labelWidth" class="mb-0 w form-item-child-label">
-            <slider v-model="size" :max="100"></slider>
+            <slider v-model="size" :max="sliderMax"></slider>
         </el-form-item>
         <!-- 额外的使用内容 -->
         <slot></slot>
@@ -24,6 +24,7 @@ interface Props {
     defaultColor?: string;
     typeList?: string[]; // 默认显示3个，传递了之后按照传递的显示
     sliderName?: string;
+    sliderMax?: number;
     labelWidth?: number;
     isUpSlideDisplay?: boolean;
 }
@@ -31,6 +32,7 @@ const props = withDefaults(defineProps<Props>(), {
     defaultColor: '',
     typeList: () => ['color', 'typeface', 'size'],
     sliderName: '字号',
+    sliderMax: 100,
     labelWidth: 36,
     isUpSlideDisplay: false,
 });

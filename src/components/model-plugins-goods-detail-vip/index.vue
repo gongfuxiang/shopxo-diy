@@ -49,9 +49,9 @@
     </div>
 </template>
 <script setup lang="ts">
-import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
+import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer, border_computer } from '@/utils';
 import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
-import { paid_member_action_pad, paid_member_action_radius, paid_member_badge_padding, paid_member_badge_radius, paid_member_field_show, paid_member_theme0_border, normalize_paid_member_content } from '@/config/const/plugins-goods-detail-vip';
+import { ensure_paid_member_action_border, paid_member_action_pad, paid_member_action_radius, paid_member_badge_padding, paid_member_badge_radius, paid_member_field_show, paid_member_theme0_border, normalize_paid_member_content } from '@/config/const/plugins-goods-detail-vip';
 
 const props = defineProps({
     value: {
@@ -207,7 +207,14 @@ watch(
             }
             const action_pad =
                 style.action_padding && typeof style.action_padding === 'object' ? style.action_padding : paid_member_action_pad(theme.value);
-            action_style.value = `color:${action_color_css.value};font-size:${style.action_size || 12}px;${radius_computer(style.action_radius)}${padding_computer(action_pad)}${action_bg ? `background:${action_bg};` : ''}`;
+            ensure_paid_member_action_border(style, action_color_css.value);
+            const action_border = border_computer({
+                border_is_show: style.action_border_is_show,
+                border_color: style.action_border_color,
+                border_style: style.action_border_style,
+                border_size: style.action_border_size,
+            });
+            action_style.value = `color:${action_color_css.value};font-size:${style.action_size || 12}px;box-sizing:border-box;${radius_computer(style.action_radius)}${padding_computer(action_pad)}${action_bg ? `background:${action_bg};` : ''}${action_border}`;
             accent_bar_style.value = `background:${style.accent_bar_color || 'rgba(196,122,58,1)'};`;
         }
     },

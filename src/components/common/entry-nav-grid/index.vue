@@ -1,5 +1,5 @@
 <template>
-    <!-- mode=rows：按行 flex + 可选竖线（横向入口）；mode=grid：CSS 宫格（我的服务样式一） -->
+    <!-- mode=rows：按行 flex + 可选竖线（横向导航）；mode=grid：CSS 宫格（我的服务样式一） -->
     <div v-if="mode === 'rows'" class="entry-nav-grid flex-col" :style="rowsGapStyle">
         <div v-for="(row, r_index) in row_list" :key="r_index" class="entry-nav-row flex-row align-c">
             <template v-for="(item, index) in row" :key="item.id || `${r_index}-${index}`">
@@ -48,7 +48,7 @@
 </template>
 <script setup lang="ts">
 /**
- * 入口宫格公共预览：横向入口 / 我的服务样式一 共用
+ * 入口宫格公共预览：横向导航 / 我的服务样式一 共用
  */
 const props = withDefaults(
     defineProps<{
