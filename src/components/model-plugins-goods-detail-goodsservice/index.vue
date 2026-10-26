@@ -3,10 +3,10 @@
         <div :style="style_img_container">
             <div v-if="show_bar" class="goods-tips" :class="'theme' + theme" :style="card_style">
                 <div class="list" :style="list_style">
-                    <div v-for="(item, index) in mock.list" :key="index" class="tip-item">
+                    <div v-for="(item, index) in list" :key="index" class="tip-item">
                         <image-empty
                             v-if="is_show('icon')"
-                            model-value=""
+                            :model-value="item.images || ''"
                             fit="contain"
                             class="tip-img flex-shrink"
                             :style="img_style"
@@ -29,6 +29,7 @@
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
 import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
 import { goods_tips_field_show, normalize_goods_tips_content } from '@/config/const/plugins-goods-detail-goodsservice';
+import PluginsGoodsDetailGoodsserviceAPI from '@/api/plugins-goods-detail-goodsservice';
 
 const props = defineProps({
     value: {
@@ -37,10 +38,39 @@ const props = defineProps({
     },
 });
 
-/** DIY 预览 mock：图片与文案由后台下发 */
-const mock = {
-    list: [{ name: '正品保障' }, { name: '退换无忧' }, { name: '极速发货' }, { name: '售后无退' }, { name: '运费险' }, { name: '七天包退' }],
+/** 接口没有数据时的占位，避免预览空白 */
+const mock_list = [{ name: '正品保障' }, { name: '退换无忧' }, { name: '极速发货' }, { name: '售后无退' }, { name: '运费险' }, { name: '七天包退' }];
+type service_item = { name: string; images?: string; describe?: string };
+const list = ref<service_item[]>(mock_list);
+
+const get_list = () => {
+    const content = props.value?.content || {};
+    PluginsGoodsDetailGoodsserviceAPI.getAutoList({
+        keywords: content.keywords || '',
+        number: Number(content.number) > 0 ? Number(content.number) : 10,
+    })
+        .then((res: any) => {
+            list.value = Array.isArray(res?.data) && res.data.length > 0 ? res.data : mock_list;
+        })
+        .catch(() => {
+            list.value = mock_list;
+        });
 };
+
+onMounted(() => {
+    const saved = props.value?.content?.data_auto_list;
+    if (Array.isArray(saved) && saved.length > 0) {
+        list.value = saved;
+    }
+    get_list();
+});
+
+watch(
+    () => [props.value?.content?.keywords, props.value?.content?.number],
+    () => {
+        get_list();
+    }
+);
 
 const theme = ref('0');
 const field_show = ref<string[]>([...goods_tips_field_show]);
@@ -106,7 +136,8 @@ watch(
             card_style.value = `${bg}${bg_img}${radius_computer(style.content_radius)}overflow:hidden;${padding_computer(pad)}`;
 
             const gap = Number(style.item_gap) || 14;
-            list_style.value = `gap:${gap}px;`;
+            const col = [2, 3, 4].includes(Number(content?.column)) ? Number(content.column) : theme.value === '2' ? 2 : 3;
+            list_style.value = theme.value === '1' || theme.value === '2' ? `gap:${gap}px;grid-template-columns:repeat(${col}, minmax(0, 1fr));` : `gap:${gap}px;`;
             text_style.value = `color:${style.text_color || '#333'};font-size:${style.text_size || 12}px;`;
             icon_size.value = Number(style.icon_size) || 14;
             img_style.value = `width:${icon_size.value}px;height:${icon_size.value}px;`;
@@ -148,12 +179,6 @@ watch(
 .theme2 .list {
     display: grid;
     width: 100%;
-}
-.theme1 .list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.theme2 .list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .theme1 .tip-item {
     flex-direction: column;
