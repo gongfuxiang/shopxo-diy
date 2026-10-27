@@ -103,9 +103,37 @@ export type LineNavComData = {
     };
 };
 
+/** 超级会员 · 会员码 */
+const VIP_MEMBER_CODE_LINK = { name: '会员码', page: '/pages/plugins/vip/member-code/member-code' };
+/** 钱包 · 付款码 */
+const WALLET_PAYMENT_CODE_LINK = { name: '付款码', page: '/pages/plugins/wallet/payment-code/payment-code' };
+
+/** 默认「会员码 / 付款码」没填过链接时补上插件页面。page 为 '' 表示用户清空，保持为空 */
+export const ensure_line_nav_links = (list: any[] | null | undefined) => {
+    if (!Array.isArray(list)) {
+        return;
+    }
+    list.forEach((item) => {
+        if (!item || typeof item !== 'object') {
+            return;
+        }
+        const link = item.link && typeof item.link === 'object' ? item.link : null;
+        const page = link && 'page' in link ? link.page : undefined;
+        if (page != null && page !== undefined) {
+            return;
+        }
+        const title = String(item.title || '');
+        if (title === '会员码') {
+            item.link = { ...VIP_MEMBER_CODE_LINK };
+        } else if (title === '付款码' || title === '支付码') {
+            item.link = { ...WALLET_PAYMENT_CODE_LINK };
+        }
+    });
+};
+
 const default_list = (): LineNavItem[] => [
-    { id: get_math(), title: '会员码', img: [], icon: 'qrcode', link: {} },
-    { id: get_math(), title: '付款码', img: [], icon: 'scan', link: {} },
+    { id: get_math(), title: '会员码', img: [], icon: 'qrcode', link: { ...VIP_MEMBER_CODE_LINK } },
+    { id: get_math(), title: '付款码', img: [], icon: 'scan', link: { ...WALLET_PAYMENT_CODE_LINK } },
 ];
 
 const defaultLineNav: LineNavComData = {

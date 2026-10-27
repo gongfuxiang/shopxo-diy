@@ -21,6 +21,7 @@ export const goods_price_retail_fields = [
     { name: '售价标签', value: 'price_label' },
     { name: '原价', value: 'market_price' },
     { name: '标题', value: 'title' },
+    { name: '简述', value: 'brief' },
     { name: '浏览量', value: 'views' },
     { name: '库存', value: 'stock' },
     { name: '销量', value: 'sales' },
@@ -52,6 +53,9 @@ export const normalize_goods_price_fields = (theme: string, field_show: unknown,
     }
     const raw = field_show.map(String);
     if (raw.length === 0) {
+        if (content) {
+            content.brief_ready = '1';
+        }
         return [];
     }
     const had_coupons = raw.includes('coupons');
@@ -74,9 +78,15 @@ export const normalize_goods_price_fields = (theme: string, field_show: unknown,
         content.wholesale_meta_ready = true;
     }
     const keep = filtered.length > 0 || raw.every((k) => allow.has(k) || legacy_field.has(k));
-    return [...new Set(keep ? filtered : defaults)];
+    const next = [...new Set(keep ? filtered : defaults)];
+    if (content && content.brief_ready !== '1') {
+        if (next.length > 0 && !next.includes('brief')) {
+            next.push('brief');
+        }
+        content.brief_ready = '1';
+    }
+    return next;
 };
-
 const tag_radius = { radius: 3, radius_top_left: 3, radius_top_right: 3, radius_bottom_left: 3, radius_bottom_right: 3 };
 const tag_padding = { padding: 0, padding_top: 2, padding_bottom: 2, padding_left: 6, padding_right: 6 };
 const member_tag_radius = { radius: 4, radius_top_left: 4, radius_top_right: 4, radius_bottom_left: 4, radius_bottom_right: 4 };
@@ -118,6 +128,10 @@ export const apply_best_goods_price_style = (s: Record<string, any>, theme: stri
     s.meta_color = gray;
     s.meta_size = 11;
     s.divider_color = 'rgba(247, 247, 247, 1)';
+    s.brief_color = gray;
+    s.brief_size = 12;
+    s.brief_gap = 6;
+    s.meta_gap = 8;
     s.tag_color = red;
     s.tag_border_color = red;
     s.tag_bg_color = 'rgba(255, 255, 255, 1)';
@@ -182,6 +196,10 @@ export type GoodsPriceComData = {
         meta_color: string;
         meta_size: number;
         tag_color: string;
+        brief_color: string;
+        brief_size: number;
+        brief_gap: number;
+        meta_gap: number;
         tag_border_color: string;
         tag_bg_color: string;
         tag_size: number;
@@ -246,6 +264,10 @@ const defaultGoodsDetailBase: GoodsPriceComData = {
         meta_color: gray,
         meta_size: 11,
         tag_color: red,
+        brief_color: gray,
+        brief_size: 12,
+        brief_gap: 6,
+        meta_gap: 8,
         tag_border_color: red,
         tag_bg_color: 'rgba(255, 255, 255, 1)',
         tag_size: 10,

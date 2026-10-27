@@ -38,6 +38,9 @@
                         <el-checkbox v-for="item in show_fields" :key="item.value" :value="item.value">{{ item.name }}</el-checkbox>
                     </el-checkbox-group>
                 </el-form-item>
+                <el-form-item label="点击弹窗">
+                    <el-switch v-model="form.popup_show" active-value="1" inactive-value="0"></el-switch>
+                </el-form-item>
             </card-container>
         </el-form>
     </div>

@@ -21,7 +21,7 @@
                                 class="flex-shrink"
                             ></icon>
                         </template>
-                        <span v-if="title_show === '1'" class="text-line-1">{{ title || '我的服务' }}</span>
+                        <span v-if="title_show === '1' && title" class="text-line-1">{{ title }}</span>
                     </div>
 
                     <!-- 九宫格（固定 / 分页滑动） -->
@@ -304,7 +304,7 @@ watch(
             normalize_service_nav_content(content);
             theme.value = content.theme === '1' ? '1' : '0';
             title_show.value = String(content.title_show ?? '1') === '0' ? '0' : '1';
-            title.value = content.title || '我的服务';
+            title.value = content.title == null ? '我的服务' : String(content.title);
             title_bar_show.value = String(content.title_bar_show) === '1' ? '1' : '0';
             title_bar_icon.value = String(content.title_bar_icon || '');
             title_bar_img.value = Array.isArray(content.title_bar_img) && content.title_bar_img.length > 0 ? content.title_bar_img[0] : null;
@@ -350,7 +350,7 @@ watch(
             const bar_size = Number(new_style.title_bar_size) || 14;
             title_bar_size.value = bar_size;
             title_bar_icon_color.value = new_style.title_bar_icon_color || 'rgba(255, 77, 99, 1)';
-            title_bar_img_style.value = `width:${bar_size}px;height:${bar_size}px;`;
+            title_bar_img_style.value = `height:${bar_size}px;width:auto;max-width:100%;`;
             title_bar_img_error_style.value = `width:${Math.max(8, Math.round(bar_size * 0.6))}px;`;
             item_style.value = `color:${new_style.item_color || '#333'};font-size:${new_style.item_size || 12}px;`;
             icon_size.value = new_style.icon_size ?? 28;
@@ -438,11 +438,22 @@ watch(
 }
 .service-title {
     min-width: 0;
+    max-width: 100%;
 }
 .title-bar-img {
     display: block;
-    overflow: hidden;
+    width: auto !important;
+    max-width: 100%;
+    flex-shrink: 1;
+    min-width: 0;
     align-self: center;
+    :deep(.el-image__inner),
+    :deep(img) {
+        width: auto !important;
+        height: 100% !important;
+        max-width: 100%;
+        object-fit: contain;
+    }
 }
 .service-divider {
     width: auto;

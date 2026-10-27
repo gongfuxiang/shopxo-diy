@@ -77,13 +77,35 @@
                         default-color="rgba(51, 51, 51, 1)"
                     ></color-text-size-group>
                 </el-form-item>
+                <el-form-item label="简述">
+                    <color-text-size-group
+                        v-model:color="form.brief_color"
+                        v-model:size="form.brief_size"
+                        default-color="rgba(153, 153, 153, 1)"
+                        :type-list="['color', 'size']"
+                    >
+                        <el-form-item label="间距" :label-width="36" class="mb-0 w form-item-child-label">
+                            <slider v-model="form.brief_gap" :min="0" :max="40"></slider>
+                        </el-form-item>
+                    </color-text-size-group>
+                </el-form-item>
                 <el-form-item label="辅助信息">
                     <color-text-size-group
                         v-model:color="form.meta_color"
                         v-model:size="form.meta_size"
                         default-color="rgba(153, 153, 153, 1)"
                         :type-list="['color', 'size']"
-                    ></color-text-size-group>
+                    >
+                        <el-form-item label="分割线" :label-width="36" class="mb-0 w form-item-child-label">
+                            <div class="flex-row align-c gap-12">
+                                <el-switch v-model="divider_show"></el-switch>
+                                <color-picker v-if="divider_show" v-model="form.divider_color" default-color="rgba(247, 247, 247, 1)"></color-picker>
+                            </div>
+                        </el-form-item>
+                        <el-form-item label="间距" :label-width="36" class="mb-0 w form-item-child-label">
+                            <slider v-model="form.meta_gap" :min="0" :max="40"></slider>
+                        </el-form-item>
+                    </color-text-size-group>
                 </el-form-item>
                 <el-form-item label="标签">
                     <color-text-size-group
@@ -136,9 +158,6 @@
                     <el-form-item label="操作图标">
                         <slider v-model="form.action_icon_size" :min="12" :max="32"></slider>
                     </el-form-item>
-                    <el-form-item label="分割线">
-                        <color-picker v-model="form.divider_color" default-color="rgba(247, 247, 247, 1)"></color-picker>
-                    </el-form-item>
                 </template>
             </card-container>
         </el-form>
@@ -161,6 +180,14 @@ const props = defineProps({
 });
 
 const form = reactive(props.value);
+const divider_show = computed({
+    get: () => props.content?.divider_show !== false,
+    set: (val: boolean) => {
+        if (props.content) {
+            props.content.divider_show = val;
+        }
+    },
+});
 const wholesale = computed(() => String(props.content?.theme ?? '') === '1');
 const red = 'rgba(255, 77, 79, 1)';
 
@@ -215,6 +242,10 @@ if (form.market_price_size == null) form.market_price_size = 12;
 if (form.market_price_gap == null) form.market_price_gap = 8;
 if (form.title_color == null) form.title_color = 'rgba(51, 51, 51, 1)';
 if (form.title_size == null) form.title_size = 14;
+if (form.brief_color == null) form.brief_color = 'rgba(153, 153, 153, 1)';
+if (form.brief_size == null || form.brief_size === '') form.brief_size = 12;
+if (form.brief_gap == null || form.brief_gap === '') form.brief_gap = 6;
+if (form.meta_gap == null || form.meta_gap === '') form.meta_gap = 8;
 if (form.title_weight == null) form.title_weight = 'bold';
 if (form.meta_color == null) form.meta_color = 'rgba(153, 153, 153, 1)';
 if (form.meta_size == null) form.meta_size = 11;
@@ -254,5 +285,9 @@ const common_styles_update = (value: any) => {
 <style lang="scss" scoped>
 .styles {
     width: 100%;
+    :deep(.form-item-child-label > .el-form-item__label) {
+        width: calc(3em + 12px) !important;
+        white-space: nowrap;
+    }
 }
 </style>

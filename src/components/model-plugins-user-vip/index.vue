@@ -10,7 +10,7 @@
                                 <plugins-user-vip-icon :img="[]" :size="icon_size" />
                             </div>
                             <div v-if="title_show === '1' || end_time_show === '1'" class="flex-col gap-2 oh flex-1">
-                                <div v-if="title_show === '1'" class="fw-b text-line-1" :style="title_style">{{ mock.title }}</div>
+                                <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                                 <div v-if="end_time_show === '1'" class="text-line-1">
                                     <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
                                 </div>
@@ -31,7 +31,7 @@
                                 <plugins-user-vip-icon :img="[]" :size="icon_size" />
                             </div>
                             <div v-if="title_show === '1' || end_time_show === '1'" class="flex-col gap-4 oh flex-1">
-                                <div v-if="title_show === '1'" class="fw-b text-line-1" :style="title_style">{{ mock.title }}</div>
+                                <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                                 <div v-if="end_time_show === '1'" class="text-line-1">
                                     <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
                                 </div>
@@ -53,7 +53,7 @@
                         <div v-if="icon_show === '1'" class="diamond-icon flex-row align-c jc-c" :style="icon_wrap_style">
                             <plugins-user-vip-icon :img="[]" :size="icon_size" />
                         </div>
-                        <div v-if="title_show === '1'" class="fw-b tc" :style="title_style">{{ mock.title }}</div>
+                        <div v-if="title_show === '1'" class="tc fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                         <div v-if="end_time_show === '1'" class="text-line-1 tc">
                             <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
                         </div>
@@ -66,13 +66,12 @@
             <div v-else-if="theme === '3'" class="plugins-user-vip-banner theme3 re" :style="content_bg_style">
                 <div class="plugins-user-vip-content-img" :style="content_bg_img_style">
                     <div class="flex-col gap-8">
-                        <div v-if="level_tag_show === '1' || title_show === '1' || rules_show === '1'" class="flex-row align-c jc-sb gap-8">
+                        <div v-if="icon_show === '1' || title_show === '1' || rules_show === '1'" class="flex-row align-c jc-sb gap-8">
                             <div class="flex-row align-c gap-6 oh flex-1">
-                                <div v-if="level_tag_show === '1'" class="level-badge flex-row align-c gap-4 flex-shrink">
-                                    <span class="level-v">V</span>
-                                    <span class="level-tag">{{ mock.level_tag }}</span>
+                                <div v-if="icon_show === '1'" class="level-icon-badge flex-row align-c jc-c flex-shrink" :style="icon_wrap_style">
+                                    <plugins-user-vip-icon :img="[]" :size="icon_size" />
                                 </div>
-                                <div v-if="title_show === '1'" class="fw-b text-line-1" :style="title_style">{{ mock.title }}</div>
+                                <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                             </div>
                             <div v-if="rules_show === '1'" class="rules-link flex-row align-c gap-2 flex-shrink nowrap" :style="rules_box_style">
                                 <span :style="rules_style">{{ rules_text }}</span>
@@ -83,14 +82,17 @@
                         <div v-if="end_time_show === '1'" class="text-line-1">
                             <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
                         </div>
-                        <div v-if="progress_show === '1' || button_show === '1'" class="flex-row align-c gap-10">
-                            <div v-if="progress_show === '1'" class="flex-1 flex-col gap-6 oh">
-                                <div class="text-line-1 size-11" :style="tip_style">{{ mock.progress_tip }}</div>
-                                <div class="progress-track" :style="progress_track_style">
-                                    <div class="progress-fill" :style="progress_fill_style"></div>
+                        <div v-if="progress_show === '1' || button_show === '1'" class="theme3-action flex-row align-c">
+                            <div v-if="progress_show === '1'" class="theme3-progress flex-1 flex-col gap-6 oh">
+                                <div v-if="mock.progress_tip" class="text-line-1" :style="tip_style">{{ mock.progress_tip }}</div>
+                                <div class="progress-line flex-row align-c">
+                                    <div class="progress-track" :style="progress_track_style">
+                                        <div class="progress-fill" :style="progress_fill_style"></div>
+                                    </div>
+                                    <div class="progress-percent flex-shrink" :style="percent_style">{{ progress_percent_text }}</div>
                                 </div>
                             </div>
-                            <div v-if="button_show === '1'" class="btn-pill flex-row align-c gap-2 flex-shrink nowrap" :style="button_style">
+                            <div v-if="button_show === '1'" class="theme3-btn btn-pill flex-row align-c gap-2 flex-shrink nowrap" :style="button_style">
                                 <span>{{ mock.button_text }}</span>
                                 <icon name="arrow-right" size="11" :color="button_text_color"></icon>
                             </div>
@@ -109,7 +111,7 @@
                                     <plugins-user-vip-icon :img="[]" :size="icon_size" />
                                 </div>
                                 <div v-if="title_show === '1' || end_time_show === '1'" class="flex-col gap-2 oh flex-1">
-                                    <div v-if="title_show === '1'" class="fw-b text-line-1" :style="title_style">{{ mock.title }}</div>
+                                    <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                                     <div v-if="end_time_show === '1'" class="text-line-1 size-11">
                                         <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
                                     </div>
@@ -121,11 +123,14 @@
                             </div>
                         </div>
                         <div v-if="progress_show === '1'" class="flex-col gap-6">
-                            <div class="progress-track" :style="progress_track_style">
-                                <div class="progress-fill" :style="progress_fill_style"></div>
+                            <div class="progress-line flex-row align-c">
+                                <div class="progress-track" :style="progress_track_style">
+                                    <div class="progress-fill" :style="progress_fill_style"></div>
+                                </div>
+                                <div class="progress-percent flex-shrink" :style="percent_style">{{ progress_percent_text }}</div>
                             </div>
                             <div class="flex-row align-c jc-sb gap-8">
-                                <div class="text-line-1 size-11 flex-1" :style="tip_style">{{ mock.progress_tip }}</div>
+                                <div v-if="mock.progress_tip" class="text-line-1 flex-1" :style="tip_style">{{ mock.progress_tip }}</div>
                                 <div v-if="rules_show === '1'" class="rules-link flex-row align-c gap-2 flex-shrink nowrap" :style="rules_box_style">
                                     <span :style="rules_style">{{ rules_text }}</span>
                                     <image-empty v-if="rules_arrow_img.length" v-model="rules_arrow_img[0]" class="rules-arrow-img" :style="rules_arrow_img_style"></image-empty>
@@ -146,7 +151,7 @@
                                 <plugins-user-vip-icon :img="[]" :size="icon_size" />
                             </div>
                             <div v-if="title_show === '1' || end_time_show === '1'" class="flex-col gap-4 oh flex-1">
-                                <div v-if="title_show === '1'" class="fw-b text-line-1" :style="title_style">{{ mock.title }}</div>
+                                <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                                 <div v-if="end_time_show === '1'" class="text-line-1">
                                     <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
                                 </div>
@@ -249,6 +254,15 @@ const rules_show = ref('1');
 const level_tag_show = ref('1');
 const end_time_show = ref('1');
 const mock = ref(MOCK_BY_THEME['0']);
+/** 样式二原先和样式三一样是近黑渐变，只替换这一组默认色 */
+const is_old_theme1_background = (style: Record<string, any>) => {
+    const list = style?.content_color_list;
+    if (!Array.isArray(list) || list.length !== 3) {
+        return false;
+    }
+    const colors = list.map((item) => String(item?.color || '').replace(/\s+/g, ''));
+    return colors.join('|') === 'rgba(31,31,31,1)|rgba(44,36,24,1)|rgba(26,26,26,1)';
+};
 /** 全部显示项关闭时不渲染内容区，避免留下空底占位 */
 const has_banner_content = computed(() => {
     const t = theme.value;
@@ -261,10 +275,7 @@ const has_banner_content = computed(() => {
     if (end_time_show.value === '1') {
         return true;
     }
-    if (icon_show.value === '1' && ['0', '1', '2', '4', '5'].includes(t)) {
-        return true;
-    }
-    if (level_tag_show.value === '1' && t === '3') {
+    if (icon_show.value === '1' && ['0', '1', '2', '3', '4', '5'].includes(t)) {
         return true;
     }
     if (progress_show.value === '1' && ['3', '4'].includes(t)) {
@@ -278,7 +289,14 @@ const has_banner_content = computed(() => {
 const style_container = ref('');
 const style_img_container = ref('');
 const title_style = ref('');
+const title_is_bold = ref(false);
 const end_time_style = ref('');
+const percent_style = ref('');
+const progress_percent_text = computed(() => {
+    const n = Number(mock.value.progress_percent);
+    const value = Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : 0;
+    return `${value}%`;
+});
 const button_style = ref('');
 const tip_style = ref('');
 const rules_style = ref('');
@@ -332,6 +350,14 @@ watch(
             mock.value = MOCK_BY_THEME[theme.value] || MOCK_BY_THEME['0'];
         }
         if (new_style) {
+            if (theme.value === '1' && is_old_theme1_background(new_style)) {
+                new_style.content_color_list = [
+                    { color: 'rgba(74, 46, 18, 1)', color_percentage: undefined },
+                    { color: 'rgba(156, 108, 48, 1)', color_percentage: undefined },
+                    { color: 'rgba(52, 32, 14, 1)', color_percentage: undefined },
+                ];
+                new_style.content_direction = '90deg';
+            }
             style_container.value = common_styles_computer(new_style.common_style);
             style_img_container.value = common_img_computer(new_style.common_style);
             if (new_style.content_bg_img_ready !== '1') {
@@ -365,9 +391,41 @@ watch(
                         padding_right: 14,
                     }
                 );
-            title_style.value = `color:${new_style.title_color || '#333'};font-size:${new_style.title_size || 15}px;font-weight:bold;`;
+            title_is_bold.value = String(new_style.title_bold) === '1';
+            if (new_style.title_bg_color == null) {
+                if (theme.value === '3' && new_style.title_color === 'rgba(80, 45, 10, 1)') {
+                    new_style.title_color = 'rgba(255, 248, 232, 1)';
+                }
+                new_style.title_bg_color = theme.value === '3' ? 'rgba(80, 45, 10, 0.55)' : '';
+            }
+            if (!new_style.title_padding || typeof new_style.title_padding !== 'object') {
+                new_style.title_padding = theme.value === '3'
+                    ? { padding: 0, padding_top: 1, padding_right: 5, padding_bottom: 1, padding_left: 5 }
+                    : { padding: 0, padding_top: 0, padding_right: 0, padding_bottom: 0, padding_left: 0 };
+            }
+            fill_corner_radius(new_style, 'title_radius', theme.value === '3' ? 4 : 0);
+            if (theme.value === '3' && new_style.title_size_ready !== '1') {
+                const title_size = Number(new_style.title_size);
+                if (new_style.title_size == null || new_style.title_size === '' || title_size === 15) {
+                    new_style.title_size = 12;
+                }
+                new_style.title_size_ready = '1';
+            }
+            const title_bg = new_style.title_bg_color ? `background:${new_style.title_bg_color};` : '';
+            const title_size = Number(new_style.title_size) || (theme.value === '3' ? 12 : 15);
+            title_style.value = `color:${new_style.title_color || '#333'};font-size:${title_size}px;line-height:1.4;box-sizing:border-box;${title_bg}${padding_computer(new_style.title_padding)}${radius_computer(new_style.title_radius)}`;
             end_time_style.value = `color:${new_style.end_time_color || new_style.desc_color || 'rgba(120,100,70,1)'};font-size:${new_style.end_time_size || 11}px;`;
-            tip_style.value = `color:${new_style.tip_color || 'rgba(255,255,255,0.85)'};`;
+            if (new_style.progress_percent_color == null || new_style.progress_percent_color === '') {
+                new_style.progress_percent_color = new_style.tip_color || 'rgba(120, 70, 30, 0.9)';
+            }
+            if (new_style.progress_percent_size == null || new_style.progress_percent_size === '') {
+                new_style.progress_percent_size = 11;
+            }
+            percent_style.value = `color:${new_style.progress_percent_color};font-size:${new_style.progress_percent_size}px;`;
+            if (new_style.tip_size == null || new_style.tip_size === '') {
+                new_style.tip_size = 11;
+            }
+            tip_style.value = `color:${new_style.tip_color || 'rgba(255,255,255,0.85)'};font-size:${new_style.tip_size}px;`;
             if (new_style.rules_size == null || new_style.rules_size === '') {
                 new_style.rules_size = 11;
             }
@@ -525,6 +583,33 @@ watch(
 }
 
 /* —— 样式四：升级进度 —— */
+.title-chip {
+    width: fit-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    line-height: 1.4;
+}
+.progress-line {
+    min-width: 0;
+    .progress-track {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+    }
+}
+.progress-percent {
+    margin-left: 8px;
+    line-height: 1;
+    white-space: nowrap;
+}
+.theme3-action {
+    .theme3-progress {
+        min-width: 0;
+    }
+    .theme3-progress + .theme3-btn {
+        margin-left: 16px;
+    }
+}
 .theme3 {
     .level-badge {
         .level-v {

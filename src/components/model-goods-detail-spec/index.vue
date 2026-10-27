@@ -11,10 +11,10 @@
                                 v-for="(opt, index) in level.options"
                                 :key="'opt-' + level_index + '-' + index"
                                 class="flat-opt"
-                                :class="{ 'has-img': !!opt.img, active: index === 0 }"
-                                :style="index === 0 ? flat_opt_active_style : flat_opt_style"
+                                :class="{ 'has-img': !!opt.img, active: index === 0 && !opt.disabled && !opt.dont }"
+                                :style="flat_opt_view(opt, index)"
                             >
-                                <div v-if="opt.img" class="flat-opt-img flex-shrink" :style="flat_img_box_style">
+                                <div v-if="opt.img" class="flat-opt-img flex-shrink" :class="{ 'is-dont': opt.dont, 'is-disabled': opt.disabled }" :style="flat_img_box_style">
                                     <image-empty v-model="sku_img" fit="cover" :error-img-style="flat_img_error_style"></image-empty>
                                 </div>
                                 <span class="nowrap">{{ opt.name }}</span>
@@ -177,12 +177,12 @@ const mock = {
             options: [
                 { name: '红色', img: true },
                 { name: '蓝色', img: true },
-                { name: '黄色', img: true },
+                { name: '黄色', img: true, disabled: true },
             ],
         },
         {
             name: '尺码',
-            options: [{ name: 'S' }, { name: 'M' }, { name: 'L' }, { name: 'XL' }],
+            options: [{ name: 'S' }, { name: 'M' }, { name: 'L' }, { name: 'XL', dont: true }],
         },
     ],
     flat_price: '128.00',
@@ -223,6 +223,14 @@ const float_name_active_style = ref('');
 const flat_label_style = ref('');
 const flat_opt_style = ref('');
 const flat_opt_active_style = ref('');
+const flat_opt_dont_style = ref('');
+const flat_opt_disabled_style = ref('');
+const flat_opt_view = (opt: { disabled?: boolean; dont?: boolean }, index: number) => {
+    if (opt && opt.disabled) return flat_opt_disabled_style.value;
+    if (opt && opt.dont) return flat_opt_dont_style.value;
+    if (index === 0) return flat_opt_active_style.value;
+    return flat_opt_style.value;
+};
 const flat_price_style = ref('');
 const flat_symbol_style = ref('');
 const flat_market_style = ref('');
@@ -349,8 +357,17 @@ watch(
             const name_size = Number(style.flat_name_size) || 12;
             const name_weight = style.flat_name_weight === 'bold' ? 'bold' : '400';
             flat_label_style.value = `color:${style.flat_name_color || '#333'};font-size:${name_size}px;font-weight:${name_weight};`;
-            flat_opt_style.value = `color:${style.sku_text_color || '#333'};font-size:${sku_ts}px;background:${style.sku_bg_color || '#f5f5f5'};`;
-            flat_opt_active_style.value = `color:${accent};font-size:${sku_as}px;background:#fff;border-color:${accent};`;
+            if (style.sku_border_color == null) style.sku_border_color = 'rgba(0, 0, 0, 0)';
+            if (style.sku_dont_color == null) style.sku_dont_color = 'rgba(180, 179, 179, 1)';
+            if (style.sku_dont_bg == null) style.sku_dont_bg = 'rgba(255, 255, 255, 1)';
+            if (style.sku_dont_border == null) style.sku_dont_border = 'rgba(235, 234, 234, 1)';
+            if (style.sku_disabled_color == null) style.sku_disabled_color = 'rgba(210, 207, 207, 1)';
+            if (style.sku_disabled_bg == null) style.sku_disabled_bg = 'rgba(255, 255, 255, 1)';
+            if (style.sku_disabled_border == null) style.sku_disabled_border = 'rgba(213, 213, 213, 1)';
+            flat_opt_style.value = `color:${style.sku_text_color || '#333'};font-size:${sku_ts}px;background:${style.sku_bg_color || '#f5f5f5'};border:1px solid ${style.sku_border_color || 'transparent'};box-sizing:border-box;`;
+            flat_opt_active_style.value = `color:${accent};font-size:${sku_as}px;background:#fff;border:1px solid ${accent};box-sizing:border-box;`;
+            flat_opt_dont_style.value = `color:${style.sku_dont_color || '#b4b3b3'};font-size:${sku_ts}px;background:${style.sku_dont_bg || '#fff'};border:1px solid ${style.sku_dont_border || '#ebeaea'};box-sizing:border-box;`;
+            flat_opt_disabled_style.value = `color:${style.sku_disabled_color || '#d2cfcf'};font-size:${sku_ts}px;background:${style.sku_disabled_bg || '#fff'};border:1px dashed ${style.sku_disabled_border || '#d5d5d5'};box-sizing:border-box;`;
             const price_size = Number(style.flat_price_size) || 16;
             flat_price_style.value = `color:${style.flat_price_color || '#ff4d4f'};font-size:${price_size}px;font-weight:bold;`;
             const symbol_size = Number(style.flat_symbol_size) || 14;
@@ -520,6 +537,12 @@ watch(
     border-radius: 4px;
     overflow: hidden;
     background: #fff;
+    &.is-dont {
+        opacity: 0.5;
+    }
+    &.is-disabled {
+        opacity: 0.3;
+    }
     :deep(.el-image),
     :deep(.image-slot) {
         width: 100%;

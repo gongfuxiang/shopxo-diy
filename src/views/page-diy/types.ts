@@ -5,8 +5,12 @@ export type PageDiyType = 'user-center' | 'goods-detail';
 
 export type PageDiyUrlKeys = {
     title: string;
-    dataUrlKey: 'app_user_center_data_url' | 'app_goods_detail_data_url';
-    saveUrlKey: 'app_user_center_save_url' | 'app_goods_detail_save_url';
+    /**
+     * 不填则读写首页装修接口（diy_detail_url / diy_save_url），靠地址里的 id 定位记录。
+     * 只有像底部菜单那样单独接口的页面才填写，对应 init 下发的 config 字段名。
+     */
+    dataUrlKey?: string;
+    saveUrlKey?: string;
     /** init 若单独下发则优先用；否则从系统 module_list 按白名单过滤 */
     moduleListKey: 'user_center_module_list' | 'goods_detail_module_list';
     /** 从系统 module_list 分配给本页的组件 key */
@@ -20,8 +24,6 @@ export type PageDiyUrlKeys = {
 export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
     'user-center': {
         title: '个人中心',
-        dataUrlKey: 'app_user_center_data_url',
-        saveUrlKey: 'app_user_center_save_url',
         moduleListKey: 'user_center_module_list',
         moduleKeys: [
             'user-info',
@@ -59,8 +61,6 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
     },
     'goods-detail': {
         title: '商品详情',
-        dataUrlKey: 'app_goods_detail_data_url',
-        saveUrlKey: 'app_goods_detail_save_url',
         moduleListKey: 'goods_detail_module_list',
         moduleKeys: [
             'notice',
@@ -280,6 +280,7 @@ const GOODS_DETAIL_KEY_ALIAS: Record<string, string> = {
     'plugins-goods-distribution': 'plugins-goods-detail-distribution',
     'goods-wholesale': 'plugins-goods-detail-wholesale',
     'plugins-goods-wholesale': 'plugins-goods-detail-wholesale',
+    'wholesale-rules': 'plugins-goods-detail-wholesale',
     'goods-info': 'goods-detail-info',
     'plugins-goods-detail-coupon': 'goods-detail-discount-info',
     shop: 'plugins-goods-detail-shop',

@@ -41,6 +41,9 @@ export const normalize_goods_tips_content = (content: Record<string, any>) => {
     if (!goods_tips_columns.includes(column as 2 | 3 | 4)) {
         content.column = next === '2' ? 2 : 3;
     }
+    if (content.popup_show !== '0' && content.popup_show !== '1') {
+        content.popup_show = '0';
+    }
 };
 
 export type GoodsTipsComData = {
@@ -51,6 +54,8 @@ export type GoodsTipsComData = {
         /** 九宫格、左图右文每行列数：2、3、4 */
         column: number;
         field_show: string[];
+        /** 1 时手机端点击弹出服务详情 */
+        popup_show: string;
         /** 装修预览走接口读取；页面展示由插件按这个条件回填 data_auto_list */
         keywords: string;
         number: number;
@@ -80,6 +85,7 @@ const defaultPluginsGoodsDetailGoodsservice: GoodsTipsComData = {
         theme: '0',
         column: 3,
         field_show: [...goods_tips_field_show],
+        popup_show: '0',
         keywords: '',
         number: 10,
         data_auto_list: [],

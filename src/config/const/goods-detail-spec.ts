@@ -81,6 +81,13 @@ export const apply_best_goods_sku_style = (s: Record<string, any>, theme: string
         s.sku_img_size = 28;
         s.sku_item_gap = 8;
         s.sku_bg_color = 'rgba(245, 245, 245, 1)';
+        s.sku_border_color = 'rgba(0, 0, 0, 0)';
+        s.sku_dont_color = 'rgba(180, 179, 179, 1)';
+        s.sku_dont_bg = 'rgba(255, 255, 255, 1)';
+        s.sku_dont_border = 'rgba(235, 234, 234, 1)';
+        s.sku_disabled_color = 'rgba(210, 207, 207, 1)';
+        s.sku_disabled_bg = 'rgba(255, 255, 255, 1)';
+        s.sku_disabled_border = 'rgba(213, 213, 213, 1)';
         s.flat_stock_gap = 8;
         s.flat_level_gap = 14;
         s.flat_value_gap = 8;
@@ -122,6 +129,14 @@ export type GoodsSkuComData = {
         sku_active_color: string;
         sku_active_size: number;
         sku_bg_color: string;
+        /** 平铺未选边框，透明也占 1px，避免选中时把页面撑开 */
+        sku_border_color: string;
+        sku_dont_color: string;
+        sku_dont_bg: string;
+        sku_dont_border: string;
+        sku_disabled_color: string;
+        sku_disabled_bg: string;
+        sku_disabled_border: string;
         sku_count_color: string;
         sku_count_size: number;
         sku_arrow_color: string;
@@ -182,6 +197,13 @@ const defaultGoodsDetailSpec: GoodsSkuComData = {
         sku_active_color: 'rgba(255, 77, 79, 1)',
         sku_active_size: 12,
         sku_bg_color: 'rgba(245, 245, 245, 1)',
+        sku_border_color: 'rgba(0, 0, 0, 0)',
+        sku_dont_color: 'rgba(180, 179, 179, 1)',
+        sku_dont_bg: 'rgba(255, 255, 255, 1)',
+        sku_dont_border: 'rgba(235, 234, 234, 1)',
+        sku_disabled_color: 'rgba(210, 207, 207, 1)',
+        sku_disabled_bg: 'rgba(255, 255, 255, 1)',
+        sku_disabled_border: 'rgba(213, 213, 213, 1)',
         sku_count_color: 'rgba(255, 77, 79, 1)',
         sku_count_size: 11,
         sku_arrow_color: 'rgba(255, 77, 79, 1)',

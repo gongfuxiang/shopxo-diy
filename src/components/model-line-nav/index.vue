@@ -39,7 +39,7 @@
 <script setup lang="ts">
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
 import { fill_corner_radius, old_margin, old_padding } from '@/utils/common';
-import { ensure_line_nav_background } from '@/config/const/line-nav';
+import { ensure_line_nav_background, ensure_line_nav_links } from '@/config/const/line-nav';
 
 const props = defineProps({
     value: {
@@ -99,6 +99,7 @@ watch(
                     item.icon = 'setup';
                 }
             });
+            ensure_line_nav_links(list);
             nav_list.value = list;
             layout.value = content.layout === 'top' ? 'top' : 'left';
             column.value = Number(content.column) || 2;

@@ -62,7 +62,13 @@ interface DefaultPluginsUserVip {
     style: {
         title_color: string;
         title_size: number;
+        /** 等级名称加粗：1 开启，0 关闭 */
+        title_bold: string;
         title_weight: string;
+        /** 等级名称背景，空字符串表示无背景 */
+        title_bg_color: string;
+        title_padding: paddingStyle;
+        title_radius: radiusStyle;
         desc_color: string;
         desc_size: number;
         button_bg_color: string;
@@ -83,6 +89,7 @@ interface DefaultPluginsUserVip {
         /** 等级图标尺寸，图片由后台下发 */
         icon_size: number;
         tip_color: string;
+        tip_size: number;
         rules_color: string;
         rules_size: number;
         rules_arrow_color: string;
@@ -97,6 +104,8 @@ interface DefaultPluginsUserVip {
         rules_border_size: paddingStyle;
         end_time_color: string;
         end_time_size: number;
+        progress_percent_color: string;
+        progress_percent_size: number;
         progress_bg_color: string;
         progress_fill_color: string;
         /** 内容区域背景（独立于公共样式） */
@@ -130,7 +139,11 @@ const defaultPluginsUserVip: DefaultPluginsUserVip = {
     style: {
         title_color: 'rgba(51, 51, 51, 1)',
         title_size: 15,
-        title_weight: 'bold',
+        title_bold: '0',
+        title_weight: 'normal',
+        title_bg_color: '',
+        title_padding: { padding: 0, padding_top: 0, padding_right: 0, padding_bottom: 0, padding_left: 0 },
+        title_radius: corner_radius(0),
         desc_color: 'rgba(120, 100, 70, 1)',
         desc_size: 11,
         button_bg_color: 'rgba(51, 51, 51, 1)',
@@ -149,6 +162,7 @@ const defaultPluginsUserVip: DefaultPluginsUserVip = {
         icon_radius: 8,
         icon_size: 32,
         tip_color: 'rgba(255, 255, 255, 0.85)',
+        tip_size: 11,
         rules_color: 'rgba(255, 255, 255, 0.9)',
         rules_size: 11,
         rules_arrow_color: 'rgba(255, 255, 255, 0.9)',
@@ -162,6 +176,8 @@ const defaultPluginsUserVip: DefaultPluginsUserVip = {
         rules_border_size: { padding: 1, padding_top: 1, padding_right: 1, padding_bottom: 1, padding_left: 1 },
         end_time_color: 'rgba(120, 100, 70, 1)',
         end_time_size: 11,
+        progress_percent_color: 'rgba(120, 70, 30, 0.9)',
+        progress_percent_size: 11,
         progress_bg_color: 'rgba(255, 255, 255, 0.35)',
         progress_fill_color: 'rgba(255, 140, 60, 1)',
         content_color_list: [

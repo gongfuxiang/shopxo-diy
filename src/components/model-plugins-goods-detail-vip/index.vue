@@ -32,8 +32,8 @@
                     </div>
                     <div v-if="is_show('text') || is_show('amount')" class="text-line-1 flex-1 oh" :style="text_style">
                         <template v-if="is_show('text')">{{ mock.prefix }}</template>
-                        <span v-if="is_show('amount')"> {{ mock.amount }} </span>
-                        <template v-if="is_show('text')">{{ mock.unit }}</template>
+                        <span v-if="is_show('amount') && mock.amount"> {{ mock.amount }} </span>
+                        <template v-if="is_show('text') && mock.unit">{{ mock.unit }}</template>
                     </div>
                 </div>
                 <div
@@ -60,11 +60,11 @@ const props = defineProps({
     },
 });
 
-/** DIY 预览 mock，真实数据由后台接口下发 */
+/** DIY 预览演示文案，真实会员数据由手机端按当前用户读取 */
 const mock = {
-    prefix: '开通SVIP会员预计省',
-    amount: '2.90',
-    unit: '元',
+    prefix: '开通超级会员享受更多优惠',
+    amount: '',
+    unit: '',
     action_text: '立即开通',
 };
 

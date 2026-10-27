@@ -339,7 +339,7 @@ export const apply_best_qa_list_style = (s: Record<string, any>, list_theme: str
         s.item_radius = qa_corner_radius(0);
         s.item_gap = 0;
         s.item_padding = pad_n(12);
-        s.divider_color = 'rgba(240, 240, 240, 1)';
+        s.divider_color = 'rgba(247, 247, 247, 1)';
     }
 };
 
@@ -515,7 +515,7 @@ const defaultPluginsGoodsDetailAsk: GoodsQaComData = {
         more_size: 12,
         ...qa_right_box_defaults(false),
         more_pill_border: '',
-        divider_color: 'rgba(238, 238, 238, 1)',
+        divider_color: 'rgba(247, 247, 247, 1)',
         action_color: 'rgba(153, 153, 153, 1)',
         action_size: 13,
         ask_bg: '',

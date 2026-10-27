@@ -24,8 +24,9 @@
                         </template>
                         <template v-if="is_show('title')">{{ mock.title }}</template>
                     </div>
-                    <div v-if="show_retail_meta_line" class="divider-h" :style="divider_style"></div>
-                    <div v-if="show_meta" class="meta flex-row jc-sb" :class="{ 'mt-8': !show_retail_meta_line }" :style="meta_style">
+                    <div v-if="is_show('brief')" class="brief" :style="brief_style">{{ mock.brief }}</div>
+                    <div v-if="show_retail_meta_line" class="divider-h" :style="meta_divider_style"></div>
+                    <div v-if="show_meta" class="meta flex-row jc-sb" :style="meta_style">
                         <span v-if="is_show('views')">浏览量: {{ mock.views }}</span>
                         <span v-if="is_show('stock')">库存: {{ mock.stock }}</span>
                         <span v-if="is_show('sales')">销量: {{ mock.sales }}</span>
@@ -43,6 +44,7 @@
                         </template>
                         <template v-if="is_show('title')">{{ mock.title }}</template>
                     </div>
+                    <div v-if="is_show('brief')" class="brief" :style="brief_style">{{ mock.brief }}</div>
                     <div v-if="is_show('tags') && !tag_before" class="tags flex-row flex-wrap gap-6 mt-8">
                         <span v-for="(tag, i) in mock.tags" :key="i" class="tag" :style="tag_style">{{ tag }}</span>
                     </div>
@@ -86,8 +88,8 @@
                             </div>
                         </div>
                     </div>
-                    <div v-if="show_wholesale_meta_line" class="divider-h" :style="divider_style"></div>
-                    <div v-if="show_meta" class="meta flex-row jc-sb" :class="{ 'mt-12': !divider_show && has_wholesale_above_meta }" :style="meta_style">
+                    <div v-if="show_wholesale_meta_line" class="divider-h" :style="meta_divider_style"></div>
+                    <div v-if="show_meta" class="meta flex-row jc-sb" :style="meta_style">
                         <span v-if="is_show('views')">浏览量: {{ mock.views }}</span>
                         <span v-if="is_show('stock')">库存: {{ mock.stock }}</span>
                         <span v-if="is_show('sales')">销量: {{ mock.sales }}</span>
@@ -113,8 +115,9 @@ const props = defineProps({
 const mock = {
     price_label: '售价',
     price: '¥199.00',
-    market_price: '原价¥299.00',
+    market_price: '¥299.00',
     title: '美的（Midea）电热水壶家用烧水壶小容量 0涂层 食品级304不锈钢 双层防烫 全钢无缝',
+    brief: '食品级304不锈钢，双层防烫，1.5L小容量',
     views: '2560',
     stock: '1000',
     sales: '1000+',
@@ -138,7 +141,9 @@ const market_style = ref('');
 const market_price_gap = ref(8);
 const market_gap_style = computed(() => `gap:${market_price_gap.value}px;`);
 const title_style = ref('');
+const brief_style = ref('');
 const meta_style = ref('');
+const meta_divider_style = ref('');
 const tag_style = ref('');
 const member_tag_style = ref('');
 const action_style = ref('');
@@ -260,7 +265,24 @@ watch(
             market_price_gap.value = Number.isFinite(market_gap) ? market_gap : 8;
 
             title_style.value = `color:${style.title_color || '#333'};font-size:${style.title_size || 14}px;font-weight:${style.title_weight || 'bold'};line-height:1.45;`;
-            meta_style.value = `color:${style.meta_color || '#999'};font-size:${style.meta_size || 11}px;`;
+            if (style.brief_color == null) {
+                style.brief_color = 'rgba(153, 153, 153, 1)';
+            }
+            if (style.brief_size == null || style.brief_size === '') {
+                style.brief_size = 12;
+            }
+            const brief_size = Number(style.brief_size) || 12;
+            if (style.brief_gap == null || style.brief_gap === '') {
+                style.brief_gap = 6;
+            }
+            const brief_gap = Number(style.brief_gap);
+            brief_style.value = `color:${style.brief_color || 'rgba(153, 153, 153, 1)'};font-size:${brief_size}px;line-height:1.5;margin-top:${Number.isFinite(brief_gap) ? brief_gap : 6}px;`;
+            if (style.meta_gap == null || style.meta_gap === '') {
+                style.meta_gap = 8;
+            }
+            const meta_gap = Number(style.meta_gap);
+            const meta_space = Number.isFinite(meta_gap) ? meta_gap : 8;
+            meta_style.value = `color:${style.meta_color || '#999'};font-size:${style.meta_size || 11}px;margin-top:${divider_show.value ? 0 : meta_space}px;`;
             const tag_radius = style.tag_radius && typeof style.tag_radius === 'object' ? radius_computer(style.tag_radius) : 'border-radius:3px;';
             const tag_pad = style.tag_padding && typeof style.tag_padding === 'object' ? padding_computer(style.tag_padding) : 'padding:2px 6px;';
             tag_style.value = `color:${style.tag_color || accent};border:1px solid ${style.tag_border_color || style.tag_color || accent};background:${style.tag_bg_color || '#fff'};font-size:${style.tag_size || 10}px;${tag_radius}${tag_pad}`;
@@ -280,6 +302,7 @@ watch(
                 style.divider_color = light_line;
             }
             divider_style.value = `background:${style.divider_color};`;
+            meta_divider_style.value = `background:${style.divider_color};margin:${meta_space}px 0;`;
         }
     },
     { immediate: true, deep: true }
@@ -289,6 +312,9 @@ watch(
 .goods-price {
     width: 100%;
     box-sizing: border-box;
+}
+.brief {
+    line-height: 1.5;
 }
 .title,
 .wholesale-head {

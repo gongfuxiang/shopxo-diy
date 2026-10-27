@@ -139,6 +139,43 @@
                 <el-form-item v-if="flat || theme === '1'" label="规格底色">
                     <color-picker v-model="form.sku_bg_color" default-color="rgba(245, 245, 245, 1)"></color-picker>
                 </el-form-item>
+                <template v-if="flat">
+                    <el-form-item label="未选边框">
+                        <color-picker v-model="form.sku_border_color" default-color="rgba(0, 0, 0, 0)"></color-picker>
+                    </el-form-item>
+                    <el-form-item label="不可选">
+                        <div class="flex-col w gap-10">
+                            <div class="flex-row align-c gap-10">
+                                <span class="mini-label">文字</span>
+                                <color-picker v-model="form.sku_dont_color" default-color="rgba(180, 179, 179, 1)"></color-picker>
+                            </div>
+                            <div class="flex-row align-c gap-10">
+                                <span class="mini-label">底色</span>
+                                <color-picker v-model="form.sku_dont_bg" default-color="rgba(255, 255, 255, 1)"></color-picker>
+                            </div>
+                            <div class="flex-row align-c gap-10">
+                                <span class="mini-label">边框</span>
+                                <color-picker v-model="form.sku_dont_border" default-color="rgba(235, 234, 234, 1)"></color-picker>
+                            </div>
+                        </div>
+                    </el-form-item>
+                    <el-form-item label="无库存">
+                        <div class="flex-col w gap-10">
+                            <div class="flex-row align-c gap-10">
+                                <span class="mini-label">文字</span>
+                                <color-picker v-model="form.sku_disabled_color" default-color="rgba(210, 207, 207, 1)"></color-picker>
+                            </div>
+                            <div class="flex-row align-c gap-10">
+                                <span class="mini-label">底色</span>
+                                <color-picker v-model="form.sku_disabled_bg" default-color="rgba(255, 255, 255, 1)"></color-picker>
+                            </div>
+                            <div class="flex-row align-c gap-10">
+                                <span class="mini-label">边框</span>
+                                <color-picker v-model="form.sku_disabled_border" default-color="rgba(213, 213, 213, 1)"></color-picker>
+                            </div>
+                        </div>
+                    </el-form-item>
+                </template>
                 <template v-if="!flat && theme === '3'">
                     <el-form-item label="浮层底色">
                         <color-picker v-model="form.sku_float_bg" default-color="rgba(245, 245, 245, 1)"></color-picker>
@@ -205,6 +242,13 @@ if (form.sku_text_size == null) form.sku_text_size = 12;
 if (form.sku_active_color == null) form.sku_active_color = 'rgba(255, 77, 79, 1)';
 if (form.sku_active_size == null) form.sku_active_size = 12;
 if (form.sku_bg_color == null) form.sku_bg_color = 'rgba(245, 245, 245, 1)';
+if (form.sku_border_color == null) form.sku_border_color = 'rgba(0, 0, 0, 0)';
+if (form.sku_dont_color == null) form.sku_dont_color = 'rgba(180, 179, 179, 1)';
+if (form.sku_dont_bg == null) form.sku_dont_bg = 'rgba(255, 255, 255, 1)';
+if (form.sku_dont_border == null) form.sku_dont_border = 'rgba(235, 234, 234, 1)';
+if (form.sku_disabled_color == null) form.sku_disabled_color = 'rgba(210, 207, 207, 1)';
+if (form.sku_disabled_bg == null) form.sku_disabled_bg = 'rgba(255, 255, 255, 1)';
+if (form.sku_disabled_border == null) form.sku_disabled_border = 'rgba(213, 213, 213, 1)';
 if (form.sku_count_color == null) form.sku_count_color = 'rgba(255, 77, 79, 1)';
 if (form.sku_count_size == null) form.sku_count_size = 11;
 if (form.sku_arrow_color == null) form.sku_arrow_color = form.sku_count_color || 'rgba(255, 77, 79, 1)';
@@ -267,5 +311,12 @@ const common_styles_update = (value: any) => {
         width: calc(2em + 12px) !important;
         white-space: nowrap;
     }
+}
+.mini-label {
+    width: 2em;
+    flex-shrink: 0;
+    color: #999;
+    font-size: 12px;
+    line-height: 1;
 }
 </style>

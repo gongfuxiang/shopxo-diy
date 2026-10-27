@@ -38,7 +38,7 @@
                     </el-form-item>
                     <template v-else>
                         <el-form-item label="装饰大小">
-                            <slider v-model="form.title_bar_size" :min="10" :max="40"></slider>
+                            <slider v-model="form.title_bar_size" :min="10" :max="100"></slider>
                         </el-form-item>
                         <el-form-item v-if="has_title_bar_icon" label="图标颜色">
                             <color-picker v-model="form.title_bar_icon_color" default-color="rgba(255, 105, 120, 1)"></color-picker>

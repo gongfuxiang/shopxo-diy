@@ -84,6 +84,7 @@ export const normalize_service_nav_content = (content: Record<string, any>) => {
             item.right_text = '';
         }
     });
+    ensure_service_nav_links(content);
 };
 
 export const normalize_service_nav_style = (style: Record<string, any>) => {
@@ -206,18 +207,142 @@ interface DefaultServiceNav {
     };
 }
 
-const default_icons = ['gift', 'address', 'historical-records', 'membership-linear', 'collect', 'points-terse', 'transfer', 'gift-fine', 'share', 'cash'];
+type ServiceNavPreset = {
+    title: string;
+    icon: string;
+    page: string;
+    /** 旧默认标题，链接还是空时按这个补地址 */
+    alias?: string[];
+};
 
-const default_titles = ['我的优惠券', '我的地址', '我的足迹', '我的等级', '我的收藏', '我的积分', '我的余额', '礼品卡', '我的推广', '消费收益'];
+/** 每个用户中心一条。page 为 '' 表示用户清空，不再写回 */
+const service_nav_presets: ServiceNavPreset[] = [
+    { title: '我的收藏', icon: 'collect', page: '/pages/user-favor/user-favor' },
+    { title: '我的地址', icon: 'address', page: '/pages/user-address/user-address' },
+    { title: '我的足迹', icon: 'historical-records', page: '/pages/user-goods-browse/user-goods-browse' },
+    { title: '我的积分', icon: 'points-terse', page: '/pages/user-integral/user-integral' },
+    { title: '我的消息', icon: 'smallbell', page: '/pages/message/message' },
+    { title: '我的卡券', icon: 'gift', page: '/pages/plugins/coupon/user/user', alias: ['我的优惠券', '我的卡劵'] },
+    { title: '我的会员', icon: 'membership-linear', page: '/pages/plugins/vip/user/user', alias: ['我的等级'] },
+    { title: '我的分销', icon: 'share', page: '/pages/plugins/distribution/user/user', alias: ['我的推广'] },
+    { title: '我的钱包', icon: 'wallet-recharge', page: '/pages/plugins/wallet/user/user', alias: ['我的余额'] },
+    { title: '优购返现', icon: 'cash', page: '/pages/plugins/excellentbuyreturntocash/profit/profit', alias: ['消费收益'] },
+    { title: '我的发票', icon: 'log-list', page: '/pages/plugins/invoice/invoice/invoice' },
+    { title: '我的签到', icon: 'sign-in', page: '/pages/plugins/signin/user/user' },
+    { title: '礼品卡', icon: 'gift-fine', page: '/pages/plugins/giftcard/index/index', alias: ['我的礼品卡'] },
+    { title: '我的留言', icon: 'message-square', page: '/pages/plugins/ask/user-list/user-list', alias: ['问答/留言'] },
+    { title: '虚拟币', icon: 'points-terse', page: '/pages/plugins/coin/user/user', alias: ['我的虚拟币'] },
+    { title: '配送员', icon: 'delivery', page: '/pages/plugins/delivery/order/order' },
+    { title: '订单核销', icon: 'scan', page: '/pages/plugins/realstore/check/check' },
+    { title: '门店订单', icon: 'shop-order', page: '/pages/plugins/realstore/orderallot-list/orderallot-list' },
+    { title: '店铺收藏', icon: 'collect', page: '/pages/plugins/shop/favor/favor' },
+    { title: '我的文档', icon: 'text', page: '/pages/plugins/doc/user/user' },
+    { title: '我的博文', icon: 'edit', page: '/pages/plugins/blog/user-list/user-list' },
+    { title: '投诉举报', icon: 'complaint', page: '/pages/plugins/complaint/user/user' },
+    { title: '商品反馈', icon: 'wait-comment', page: '/pages/plugins/orderfeed/user/user' },
+    { title: '我的砍价', icon: 'bargain', page: '/pages/plugins/bargain/order/order' },
+    { title: '我的拼团', icon: 'user-group', page: '/pages/plugins/groupbuy/order/order' },
+    { title: '预售订单', icon: 'calendar', page: '/pages/plugins/presale/order/order' },
+    { title: '我的送礼', icon: 'gift', page: '/pages/plugins/givegift/gift/gift' },
+    { title: '实名认证', icon: 'admin-auth', page: '/pages/plugins/certificate/userauth/userauth' },
+    { title: '我的中奖', icon: 'star', page: '/pages/plugins/lottery/record/record' },
+    { title: '就诊人', icon: 'doctor', page: '/pages/plugins/hospital/patient-list/patient-list' },
+];
+
+const old_default_titles = ['我的优惠券', '我的地址', '我的足迹', '我的等级', '我的收藏', '我的积分', '我的余额', '礼品卡', '我的推广', '消费收益'];
+
+const link_of = (preset: ServiceNavPreset) => ({ name: preset.title, page: preset.page });
+
+const preset_by_title = (title: string) =>
+    service_nav_presets.find((item) => item.title === title || (item.alias || []).includes(title));
+
+const link_page = (link: any) => (link && typeof link === 'object' && 'page' in link ? link.page : undefined);
+
+/** 还是最初那 10 条空链接时，换成各插件用户中心。改过标题或填过链接的列表只补空地址 */
+export const ensure_service_nav_links = (content: Record<string, any> | null | undefined) => {
+    if (!content || typeof content !== 'object' || !Array.isArray(content.service_list)) {
+        return;
+    }
+    const list = content.service_list;
+    const stock =
+        content.service_links_ready !== '1' &&
+        list.length > 0 &&
+        list.every((item: any) => old_default_titles.includes(String(item?.title || ''))) &&
+        list.every((item: any) => link_page(item?.link) == null);
+    if (stock) {
+        content.service_list = service_nav_presets.map((item) => ({
+            id: get_math(),
+            title: item.title,
+            right_text: '',
+            img: [],
+            icon: item.icon,
+            link: link_of(item),
+        }));
+        content.service_links_ready = '1';
+        content.service_icon_ready = '1';
+        content.service_icon_line_ready = '1';
+        return;
+    }
+    list.forEach((item: any) => {
+        if (!item || typeof item !== 'object') {
+            return;
+        }
+        if (link_page(item.link) != null) {
+            return;
+        }
+        const preset = preset_by_title(String(item.title || ''));
+        if (preset) {
+            item.link = link_of(preset);
+        }
+    });
+    content.service_links_ready = '1';
+    if (content.service_icon_ready !== '1') {
+        list.forEach((item: any) => {
+            if (!item || typeof item !== 'object') {
+                return;
+            }
+            const has_img = Array.isArray(item.img) && item.img.length > 0;
+            if (has_img || (item.icon != null && item.icon !== '' && item.icon !== 'setup')) {
+                return;
+            }
+            const preset = preset_by_title(String(item.title || ''));
+            if (preset) {
+                item.icon = preset.icon;
+            }
+        });
+        content.service_icon_ready = '1';
+    }
+    // 上一轮自动填过的实心图标，换成同含义的线框。用户另选的图标不动
+    const filled_icons = ['wallet', 'file', 'folder', 'ask', 'points', 'admin-article', 'comment'];
+    if (content.service_icon_line_ready !== '1') {
+        list.forEach((item: any) => {
+            if (!item || typeof item !== 'object') {
+                return;
+            }
+            const has_img = Array.isArray(item.img) && item.img.length > 0;
+            if (has_img) {
+                return;
+            }
+            const preset = preset_by_title(String(item.title || ''));
+            if (!preset) {
+                return;
+            }
+            if (item.icon == null || item.icon === 'setup' || filled_icons.includes(item.icon)) {
+                item.icon = preset.icon;
+            }
+        });
+        content.service_icon_line_ready = '1';
+    }
+};
 
 const default_list = (): ServiceNavItem[] =>
-    default_titles.map((title, index) => ({
+    service_nav_presets.map((item) => ({
         id: get_math(),
-        title,
+        title: item.title,
         right_text: '',
         img: [],
-        icon: default_icons[index] || 'setup',
-        link: {},
+        icon: item.icon,
+        link: link_of(item),
     }));
 
 const defaultServiceNav: DefaultServiceNav = {

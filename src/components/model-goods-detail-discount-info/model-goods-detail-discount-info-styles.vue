@@ -38,7 +38,7 @@
                     <padding :value="form.item_padding"></padding>
                 </el-form-item>
                 <el-form-item label="间距">
-                    <slider v-model="form.item_gap" :min="0" :max="24"></slider>
+                    <slider v-model="form.item_gap" :min="0" :max="50"></slider>
                 </el-form-item>
             </card-container>
             <card-container v-else>
@@ -47,7 +47,7 @@
                     <color-picker v-model="form.text_color" default-color="rgba(255, 77, 109, 1)"></color-picker>
                 </el-form-item>
                 <el-form-item v-if="is_text" label="间距">
-                    <slider v-model="form.item_gap" :min="0" :max="24"></slider>
+                    <slider v-model="form.item_gap" :min="0" :max="50"></slider>
                 </el-form-item>
             </card-container>
             <template v-if="show_view">

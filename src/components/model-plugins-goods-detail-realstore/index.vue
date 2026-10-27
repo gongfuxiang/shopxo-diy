@@ -91,9 +91,9 @@ const props = defineProps({
 
 /** DIY 预览，真实门店由后台按当前商品下发 */
 const stores = [
-    { name: '内蒙古牛肉干', state: '营业中', hours: '全天', address: '内蒙古自治区包头市石拐区艳艳超市', phone: false },
-    { name: '永琪美容美发', state: '营业中', hours: '全天', address: '天津市天津市河东区金湾花园2号楼', phone: false },
-    { name: 'ShopXO测试门店', state: '营业中', hours: '全天（周一至周日）', address: '北京市北京市西城区浦江科技广场', phone: true },
+    { name: '多门店店铺名称1', state: '营业中', hours: '全天', address: '多门店店铺地址1', phone: false },
+    { name: '多门店店铺名称2', state: '营业中', hours: '09:00-21:00', address: '多门店店铺地址2', phone: true },
+    { name: '多门店店铺名称3', state: '营业中', hours: '全天', address: '多门店店铺地址3', phone: false },
 ];
 
 const field_show = ref<string[]>([...goods_realstore_field_show]);
@@ -196,7 +196,7 @@ watch(
             const bar_start = style.title_bar_color || 'rgba(255,105,120,1)';
             const bar_end = style.title_bar_color_end || bar_start;
             title_bar_style.value = `background:linear-gradient(180deg, ${bar_start}, ${bar_end});width:3px;height:${bar_h}px;border-radius:2px;`;
-            title_bar_img_style.value = `width:${bar_size}px;height:${bar_size}px;`;
+            title_bar_img_style.value = `height:${bar_size}px;width:auto;max-width:100%;`;
             const more_size = Number(style.more_size) || 12;
             const more_color = style.more_color || 'rgba(153, 153, 153, 1)';
             const header_line = Math.max(title_size, more_size, 20);
@@ -287,6 +287,7 @@ watch(
 }
 .header-left {
     min-width: 0;
+    max-width: 100%;
 }
 .header-right {
     max-height: 100%;
@@ -305,8 +306,18 @@ watch(
 }
 .title-bar-img {
     display: block;
-    overflow: hidden;
+    width: auto !important;
+    max-width: 100%;
+    flex-shrink: 1;
+    min-width: 0;
     align-self: center;
+    :deep(.el-image__inner),
+    :deep(img) {
+        width: auto !important;
+        height: 100% !important;
+        max-width: 100%;
+        object-fit: contain;
+    }
 }
 .title {
     min-width: 0;

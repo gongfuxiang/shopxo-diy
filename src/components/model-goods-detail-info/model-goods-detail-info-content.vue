@@ -184,6 +184,12 @@ if (!Array.isArray(form.field_show)) {
     const keep = filtered.length > 0 || form.field_show.every((k) => allow.has(String(k)) || ['tiers', 'coupons', 'actions'].includes(String(k)));
     form.field_show = [...new Set(keep ? filtered : default_fields())];
 }
+if (form.brief_ready !== '1') {
+    if (Array.isArray(form.field_show) && form.field_show.length > 0 && !form.field_show.map(String).includes('brief')) {
+        form.field_show.push('brief');
+    }
+    form.brief_ready = '1';
+}
 if (form.indicator_show == null) {
     form.indicator_show = true;
 }

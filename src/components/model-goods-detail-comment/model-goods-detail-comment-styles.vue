@@ -38,7 +38,7 @@
                     </el-form-item>
                     <template v-else>
                         <el-form-item label="装饰大小">
-                            <slider v-model="form.title_bar_size" :min="10" :max="40"></slider>
+                            <slider v-model="form.title_bar_size" :min="10" :max="100"></slider>
                         </el-form-item>
                         <el-form-item v-if="has_title_bar_icon" label="图标颜色">
                             <color-picker v-model="form.title_bar_icon_color" default-color="rgba(255, 105, 120, 1)"></color-picker>
@@ -133,7 +133,7 @@
                     <color-picker v-model="form.item_bg" default-color="rgba(255, 255, 255, 1)"></color-picker>
                 </el-form-item>
                 <el-form-item v-if="line_block" label="分割线">
-                    <color-picker v-model="form.divider_color" default-color="rgba(240, 240, 240, 1)"></color-picker>
+                    <color-picker v-model="form.divider_color" default-color="rgba(247, 247, 247, 1)"></color-picker>
                 </el-form-item>
                 <el-form-item :label="line_block ? '整块圆角' : '条目圆角'">
                     <radius :value="form.item_radius"></radius>
@@ -145,7 +145,7 @@
                     <padding :value="form.item_padding"></padding>
                 </el-form-item>
                 <el-form-item v-if="!line_block" label="条目间距">
-                    <slider v-model="form.item_gap" :min="0" :max="24"></slider>
+                    <slider v-model="form.item_gap" :min="0" :max="100"></slider>
                 </el-form-item>
                 <el-form-item label="头像大小">
                     <slider v-model="form.avatar_size" :min="20" :max="56"></slider>
@@ -464,8 +464,8 @@ if (typeof form.item_padding === 'number') {
 if (form.slide_width == null) {
     form.slide_width = 260;
 }
-if (form.divider_color == null) {
-    form.divider_color = 'rgba(240, 240, 240, 1)';
+if (form.divider_color == null || form.divider_color === 'rgba(240, 240, 240, 1)' || form.divider_color === 'rgba(238, 238, 238, 1)') {
+    form.divider_color = 'rgba(247, 247, 247, 1)';
 }
 if (form.score_panel_bg == null) {
     form.score_panel_bg = 'rgba(255, 245, 245, 1)';

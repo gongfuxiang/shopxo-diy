@@ -25,7 +25,7 @@
                                 ></icon>
                             </template>
                         </template>
-                        <span v-if="title_show === '1'" class="fw-b flex-shrink" :style="title_style">{{ title_text }}</span>
+                        <span v-if="title_show === '1' && title_text" class="fw-b flex-shrink" :style="title_style">{{ title_text }}</span>
                     </div>
                 </div>
 
@@ -96,7 +96,7 @@ watch(
         const style = newVal?.style;
         if (content) {
             normalize_goods_intro_content(content);
-            title_text.value = String(content.title_text || '商品详情');
+            title_text.value = content.title_text == null ? '商品详情' : String(content.title_text);
             title_show.value = String(content.title_show ?? '1') === '0' ? '0' : '1';
             header_align.value = ['left', 'center', 'right'].includes(String(content.header_align))
                 ? String(content.header_align)
@@ -166,7 +166,7 @@ watch(
             const bar_c2 = style.title_bar_color_end || '';
             const bar_bg = bar_c2 ? `linear-gradient(180deg, ${bar_c1}, ${bar_c2})` : bar_c1;
             title_bar_style.value = `background:${bar_bg};height:${Math.max(bar_size, Math.round(title_size * 0.95))}px;`;
-            title_bar_img_style.value = `width:${bar_size}px;height:${bar_size}px;`;
+            title_bar_img_style.value = `height:${bar_size}px;width:auto;max-width:100%;`;
             title_bar_img_error_style.value = `width:${Math.max(8, Math.round(bar_size * 0.6))}px;`;
             title_style.value = `color:${style.title_color || '#333'};font-size:${title_size}px;font-weight:${style.title_weight || 'bold'};`;
         }
@@ -185,6 +185,7 @@ watch(
 }
 .header-inner {
     max-width: 100%;
+    min-width: 0;
 }
 .title-bar {
     width: 3px;
@@ -193,8 +194,18 @@ watch(
 }
 .title-bar-img {
     display: block;
-    overflow: hidden;
+    width: auto !important;
+    max-width: 100%;
+    flex-shrink: 1;
+    min-width: 0;
     align-self: center;
+    :deep(.el-image__inner),
+    :deep(img) {
+        width: auto !important;
+        height: 100% !important;
+        max-width: 100%;
+        object-fit: contain;
+    }
 }
 .body {
     width: 100%;

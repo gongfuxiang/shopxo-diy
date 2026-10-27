@@ -59,6 +59,7 @@ export const goods_info_retail_fields = [
     { name: '售价标签', value: 'price_label' },
     { name: '原价', value: 'market_price' },
     { name: '标题', value: 'title' },
+    { name: '简述', value: 'brief' },
     { name: '浏览量', value: 'views' },
     { name: '库存', value: 'stock' },
     { name: '销量', value: 'sales' },
@@ -125,8 +126,10 @@ export type GoodsInfoComData = {
         indicator_position: string;
         /** before 标题前面 / row 独立行 */
         tag_position: string;
-        /** 分割线是否显示 */
+        /** 分割线是否显示，管辅助信息上面那根 */
         divider_show: boolean;
+        /** 样式三、样式五规格上面那根分割线 */
+        sku_divider_show: boolean;
         /** 样式五分享、收藏 */
         share_text: string;
         share_icon: string;
@@ -200,6 +203,11 @@ export type GoodsInfoComData = {
         title_weight: string;
         meta_color: string;
         meta_size: number;
+        brief_gap: number;
+        meta_gap: number;
+        /** 样式三、样式五规格分割线颜色和间距 */
+        sku_divider_color: string;
+        sku_gap: number;
         /** 样式五规格行左侧标题 */
         sku_title_color: string;
         sku_title_size: number;
@@ -262,6 +270,7 @@ const defaultGoodsDetailInfo: GoodsInfoComData = {
         indicator_position: 'center-bottom',
         tag_position: 'before',
         divider_show: true,
+        sku_divider_show: true,
         share_text: '分享',
         share_icon: 'share-circle',
         share_img: [],
@@ -323,6 +332,10 @@ const defaultGoodsDetailInfo: GoodsInfoComData = {
         meta_size: 11,
         sku_title_color: 'rgba(153, 153, 153, 1)',
         sku_title_size: 11,
+        brief_gap: 6,
+        meta_gap: 8,
+        sku_divider_color: 'rgba(247, 247, 247, 1)',
+        sku_gap: 12,
         tag_color: 'rgba(255, 77, 79, 1)',
         tag_border_color: 'rgba(255, 77, 79, 1)',
         tag_bg_color: 'rgba(255, 255, 255, 1)',

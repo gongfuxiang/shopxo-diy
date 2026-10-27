@@ -43,7 +43,7 @@
                     </el-checkbox-group>
                 </el-form-item>
                 <el-form-item label="标题文案">
-                    <el-input v-model="form.title_text" maxlength="12" placeholder="商品问答"></el-input>
+                    <el-input v-model="form.title_text" maxlength="12" placeholder="商品问答" clearable></el-input>
                 </el-form-item>
                 <el-form-item label="对齐方式">
                     <el-radio-group v-model="form.header_align">

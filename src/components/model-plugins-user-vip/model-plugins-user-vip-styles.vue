@@ -25,7 +25,20 @@
                         v-model:color="form.title_color"
                         v-model:size="form.title_size"
                         :type-list="['color', 'size']"
-                    ></color-text-size-group>
+                    >
+                        <el-form-item label="加粗" :label-width="36" class="mb-0 w form-item-child-label">
+                            <el-switch v-model="form.title_bold" active-value="1" inactive-value="0"></el-switch>
+                        </el-form-item>
+                        <el-form-item label="背景" :label-width="36" class="mb-0 w form-item-child-label">
+                            <color-picker v-model="form.title_bg_color"></color-picker>
+                        </el-form-item>
+                        <el-form-item label="圆角" :label-width="36" class="mb-0 w form-item-child-label">
+                            <radius :value="form.title_radius"></radius>
+                        </el-form-item>
+                        <el-form-item label="内边距" class="mb-0 w form-item-child-label title-padding-label">
+                            <padding :value="form.title_padding"></padding>
+                        </el-form-item>
+                    </color-text-size-group>
                 </el-form-item>
                 <el-form-item v-if="show_end_time_style" label="结束时间">
                     <color-text-size-group
@@ -74,7 +87,18 @@
                 <card-container>
                     <div class="mb-12">进度条设置</div>
                     <el-form-item label="文案">
-                        <color-picker v-model="form.tip_color"></color-picker>
+                        <color-text-size-group
+                            v-model:color="form.tip_color"
+                            v-model:size="form.tip_size"
+                            :type-list="['color', 'size']"
+                        ></color-text-size-group>
+                    </el-form-item>
+                    <el-form-item label="百分比">
+                        <color-text-size-group
+                            v-model:color="form.progress_percent_color"
+                            v-model:size="form.progress_percent_size"
+                            :type-list="['color', 'size']"
+                        ></color-text-size-group>
                     </el-form-item>
                     <el-form-item label="轨道">
                         <color-picker v-model="form.progress_bg_color"></color-picker>
@@ -215,10 +239,27 @@ const ensure_rules_box = () => {
     }
 };
 ensure_rules_box();
+/** 样式四默认做成原来 VIP.1 的胶囊；其它风格无背景、无圆角、无内边距 */
+const ensure_title_box = () => {
+    const is_pill = String(props.content?.theme ?? '0') === '3';
+    if (form.value.title_bg_color == null) {
+        if (is_pill && form.value.title_color === 'rgba(80, 45, 10, 1)') {
+            form.value.title_color = 'rgba(255, 248, 232, 1)';
+        }
+        form.value.title_bg_color = is_pill ? 'rgba(80, 45, 10, 0.55)' : '';
+    }
+    if (!form.value.title_padding || typeof form.value.title_padding !== 'object') {
+        form.value.title_padding = is_pill
+            ? { padding: 0, padding_top: 1, padding_right: 5, padding_bottom: 1, padding_left: 5 }
+            : { padding: 0, padding_top: 0, padding_right: 0, padding_bottom: 0, padding_left: 0 };
+    }
+    fill_corner_radius(form.value, 'title_radius', is_pill ? 4 : 0);
+};
+ensure_title_box();
 
 /** 与预览一致：开关关或当前风格不支持 → 不显示样式配置。等级名称和结束时间始终展示 */
 const show_title_style = computed(() => true);
-const show_icon_style = computed(() => icon_show.value && ['0', '1', '2', '4', '5'].includes(theme.value));
+const show_icon_style = computed(() => icon_show.value && ['0', '1', '2', '3', '4', '5'].includes(theme.value));
 const show_end_time_style = computed(() => true);
 const show_button_style = computed(() => button_show.value);
 const show_progress_style = computed(() => progress_show.value && ['3', '4'].includes(theme.value));
@@ -269,7 +310,17 @@ onMounted(() => {
         form.value.title_color = 'rgba(51, 51, 51, 1)';
     }
     if (form.value.title_size === undefined) {
-        form.value.title_size = 15;
+        form.value.title_size = String(props.content?.theme ?? '0') === '3' ? 12 : 15;
+    }
+    if (String(props.content?.theme ?? '0') === '3' && form.value.title_size_ready !== '1') {
+        const title_size = Number(form.value.title_size);
+        if (form.value.title_size == null || form.value.title_size === '' || title_size === 15) {
+            form.value.title_size = 12;
+        }
+        form.value.title_size_ready = '1';
+    }
+    if (form.value.title_bold !== '0' && form.value.title_bold !== '1') {
+        form.value.title_bold = '0';
     }
     if (form.value.desc_color === undefined) {
         form.value.desc_color = 'rgba(120, 100, 70, 1)';
@@ -282,6 +333,12 @@ onMounted(() => {
     }
     if (form.value.end_time_size === undefined) {
         form.value.end_time_size = 11;
+    }
+    if (form.value.progress_percent_color == null || form.value.progress_percent_color === '') {
+        form.value.progress_percent_color = form.value.tip_color || 'rgba(120, 70, 30, 0.9)';
+    }
+    if (form.value.progress_percent_size == null || form.value.progress_percent_size === '') {
+        form.value.progress_percent_size = 11;
     }
     if (form.value.button_bg_color === undefined) {
         form.value.button_bg_color = 'rgba(51, 51, 51, 1)';
@@ -311,6 +368,9 @@ onMounted(() => {
     }
     if (form.value.tip_color === undefined) {
         form.value.tip_color = 'rgba(255, 255, 255, 0.85)';
+    }
+    if (form.value.tip_size == null || form.value.tip_size === '') {
+        form.value.tip_size = 11;
     }
     if (form.value.rules_color === undefined) {
         form.value.rules_color = 'rgba(255, 255, 255, 0.9)';
@@ -351,5 +411,9 @@ onMounted(() => {
 <style lang="scss" scoped>
 .styles {
     width: 100%;
+}
+:deep(.title-padding-label > .el-form-item__label) {
+    width: calc(3em + 12px) !important;
+    white-space: nowrap;
 }
 </style>

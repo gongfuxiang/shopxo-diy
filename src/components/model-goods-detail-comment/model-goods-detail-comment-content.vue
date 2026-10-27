@@ -12,7 +12,7 @@
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item label="右侧名称" label-width="70">
-                    <el-input v-model="form.right_text" maxlength="8" :placeholder="form.header_theme === '1' ? '查看全部' : '好评率'"></el-input>
+                    <el-input v-model="form.right_text" maxlength="8" clearable :placeholder="form.header_theme === '1' ? '查看全部' : '好评率'"></el-input>
                 </el-form-item>
                 <el-form-item label="左侧装饰">
                     <el-switch v-model="form.title_bar_show" active-value="1" inactive-value="0"></el-switch>
@@ -33,7 +33,7 @@
                         <el-radio v-for="item in list_themes" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
                     </el-radio-group>
                 </el-form-item>
-                <el-form-item v-if="form.list_theme === '2'" label="大评分块">
+                <el-form-item v-if="form.list_theme === '2'" label="头部概览">
                     <el-switch v-model="form.score_panel_show" active-value="1" inactive-value="0"></el-switch>
                 </el-form-item>
             </card-container>
@@ -46,7 +46,7 @@
                     </el-checkbox-group>
                 </el-form-item>
                 <el-form-item v-if="Array.isArray(form.field_show) && form.field_show.includes('title')" label="标题文案">
-                    <el-input v-model="form.title_text" maxlength="12" placeholder="商品评价"></el-input>
+                    <el-input v-model="form.title_text" maxlength="12" placeholder="商品评价" clearable></el-input>
                 </el-form-item>
                 <el-form-item label="对齐方式">
                     <el-radio-group v-model="form.header_align">

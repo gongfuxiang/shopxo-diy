@@ -38,7 +38,7 @@
                     </el-form-item>
                     <template v-else>
                         <el-form-item label="装饰大小">
-                            <slider v-model="form.title_bar_size" :min="10" :max="40"></slider>
+                            <slider v-model="form.title_bar_size" :min="10" :max="100"></slider>
                         </el-form-item>
                         <el-form-item v-if="has_title_bar_icon" label="图标颜色">
                             <color-picker v-model="form.title_bar_icon_color" default-color="rgba(255, 105, 120, 1)"></color-picker>
@@ -126,10 +126,10 @@
                     <slider v-model="form.slide_width" :min="180" :max="300"></slider>
                 </el-form-item>
                 <el-form-item v-if="list_theme === '1' || list_theme === '2'" label="条目间距">
-                    <slider v-model="form.item_gap" :min="0" :max="24"></slider>
+                    <slider v-model="form.item_gap" :min="0" :max="100"></slider>
                 </el-form-item>
                 <el-form-item v-if="list_theme === '0'" label="分割线">
-                    <color-picker v-model="form.divider_color" default-color="rgba(238, 238, 238, 1)"></color-picker>
+                    <color-picker v-model="form.divider_color" default-color="rgba(247, 247, 247, 1)"></color-picker>
                 </el-form-item>
                 <el-form-item label="条目内边距">
                     <padding :value="form.item_padding"></padding>
@@ -362,8 +362,8 @@ if (!form.more_radius || typeof form.more_radius !== 'object') {
 if (!form.more_padding || typeof form.more_padding !== 'object') {
     form.more_padding = qa_right_box_defaults(header_theme.value === '2').more_padding;
 }
-if (form.divider_color == null) {
-    form.divider_color = 'rgba(238, 238, 238, 1)';
+if (form.divider_color == null || form.divider_color === 'rgba(240, 240, 240, 1)' || form.divider_color === 'rgba(238, 238, 238, 1)') {
+    form.divider_color = 'rgba(247, 247, 247, 1)';
 }
 if (form.action_color == null) {
     form.action_color = 'rgba(102, 102, 102, 1)';

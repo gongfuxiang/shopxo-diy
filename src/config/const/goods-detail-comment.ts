@@ -282,7 +282,7 @@ export const apply_best_comment_list_style = (s: Record<string, any>, list_theme
         s.item_radius = comment_corner_radius(10);
         s.item_gap = 0;
         s.item_padding = pad_n(12);
-        s.divider_color = 'rgba(240, 240, 240, 1)';
+        s.divider_color = 'rgba(247, 247, 247, 1)';
         s.img_size = 56;
         s.avatar_size = 32;
         s.star_active_color = 'rgba(255, 77, 79, 1)';
@@ -345,7 +345,7 @@ export type GoodsCommentComData = {
         header_theme: string;
         /** 列表风格 0卡片 1分割 2评分概览 3紧凑 4时间列表 5滑动 */
         list_theme: string;
-        /** 是否显示大评分块（评分概览），1显示 0隐藏 */
+        /** 是否显示头部概览（评分概览），1显示 0隐藏 */
         score_panel_show: string;
         /** 标题左侧装饰：1显示 0隐藏，默认显示 */
         title_bar_show: string;
@@ -477,7 +477,7 @@ const build_default_comment_style = () => {
         title_bar_size: 14,
         title_bar_icon_color: 'rgba(255, 105, 120, 1)',
         slide_width: 260,
-        divider_color: 'rgba(240, 240, 240, 1)',
+        divider_color: 'rgba(247, 247, 247, 1)',
         score_panel_bg: 'rgba(255, 245, 245, 1)',
         score_num_color: 'rgba(255, 77, 79, 1)',
         score_num_size: 28,

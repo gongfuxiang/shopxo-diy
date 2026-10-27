@@ -6,7 +6,7 @@
                 :class="['header-theme' + header_theme, 'list-theme' + list_theme]"
                 :style="wrap_style"
             >
-                <!-- 评价头部（独立风格 / 内边距 / 背景）；大评分块挂在标题区下 -->
+                <!-- 评价头部（独立风格 / 内边距 / 背景）；头部概览挂在标题区下 -->
                 <div v-if="show_header" class="header flex-col" :style="header_box_style">
                     <div v-if="show_header_row" class="header-row flex-row align-c gap-8" :class="'align-' + header_align">
                         <div class="header-left flex-row align-c gap-6 oh">
@@ -51,7 +51,7 @@
                         <div class="flex-col align-c gap-2 flex-shrink">
                             <div class="score-num" :style="score_num_style">{{ mock.score_avg }}</div>
                             <div v-if="is_show('score')" class="stars flex-row align-c gap-2">
-                                <span v-for="s in 5" :key="s" class="star" :style="star_active_style">★</span>
+                                <span v-for="s in 5" :key="s" class="star" :style="s <= Number(mock.score_avg) ? star_active_style : star_inactive_style">★</span>
                             </div>
                         </div>
                         <div v-if="is_show('rate') || is_show('count')" class="flex-1 oh">
@@ -181,7 +181,7 @@ const mock_base = {
     list_with_img: [
         {
             nickname: '用户昵称',
-            score: 5,
+            score: 4,
             time: '10-10 10:13',
             content: '这个商品真的很不错，物流也很快，包装完好，强烈推荐给大家...',
             img_count: 5,
@@ -189,7 +189,7 @@ const mock_base = {
         },
         {
             nickname: '用户昵称',
-            score: 4,
+            score: 5,
             time: '10-09 18:22',
             content: '质量还可以，整体满意，下次还会回购。',
             img_count: 2,
@@ -197,7 +197,7 @@ const mock_base = {
         },
         {
             nickname: '小***米',
-            score: 5,
+            score: 3,
             time: '10-08 09:40',
             content: '颜色和图片一致，手感也不错，推荐购买。',
             img_count: 3,
@@ -207,14 +207,6 @@ const mock_base = {
     list_text: [
         {
             nickname: '匿名',
-            score: 5,
-            time: '10-10 10:13',
-            content: '按行计算、一行为一条评价内容、每行内容不要超过200个字符',
-            img_count: 0,
-            more: 0,
-        },
-        {
-            nickname: '微***户',
             score: 4,
             time: '10-10 10:13',
             content: '按行计算、一行为一条评价内容、每行内容不要超过200个字符',
@@ -224,6 +216,14 @@ const mock_base = {
         {
             nickname: '微***户',
             score: 5,
+            time: '10-10 10:13',
+            content: '按行计算、一行为一条评价内容、每行内容不要超过200个字符',
+            img_count: 0,
+            more: 0,
+        },
+        {
+            nickname: '微***户',
+            score: 3,
             time: '10-10 10:13',
             content: '按行计算、一行为一条评价内容、每行内容不要超过200个字符',
             img_count: 0,
@@ -337,7 +337,7 @@ const score_rate_text = computed(() => {
 const header_right_style = computed(() =>
     (header_theme.value === '0' || header_theme.value === '2') && is_show('rate') ? rate_pill_style.value : rate_style.value
 );
-/** 大评分块：挂在标题区，可由开关关闭（内部星星/好评率仍跟 field_show） */
+/** 头部概览：挂在标题区，可由开关关闭（内部星星/好评率仍跟 field_show） */
 const show_score_panel = computed(() => list_theme.value === '2' && score_panel_show.value === '1');
 /** 标题左侧装饰：竖线 / 图片图标 */
 const show_title_bar = computed(() => title_bar_show.value === '1');
@@ -565,6 +565,13 @@ watch(
                 }
                 style.line_shell_ready = true;
             }
+            if (list_theme.value === '3' && style.compact_gap_ready !== true) {
+                const compact_gap = Number(style.item_gap);
+                if (!Number.isFinite(compact_gap) || compact_gap === 0) {
+                    style.item_gap = 8;
+                }
+                style.compact_gap_ready = true;
+            }
             const item_gap_now = Number(style.item_gap);
             const item_gap = Number.isFinite(item_gap_now) ? item_gap_now : 10;
             const sw = Number(style.slide_width) || 260;
@@ -610,7 +617,10 @@ watch(
                 slide_item_style.value = '';
             }
             item_style.value = `${item_bg_css}${item_radius_css}${item_pad_css}box-sizing:border-box;`;
-            item_line_style.value = `${item_pad_css}box-sizing:border-box;border-bottom:1px solid ${style.divider_color || '#f0f0f0'};`;
+            if (style.divider_color == null || style.divider_color === 'rgba(240, 240, 240, 1)' || style.divider_color === 'rgba(238, 238, 238, 1)') {
+                style.divider_color = 'rgba(247, 247, 247, 1)';
+            }
+            item_line_style.value = `${item_pad_css}box-sizing:border-box;border-bottom:1px solid ${style.divider_color || 'rgba(247, 247, 247, 1)'};`;
 
             nickname_style.value = `color:${style.nickname_color || '#333'};font-size:${style.nickname_size || 13}px;`;
             content_style.value = `color:${style.content_text_color || '#333'};font-size:${style.content_text_size || 13}px;line-height:1.5;`;
@@ -641,7 +651,7 @@ watch(
             const bar_c2 = style.title_bar_color_end || '';
             const bar_bg = bar_c2 ? `linear-gradient(180deg, ${bar_c1}, ${bar_c2})` : bar_c1;
             title_bar_style.value = `background:${bar_bg};height:${Math.max(bar_size, Math.round(title_size * 0.9))}px;`;
-            title_bar_img_style.value = `width:${bar_size}px;height:${bar_size}px;`;
+            title_bar_img_style.value = `height:${bar_size}px;width:auto;max-width:100%;`;
             title_bar_img_error_style.value = `width:${Math.max(8, Math.round(bar_size * 0.6))}px;`;
             time_style.value = `color:${style.time_color || '#999'};font-size:${style.time_size || 11}px;`;
             if (!style.review_padding || typeof style.review_padding !== 'object') {
@@ -657,7 +667,7 @@ watch(
             review_arrow_size.value = Number(style.review_arrow_size) || 12;
             review_arrow_color.value = style.review_arrow_color || action_color_css.value;
             review_img_style.value = `width:${review_arrow_size.value}px;height:${review_arrow_size.value}px;`;
-            divider_style.value = `background:${style.divider_color || '#eee'};`;
+            divider_style.value = `background:${style.divider_color || 'rgba(247, 247, 247, 1)'};`;
             const indent = is_show('avatar') ? av + 8 : 0;
             content_indent_style.value = indent > 0 ? `padding-left:${indent}px;` : '';
         }
@@ -701,6 +711,7 @@ watch(
 }
 .header-left {
     min-width: 0;
+    max-width: 100%;
 }
 .score-panel {
     width: 100%;
@@ -767,8 +778,18 @@ watch(
 }
 .title-bar-img {
     display: block;
-    overflow: hidden;
+    width: auto !important;
+    max-width: 100%;
+    flex-shrink: 1;
+    min-width: 0;
     align-self: center;
+    :deep(.el-image__inner),
+    :deep(img) {
+        width: auto !important;
+        height: 100% !important;
+        max-width: 100%;
+        object-fit: contain;
+    }
 }
 .divider {
     height: 1px;

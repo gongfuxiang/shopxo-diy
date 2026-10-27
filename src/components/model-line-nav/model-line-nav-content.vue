@@ -58,6 +58,7 @@
 </template>
 <script setup lang="ts">
 import { get_math } from '@/utils';
+import { ensure_line_nav_links } from '@/config/const/line-nav';
 
 const props = defineProps({
     value: {
@@ -79,6 +80,7 @@ if (!Array.isArray(form.nav_list)) {
             item.icon = 'setup';
         }
     });
+    ensure_line_nav_links(form.nav_list);
 }
 if (form.layout == null) {
     form.layout = 'left';

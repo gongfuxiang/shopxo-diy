@@ -18,9 +18,6 @@
                 <el-form-item v-if="support_icon" label="等级图标">
                     <el-switch v-model="form.icon_show" active-value="1" inactive-value="0"></el-switch>
                 </el-form-item>
-                <el-form-item v-if="support_level_tag" label="等级角标">
-                    <el-switch v-model="form.level_tag_show" active-value="1" inactive-value="0"></el-switch>
-                </el-form-item>
                 <el-form-item label="操作按钮">
                     <el-switch v-model="form.button_show" active-value="1" inactive-value="0"></el-switch>
                 </el-form-item>
@@ -76,7 +73,7 @@ const theme_list = [
 
 const theme = computed(() => String(form.theme ?? '0'));
 /** 0横条 1暗金 2弧底卡 3升级进度 4解锁进度 5居中卡 */
-const support_icon = computed(() => ['0', '1', '2', '4', '5'].includes(theme.value));
+const support_icon = computed(() => ['0', '1', '2', '3', '4', '5'].includes(theme.value));
 const support_progress = computed(() => ['3', '4'].includes(theme.value));
 /** 样式四规则在顶部独立；样式五规则在进度区域内，需进度开启后才显示该开关 */
 const support_rules = computed(() => {
@@ -88,7 +85,6 @@ const support_rules = computed(() => {
     }
     return false;
 });
-const support_level_tag = computed(() => theme.value === '3');
 
 /** 切换风格时打开相关显示开关，并套用峰值配色 */
 const theme_change = (val: string | number | boolean | undefined) => {
@@ -143,11 +139,11 @@ const theme_change = (val: string | number | boolean | undefined) => {
             progress_bg_color: 'rgba(255, 255, 255, 0.35)',
             progress_fill_color: 'rgba(255, 140, 60, 1)',
             content_color_list: [
-                { color: 'rgba(31, 31, 31, 1)', color_percentage: undefined },
-                { color: 'rgba(44, 36, 24, 1)', color_percentage: undefined },
-                { color: 'rgba(26, 26, 26, 1)', color_percentage: undefined },
+                { color: 'rgba(74, 46, 18, 1)', color_percentage: undefined },
+                { color: 'rgba(156, 108, 48, 1)', color_percentage: undefined },
+                { color: 'rgba(52, 32, 14, 1)', color_percentage: undefined },
             ],
-            content_direction: '180deg',
+            content_direction: '90deg',
         },
         '2': {
             title_color: 'rgba(232, 211, 176, 1)',
@@ -170,7 +166,7 @@ const theme_change = (val: string | number | boolean | undefined) => {
             content_direction: '180deg',
         },
         '3': {
-            title_color: 'rgba(80, 45, 10, 1)',
+            title_color: 'rgba(255, 248, 232, 1)',
             desc_color: 'rgba(120, 70, 30, 0.85)',
             end_time_color: 'rgba(120, 70, 30, 0.85)',
             button_bg_color: 'rgba(255, 255, 255, 1)',
@@ -233,9 +229,13 @@ const theme_change = (val: string | number | boolean | undefined) => {
     };
     const preset = style_presets[t] || style_presets['0'];
     Object.assign(s, preset, {
-        title_size: 15,
+        title_size: t === '3' ? 12 : 15,
+        title_size_ready: '1',
         desc_size: 11,
         end_time_size: 11,
+        progress_percent_color: preset.tip_color,
+        progress_percent_size: 11,
+        tip_size: 11,
         button_size: 12,
         rules_size: 11,
         rules_arrow_size: 10,
@@ -303,6 +303,20 @@ const theme_change = (val: string | number | boolean | undefined) => {
     fill_corner_radius(s, 'rules_radius', 0);
     if (s.rules_radius && typeof s.rules_radius === 'object') {
         Object.assign(s.rules_radius, corner_radius(0));
+    }
+    const title_pad = t === '3'
+        ? { padding: 0, padding_top: 1, padding_right: 5, padding_bottom: 1, padding_left: 5 }
+        : { padding: 0, padding_top: 0, padding_right: 0, padding_bottom: 0, padding_left: 0 };
+    s.title_bg_color = t === '3' ? 'rgba(80, 45, 10, 0.55)' : '';
+    if (s.title_padding && typeof s.title_padding === 'object') {
+        Object.assign(s.title_padding, title_pad);
+    } else {
+        s.title_padding = title_pad;
+    }
+    const title_radius = t === '3' ? 4 : 0;
+    fill_corner_radius(s, 'title_radius', title_radius);
+    if (s.title_radius && typeof s.title_radius === 'object') {
+        Object.assign(s.title_radius, corner_radius(title_radius));
     }
     if (s.rules_border_size && typeof s.rules_border_size === 'object') {
         Object.assign(s.rules_border_size, border_size);

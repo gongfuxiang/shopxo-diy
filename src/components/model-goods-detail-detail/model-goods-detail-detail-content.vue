@@ -10,7 +10,7 @@
                     <el-switch v-model="form.title_show" active-value="1" inactive-value="0"></el-switch>
                 </el-form-item>
                 <el-form-item v-if="form.title_show === '1'" label="标题文案">
-                    <el-input v-model="form.title_text" maxlength="20" placeholder="商品详情"></el-input>
+                    <el-input v-model="form.title_text" maxlength="20" placeholder="商品详情" clearable></el-input>
                 </el-form-item>
                 <el-form-item label="左侧装饰">
                     <el-switch v-model="form.title_bar_show" active-value="1" inactive-value="0"></el-switch>

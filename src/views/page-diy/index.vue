@@ -36,7 +36,7 @@ import { headerAndFooter, diyConfig } from '@/api/diy';
 import CommonAPI from '@/api/common';
 import { commonStore } from '@/store';
 import { magic_config } from '@/config/const/tabs-magic';
-import { get_business, get_type } from '@/utils/common';
+import { get_business, get_id, get_type } from '@/utils/common';
 import { PAGE_DIY_MAP, resolve_page_diy_type, resolve_page_module_list, USER_CENTER_KEY_ALIAS, type PageDiyType } from './types';
 import { useRoute } from 'vue-router';
 
@@ -169,6 +169,7 @@ const GOODS_DETAIL_KEY_ALIAS: Record<string, string> = {
     'plugins-goods-distribution': 'plugins-goods-detail-distribution',
     'goods-wholesale': 'plugins-goods-detail-wholesale',
     'plugins-goods-wholesale': 'plugins-goods-detail-wholesale',
+    'wholesale-rules': 'plugins-goods-detail-wholesale',
     'goods-info': 'goods-detail-info',
     'plugins-goods-detail-coupon': 'goods-detail-discount-info',
 };
@@ -303,50 +304,84 @@ const loading_event = () => {
     }, 1000);
 };
 
-const get_data_url = () => common_store.common.config[page_meta.value.dataUrlKey] || '';
-const get_save_url = () => common_store.common.config[page_meta.value.saveUrlKey] || '';
+const is_dev = import.meta.env.VITE_APP_BASE_API == '/dev-admin';
+
+/** 页面在 PAGE_DIY_MAP 里写了 key，且 init 下发了地址，才算专用接口。没写就用首页装修接口 */
+const config_url = (key?: string) => (key ? common_store.common.config[key] || '' : '');
+const dedicated_data_url = () => config_url(page_meta.value.dataUrlKey);
+const dedicated_save_url = () => config_url(page_meta.value.saveUrlKey);
+const get_data_url = () => dedicated_data_url() || common_store.common.config.diy_detail_url || '';
+const get_save_url = () => dedicated_save_url() || common_store.common.config.diy_save_url || '';
+const uses_diy_record_save = () => !dedicated_save_url();
+
+const record_id = () => String(form.value?.id || get_id() || '');
+
+const fill_form = (parsed: diy_data_item | null, fallback_id = '') => {
+    if (parsed) {
+        if (fallback_id && !parsed.id) {
+            parsed.id = fallback_id;
+        }
+        if (parsed.header.com_data?.style?.immersive_style === '1') {
+            common_store.set_is_immersion_model(true);
+            if (parsed.header.com_data.style.general_safe_distance_value == '1') {
+                common_store.set_is_general_safe_distance(true);
+            }
+        }
+        form.value = parsed;
+        diy_data_item.value = parsed.header;
+    } else {
+        form.value = cloneDeep(temp_form.value);
+        if (fallback_id) {
+            form.value.id = fallback_id;
+        }
+        diy_data_item.value = form.value.header;
+    }
+    key.value = get_math();
+    loading_event();
+};
 
 const init = () => {
     temp_form.value = create_temp_form(page_meta.value.title);
     const data_url = get_data_url();
     if (!data_url) {
-        // 未配置接口：dev 用空模版，生产提示
-        if (import.meta.env.VITE_APP_BASE_API == '/dev-admin') {
-            form.value = cloneDeep(temp_form.value);
-            diy_data_item.value = form.value.header;
-            loading_event();
-            return;
-        }
         is_empty.value = true;
         empty_data.value = '接口未配置';
         loading_event();
         return;
     }
 
-    CommonAPI.getDynamicApi(data_url, { business: get_business() })
+    const homepage = !dedicated_data_url();
+    const id = get_id();
+    if (homepage && !id) {
+        if (is_dev) {
+            fill_form(null);
+            return;
+        }
+        is_empty.value = true;
+        empty_data.value = '没有数据ID';
+        loading_event();
+        return;
+    }
+
+    const params = homepage ? { id } : { business: get_business(), id };
+    CommonAPI.getDynamicApi(data_url, params)
         .then((res: any) => {
-            const parsed = apply_loaded_config(res.data);
+            const parsed = apply_loaded_config(res?.data);
             if (parsed) {
-                if (parsed.header.com_data?.style?.immersive_style === '1') {
-                    common_store.set_is_immersion_model(true);
-                    if (parsed.header.com_data.style.general_safe_distance_value == '1') {
-                        common_store.set_is_general_safe_distance(true);
-                    }
-                }
-                form.value = parsed;
-                diy_data_item.value = parsed.header;
-            } else {
-                form.value = cloneDeep(temp_form.value);
-                diy_data_item.value = form.value.header;
+                fill_form(parsed, id);
+                return;
             }
-            key.value = get_math();
+            if (is_dev && !id) {
+                fill_form(null);
+                return;
+            }
+            is_empty.value = true;
+            empty_data.value = '编辑数据有误';
             loading_event();
         })
         .catch((err: any) => {
-            if (import.meta.env.VITE_APP_BASE_API == '/dev-admin') {
-                form.value = cloneDeep(temp_form.value);
-                diy_data_item.value = form.value.header;
-                loading_event();
+            if (is_dev) {
+                fill_form(null, id);
                 return;
             }
             is_empty.value = true;
@@ -368,7 +403,7 @@ const common_init = async () => {
         localStorage.removeItem('diy_init_common');
         init();
     }
-    if (import.meta.env.VITE_APP_BASE_API == '/dev-admin') {
+    if (is_dev) {
         const temp_data = await import(import.meta.env.VITE_APP_BASE_API == '/dev-admin' ? '../../../temp.d.ts' : '../../../temp_pro.d.ts');
         token.value = '&token=' + temp_data.default.temp_token;
     } else {
@@ -420,25 +455,46 @@ const do_save = (close = false, is_preview = false) => {
     });
 
     const clone_form = cloneDeep(form.value);
+    (clone_form.diy_data || []).forEach((item: any) => {
+        if (item && item.key === 'plugins-goods-detail-goodsservice' && item.com_data && item.com_data.content) {
+            item.com_data.content.data_auto_list = [];
+        }
+    });
     clone_form.header.show_tabs = '1';
     clone_form.header.com_data.style = omit(cloneDeep(clone_form.header.com_data.style), ['position_color']);
     clone_form.footer.show_tabs = '0';
     clone_form.tabs_data = (clone_form.tabs_data || []).map((item: any) => ({ ...item, show_tabs: '0' }));
 
-    const payload = {
-        business: get_business(),
-        config: {
-            header: clone_form.header,
-            footer: clone_form.footer,
-            diy_data: clone_form.diy_data,
-            tabs_data: clone_form.tabs_data,
-        },
-        name: clone_form.model.name,
-        logo: clone_form.model.logo,
-        describe: clone_form.model.describe,
-        is_enable: clone_form.model.is_enable,
-        page_type: page_type.value,
-    };
+    const id = record_id();
+    const payload = uses_diy_record_save()
+        ? {
+              id,
+              logo: clone_form.model.logo,
+              name: clone_form.model.name,
+              is_enable: clone_form.model.is_enable,
+              describe: clone_form.model.describe,
+              config: JSON.stringify({
+                  header: clone_form.header,
+                  footer: clone_form.footer,
+                  diy_data: clone_form.diy_data,
+                  tabs_data: clone_form.tabs_data,
+              }),
+          }
+        : {
+              id,
+              business: get_business(),
+              config: {
+                  header: clone_form.header,
+                  footer: clone_form.footer,
+                  diy_data: clone_form.diy_data,
+                  tabs_data: clone_form.tabs_data,
+              },
+              name: clone_form.model.name,
+              logo: clone_form.model.logo,
+              describe: clone_form.model.describe,
+              is_enable: clone_form.model.is_enable,
+              page_type: page_type.value,
+          };
 
     CommonAPI.getDynamicApi(save_url, payload)
         .then((res: any) => {
@@ -446,9 +502,17 @@ const do_save = (close = false, is_preview = false) => {
             if (!is_preview) {
                 ElMessage.success('保存成功');
             }
-            if (res?.data?.id) {
-                diy_id.value = String(res.data.id);
-                form.value.id = String(res.data.id);
+            const saved = res?.data;
+            const saved_id = saved && typeof saved === 'object' ? saved.id : saved;
+            if (saved_id != null && saved_id !== '') {
+                diy_id.value = String(saved_id);
+                form.value.id = String(saved_id);
+                if (uses_diy_record_save()) {
+                    const next_hash = `#/${page_type.value}?id=${saved_id}`;
+                    if (location.hash !== next_hash) {
+                        history.replaceState({}, '', `${location.pathname}${location.search}${next_hash}`);
+                    }
+                }
             }
             if (is_preview) {
                 preview_dialog.value = true;
