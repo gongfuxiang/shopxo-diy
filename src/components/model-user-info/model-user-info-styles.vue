@@ -3,9 +3,30 @@
         <el-form :model="form" label-width="70">
             <card-container>
                 <div class="mb-12">内容设置</div>
+                <el-form-item label="背景">
+                    <background-common v-model:color_list="form.content_color_list" v-model:direction="form.content_direction" v-model:img_style="form.content_background_img_style" v-model:img="form.content_background_img" @mult_color_picker_event="content_bg_event"></background-common>
+                </el-form-item>
                 <el-form-item label="内边距">
                     <padding :value="form.content_padding"></padding>
                 </el-form-item>
+                <el-form-item label="圆角">
+                    <radius :value="form.content_radius"></radius>
+                </el-form-item>
+            </card-container>
+            <div class="divider-line"></div>
+            <card-container>
+                <div class="mb-12">基础信息</div>
+                <template v-if="show_profile_setting">
+                    <el-form-item label="背景">
+                        <background-common v-model:color_list="form.profile_color_list" v-model:direction="form.profile_direction" v-model:img_style="form.profile_background_img_style" v-model:img="form.profile_background_img" @mult_color_picker_event="profile_bg_event"></background-common>
+                    </el-form-item>
+                    <el-form-item label="内边距">
+                        <padding :value="form.profile_padding"></padding>
+                    </el-form-item>
+                    <el-form-item label="圆角">
+                        <radius :value="form.profile_radius"></radius>
+                    </el-form-item>
+                </template>
                 <el-form-item label="名称">
                     <color-text-size-group
                         v-model:color="form.user_name_color"
@@ -13,21 +34,30 @@
                         v-model:size="form.user_name_size"
                     ></color-text-size-group>
                 </el-form-item>
-                <template v-if="show_id_setting">
-                    <el-form-item v-if="show_id_bg" label="ID背景">
-                        <div class="flex-col gap-10 w">
-                            <div class="size-12">背景色</div>
+                <el-form-item v-if="show_id_setting" label="会员码">
+                    <div class="flex-col w gap-10 id-style-group">
+                        <el-form-item label="背景色" :label-width="36" class="mb-0 w form-item-child-label">
                             <mult-color-picker :value="form.number_code_color_list" :type="form.number_code_direction" @update:value="mult_color_picker_event"></mult-color-picker>
-                        </div>
-                    </el-form-item>
-                    <el-form-item label="ID">
-                        <color-text-size-group
-                            v-model:color="form.number_code_color"
-                            v-model:typeface="form.number_code_weight"
-                            v-model:size="form.number_code_size"
-                        ></color-text-size-group>
-                    </el-form-item>
-                </template>
+                        </el-form-item>
+                        <el-form-item label="颜色" :label-width="36" class="mb-0 w form-item-child-label">
+                            <color-picker v-model="form.number_code_color" default-color="rgba(120, 72, 16, 1)"></color-picker>
+                        </el-form-item>
+                        <el-form-item label="字号" :label-width="36" class="mb-0 w form-item-child-label">
+                            <slider v-model="form.number_code_size" :max="100"></slider>
+                        </el-form-item>
+                        <el-form-item label="字重" :label-width="36" class="mb-0 w form-item-child-label">
+                            <el-radio-group v-model="form.number_code_weight">
+                                <el-radio v-for="item in font_weight" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
+                            </el-radio-group>
+                        </el-form-item>
+                        <el-form-item label="内边距" :label-width="36" class="mb-0 w form-item-child-label">
+                            <padding :value="form.number_code_padding"></padding>
+                        </el-form-item>
+                        <el-form-item label="圆角" :label-width="36" class="mb-0 w form-item-child-label">
+                            <radius :value="form.number_code_radius"></radius>
+                        </el-form-item>
+                    </div>
+                </el-form-item>
                 <el-form-item label="头像大小">
                     <el-radio-group v-model="form.user_avatar_size">
                         <el-radio value="70">大</el-radio>
@@ -56,6 +86,15 @@
                 <div class="divider-line"></div>
                 <card-container>
                     <div class="mb-12">统计设置</div>
+                    <el-form-item label="背景">
+                        <background-common v-model:color_list="form.stats_color_list" v-model:direction="form.stats_direction" v-model:img_style="form.stats_background_img_style" v-model:img="form.stats_background_img" @mult_color_picker_event="stats_bg_event"></background-common>
+                    </el-form-item>
+                    <el-form-item label="内边距">
+                        <padding :value="form.stats_padding"></padding>
+                    </el-form-item>
+                    <el-form-item label="圆角">
+                        <radius :value="form.stats_radius"></radius>
+                    </el-form-item>
                     <el-form-item label="文字">
                         <color-text-size-group
                             v-model:color="form.stats_name_color"
@@ -76,6 +115,15 @@
                 <div class="divider-line"></div>
                 <card-container>
                     <div class="mb-12">入口卡片设置</div>
+                    <el-form-item label="背景">
+                        <background-common v-model:color_list="form.entrance_color_list" v-model:direction="form.entrance_direction" v-model:img_style="form.entrance_background_img_style" v-model:img="form.entrance_background_img" @mult_color_picker_event="entrance_bg_event"></background-common>
+                    </el-form-item>
+                    <el-form-item label="内边距">
+                        <padding :value="form.entrance_padding"></padding>
+                    </el-form-item>
+                    <el-form-item label="圆角">
+                        <radius :value="form.entrance_radius"></radius>
+                    </el-form-item>
                     <el-form-item label="标题">
                         <color-text-size-group
                             v-model:color="form.entrance_title_color"
@@ -91,12 +139,6 @@
                             default-color="rgba(234, 126, 63, 1)"
                             :type-list="['color', 'size']"
                         ></color-text-size-group>
-                    </el-form-item>
-                    <el-form-item label="卡片圆角">
-                        <slider v-model="form.entrance_radius" :min="0" :max="24"></slider>
-                    </el-form-item>
-                    <el-form-item label="卡片背景">
-                        <mult-color-picker :value="form.entrance_color_list" :type="form.entrance_direction" @update:value="entrance_bg_event"></mult-color-picker>
                     </el-form-item>
                     <el-form-item label="竖线">
                         <color-text-size-group
@@ -124,13 +166,46 @@
                     </el-form-item>
                 </card-container>
             </template>
+            <template v-if="show_side_setting">
+                <div class="divider-line"></div>
+                <card-container>
+                    <div class="mb-12">右侧卡片</div>
+                    <el-form-item label="背景">
+                        <background-common v-model:color_list="form.side_color_list" v-model:direction="form.side_direction" v-model:img_style="form.side_background_img_style" v-model:img="form.side_background_img" @mult_color_picker_event="side_bg_event"></background-common>
+                    </el-form-item>
+                    <el-form-item label="内边距">
+                        <padding :value="form.side_padding"></padding>
+                    </el-form-item>
+                    <el-form-item label="圆角">
+                        <radius :value="form.side_radius"></radius>
+                    </el-form-item>
+                    <el-form-item label="标题">
+                        <color-text-size-group
+                            v-model:color="form.side_title_color"
+                            v-model:size="form.side_title_size"
+                            default-color="rgba(51, 51, 51, 1)"
+                            :type-list="['color', 'size']"
+                        ></color-text-size-group>
+                    </el-form-item>
+                    <el-form-item label="副文案">
+                        <color-text-size-group
+                            v-model:color="form.side_desc_color"
+                            v-model:size="form.side_desc_size"
+                            default-color="rgba(234, 126, 63, 1)"
+                            :type-list="['color', 'size']"
+                        ></color-text-size-group>
+                    </el-form-item>
+                </card-container>
+            </template>
         </el-form>
         <div class="divider-line"></div>
         <common-styles :value="form.common_style" @update:value="common_styles_update" />
     </div>
 </template>
 <script setup lang="ts">
-import { old_margin } from '@/utils/common';
+import { font_weight, old_margin } from '@/utils/common';
+import { ensure_user_info_blocks, ensure_user_info_content_box, ensure_user_info_id_box } from '@/config/const/user-info';
+import { watch } from 'vue';
 /**
  * @description: 用户信息 （样式）
  * @param value{Object} 样式数据
@@ -156,6 +231,9 @@ const props = defineProps({
 });
 // 默认值
 let form = ref(props.value);
+ensure_user_info_content_box(form.value);
+ensure_user_info_id_box(form.value, props.theme);
+ensure_user_info_blocks(form.value, props.theme);
 const theme = computed(() => String(props.theme ?? '0'));
 /** config 未下发时按默认展示项；空数组表示用户全部取消勾选 */
 const default_config = ['order_count', 'goods_favor_count', 'goods_browse_count', 'integral_number', 'number_code'];
@@ -176,19 +254,45 @@ const stats_keys = ['order_count', 'goods_favor_count', 'goods_browse_count', 'i
 const show_stats_setting = computed(() => !['4', '5'].includes(theme.value) && stats_keys.some((k) => config_list.value.includes(k)));
 /** 样式一无入口卡片 */
 const show_entrance_setting = computed(() => theme.value !== '0');
+/** 样式四、五、六的基础信息有自己的底 */
+const show_profile_setting = computed(() => ['3', '4', '5'].includes(theme.value));
+/** 样式五右侧卡片 */
+const show_side_setting = computed(() => theme.value === '4' && props.hasSide);
 /** ID：样式五/六固定展示；其余跟随勾选 */
 const show_id_setting = computed(() => ['4', '5'].includes(theme.value) || config_list.value.includes('number_code'));
-/** 仅样式一使用 ID 渐变底 */
-const show_id_bg = computed(() => theme.value === '0');
-// 多颜色选择器事件
 const mult_color_picker_event = (arry: string[], type: number) => {
     form.value.number_code_color_list = arry;
     form.value.number_code_direction = type.toString();
 };
-const entrance_bg_event = (arry: color_list[], type: number) => {
-    form.value.entrance_color_list = arry;
-    form.value.entrance_direction = type.toString();
+const content_bg_event = (arry: color_list[], type: number) => {
+    form.value.content_color_list = arry;
+    form.value.content_direction = type.toString();
 };
+watch(
+    () => [form.value?.number_code_color, form.value?.side_title_color, form.value?.side_desc_color],
+    () => {
+        if (!form.value) {
+            return;
+        }
+        if (form.value.number_code_color === null) {
+            form.value.number_code_color = '';
+        }
+        if (form.value.side_title_color === null) {
+            form.value.side_title_color = '';
+        }
+        if (form.value.side_desc_color === null) {
+            form.value.side_desc_color = '';
+        }
+    }
+);
+const block_bg_event = (prefix: string) => (arry: color_list[], type: number) => {
+    form.value[`${prefix}_color_list`] = arry;
+    form.value[`${prefix}_direction`] = type.toString();
+};
+const stats_bg_event = block_bg_event('stats');
+const entrance_bg_event = block_bg_event('entrance');
+const profile_bg_event = block_bg_event('profile');
+const side_bg_event = block_bg_event('side');
 // 公共样式回调
 const common_styles_update = (val: Object) => {
     form.value.common_style = val;
@@ -225,9 +329,6 @@ onMounted(() => {
     if (form.value.entrance_desc_size === undefined) {
         form.value.entrance_desc_size = 11;
     }
-    if (form.value.entrance_radius === undefined) {
-        form.value.entrance_radius = 12;
-    }
     if (!Array.isArray(form.value.entrance_color_list) || form.value.entrance_color_list.length === 0) {
         const old_bg = form.value.entrance_bg_color || 'rgba(255, 255, 255, 1)';
         form.value.entrance_color_list = [{ color: old_bg, color_percentage: undefined }];
@@ -262,5 +363,11 @@ onMounted(() => {
 <style lang="scss" scoped>
 .styles {
     width: 100%;
+}
+.id-style-group {
+    :deep(.form-item-child-label > .el-form-item__label) {
+        width: calc(3em + 12px) !important;
+        white-space: nowrap;
+    }
 }
 </style>

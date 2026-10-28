@@ -47,10 +47,6 @@ const props = defineProps({
         type: Array as PropType<any[]>,
         default: () => [],
     },
-    radius: {
-        type: Number,
-        default: 12,
-    },
     columns: {
         type: Number,
         default: 2,
@@ -70,6 +66,10 @@ const props = defineProps({
     bgStyle: {
         type: String,
         default: 'background:#fff;',
+    },
+    padding: {
+        type: Object as PropType<paddingStyle>,
+        default: () => ({ padding: 12, padding_top: 12, padding_bottom: 12, padding_left: 12, padding_right: 12 }),
     },
     dividerVColor: {
         type: String,
@@ -101,8 +101,6 @@ const props = defineProps({
     },
 });
 
-const PAD = 12;
-
 const display_list = computed(() => (Array.isArray(props.list) ? props.list : []));
 
 const rows = computed(() => {
@@ -115,7 +113,7 @@ const rows = computed(() => {
     return result;
 });
 
-const grid_style = computed(() => `${props.bgStyle || 'background:#fff;'}border-radius:${props.radius}px;`);
+const grid_style = computed(() => props.bgStyle || 'background:#fff;');
 
 const px = (val: number, fallback = 0) => {
     const n = Number(val);
@@ -137,10 +135,11 @@ const item_padding_style = (row_index: number, col_index: number, row_len: numbe
     const has_h_top = row_index > 0 && h_height.value > 0;
     const has_h_bottom = row_index < rows.value.length - 1 && h_height.value > 0;
 
-    let pt = PAD;
-    let pr = PAD;
-    let pb = PAD;
-    let pl = PAD;
+    const box = props.padding || {};
+    let pt = px(box.padding_top, 12);
+    let pr = px(box.padding_right, 12);
+    let pb = px(box.padding_bottom, 12);
+    let pl = px(box.padding_left, 12);
 
     if (has_v) {
         if (col_index === 0) {

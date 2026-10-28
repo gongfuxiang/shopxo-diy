@@ -12,7 +12,7 @@
                     </el-radio-group>
                 </el-form-item>
                 <el-form-item label="右侧名称">
-                    <el-input v-model="form.right_text" maxlength="8" :placeholder="form.header_theme === '1' ? '查看全部' : '更多'"></el-input>
+                    <el-input v-model="form.right_text" maxlength="8" clearable :placeholder="form.header_theme === '1' ? '查看全部' : '更多'"></el-input>
                 </el-form-item>
                 <el-form-item label="左侧装饰">
                     <el-switch v-model="form.title_bar_show" active-value="1" inactive-value="0"></el-switch>

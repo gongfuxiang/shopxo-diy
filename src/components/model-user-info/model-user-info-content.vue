@@ -11,14 +11,17 @@
                     </el-radio-group>
                 </el-form-item>
             </card-container>
-            <template v-if="show_display_setting">
+            <template v-if="show_display_setting || show_member_prefix">
                 <div class="divider-line"></div>
                 <card-container class="mb-8">
                     <div class="mb-12">展示设置</div>
-                    <el-form-item label="是否展示">
+                    <el-form-item v-if="show_display_setting" label="是否展示">
                         <el-checkbox-group v-model="form.config">
                             <el-checkbox v-for="(item, index) in base_info_list" :key="index" :value="item.value">{{ item.name }}</el-checkbox>
                         </el-checkbox-group>
+                    </el-form-item>
+                    <el-form-item v-if="show_member_prefix" label="会员码前缀" label-width="90">
+                        <el-input v-model="form.number_code_prefix" placeholder="ID" clearable maxlength="10"></el-input>
                     </el-form-item>
                 </card-container>
             </template>
@@ -120,6 +123,10 @@
 <script setup lang="ts">
 import { get_math } from '@/utils';
 import { isEmpty } from 'lodash';
+import { commonStore } from '@/store';
+import { apply_user_info_theme_palette, ensure_user_info_entrance_links, user_info_entrance_link } from '@/config/const/user-info';
+
+const common_store = commonStore();
 
 const props = defineProps({
     value: {
@@ -146,8 +153,10 @@ const show_icon_setting = computed(() => {
     }
     return true;
 });
-/** 样式五、样式六无统计区，不展示「展示设置」 */
+/** 样式五、样式六无统计区，不展示勾选；会员码前缀仍然可以改 */
 const show_display_setting = computed(() => !['4', '5'].includes(String(form.theme ?? '0')));
+const show_member_prefix = computed(() => ['4', '5'].includes(String(form.theme ?? '0')) || (Array.isArray(form.config) && form.config.includes('number_code')));
+const plugin_stats = computed(() => (Array.isArray(common_store.common.user_info_stats) ? common_store.common.user_info_stats : []).filter((item: any) => item && item.value));
 
 const theme_list = [
     { name: '样式一', value: '0' },
@@ -158,36 +167,35 @@ const theme_list = [
     { name: '样式六', value: '5' },
 ];
 
-const base_info_list = reactive([
+const base_info_list = computed(() => [
     { name: '订单总数', value: 'order_count' },
     { name: '商品收藏', value: 'goods_favor_count' },
     { name: '我的足迹', value: 'goods_browse_count' },
     { name: '我的积分', value: 'integral_number' },
-    { name: '余额', value: 'wallet_number' },
-    { name: '优惠券', value: 'coupon_count' },
-    { name: 'ID', value: 'number_code' },
+    ...plugin_stats.value.map((item: any) => ({ name: item.name, value: item.value })),
+    { name: '会员码', value: 'number_code' },
 ]);
 
-/** 切换风格时补齐入口默认值，并套用粉橙渐变底 + 统一配色 */
+/** 切换风格时补齐入口默认值，并套用该风格自己的底色和文字色 */
 const theme_change = (val: string | number | boolean | undefined) => {
     const theme = String(val ?? '0');
     if (theme !== '0') {
         if (!Array.isArray(form.entrance_list) || form.entrance_list.length === 0) {
             form.entrance_list = [
-                { id: get_math(), title: '会员中心', desc: '查看新权益', img: [], icon: 'gift', link: {} },
-                { id: get_math(), title: '积分商城', desc: '限量兑神券', img: [], icon: 'shop', link: {} },
+                { id: get_math(), title: '会员中心', desc: '查看新权益', img: [], icon: 'gift', link: user_info_entrance_link('会员中心') || {} },
+                { id: get_math(), title: '积分商城', desc: '限量兑神券', img: [], icon: 'shop', link: user_info_entrance_link('积分商城') || {} },
             ];
         }
         if (theme === '4') {
             if (!Array.isArray(form.side_list) || form.side_list.length === 0) {
                 form.side_list = !isEmpty(form.side_card)
                     ? [form.side_card]
-                    : [{ id: 'side', title: '积分商城', desc: '积分可换好物', img: [], icon: 'shop', link: {} }];
+                    : [{ id: 'side', title: '积分商城', desc: '积分可换好物', img: [], icon: 'shop', link: user_info_entrance_link('积分商城') || {} }];
             }
         }
         // 新样式默认展示余额/优惠券/积分/ID
         if (['1', '2', '3'].includes(theme)) {
-            form.config = ['wallet_number', 'coupon_count', 'integral_number', 'number_code'];
+            form.config = [...plugin_stats.value.map((item: any) => item.value), 'integral_number', 'number_code'];
         }
     }
     if (form.entrance_layout === undefined) {
@@ -197,26 +205,7 @@ const theme_change = (val: string | number | boolean | undefined) => {
         form.entrance_icon_position = 'right';
     }
     if (props.styles && typeof props.styles === 'object') {
-        const s = props.styles as any;
-        if (s.common_style) {
-            s.common_style.color_list = [
-                { color: 'rgba(255, 214, 194, 1)', color_percentage: undefined },
-                { color: 'rgba(255, 186, 176, 1)', color_percentage: undefined },
-            ];
-            s.common_style.direction = '180deg';
-        }
-        // 样式一~四：白字；样式五/六：深色字（白卡内容）
-        if (['0', '1', '2', '3'].includes(theme)) {
-            s.user_name_color = 'rgba(255, 255, 255, 1)';
-            s.number_code_color = 'rgba(255, 255, 255, 0.85)';
-            s.stats_name_color = 'rgba(255, 255, 255, 0.9)';
-            s.stats_number_color = 'rgba(255, 255, 255, 1)';
-        } else {
-            s.user_name_color = 'rgba(51, 51, 51, 1)';
-            s.number_code_color = 'rgba(153, 153, 153, 1)';
-            s.stats_name_color = 'rgba(51, 51, 51, 1)';
-            s.stats_number_color = 'rgba(51, 51, 51, 1)';
-        }
+        apply_user_info_theme_palette(props.styles, theme);
     }
 };
 
@@ -232,8 +221,8 @@ onMounted(() => {
     }
     if (!Array.isArray(form.entrance_list)) {
         form.entrance_list = [
-            { id: get_math(), title: '会员中心', desc: '查看新权益', img: [], icon: 'gift', link: {} },
-            { id: get_math(), title: '积分商城', desc: '限量兑神券', img: [], icon: 'shop', link: {} },
+            { id: get_math(), title: '会员中心', desc: '查看新权益', img: [], icon: 'gift', link: user_info_entrance_link('会员中心') || {} },
+            { id: get_math(), title: '积分商城', desc: '限量兑神券', img: [], icon: 'shop', link: user_info_entrance_link('积分商城') || {} },
         ];
     } else {
         form.entrance_list.forEach((item: any) => {
@@ -252,6 +241,7 @@ onMounted(() => {
             }
         });
     }
+    ensure_user_info_entrance_links(form);
 });
 
 const icon_setting_remove = (index: number) => {
@@ -307,7 +297,7 @@ const add_side = () => {
         desc: '积分可换好物',
         img: [],
         icon: 'shop',
-        link: {},
+        link: user_info_entrance_link('积分商城') || {},
     });
     emit('update:value', form);
 };

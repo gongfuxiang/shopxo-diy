@@ -20,6 +20,7 @@ export const commonStore = defineStore('common', () => {
         user_center_module_list: [] as any[], //---- 个人中心 DIY 左侧组件
         goods_detail_module_list: [] as any[], //---- 商品详情 DIY 左侧组件
         page_link_list: [] as any[], //---- 页面链接
+        user_info_stats: [] as any[], //---- 用户信息统计项（钱包、优惠券等插件挂上）
         plugins: {} as any, //---- 插件
         article_order_by_type_list: [] as any[], //---- 文章排序
         blog_order_by_type_list: [] as any[], //---- 文章排序

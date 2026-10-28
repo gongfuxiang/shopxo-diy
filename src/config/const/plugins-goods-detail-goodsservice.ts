@@ -56,9 +56,7 @@ export type GoodsTipsComData = {
         field_show: string[];
         /** 1 时手机端点击弹出服务详情 */
         popup_show: string;
-        /** 装修预览走接口读取；页面展示由插件按这个条件回填 data_auto_list */
-        keywords: string;
-        number: number;
+        /** 页面展示时由插件按服务配置回填，不在装修里筛选 */
         data_auto_list: Array<{ id?: number; name: string; images?: string; describe?: string }>;
     };
     style: {
@@ -86,8 +84,6 @@ const defaultPluginsGoodsDetailGoodsservice: GoodsTipsComData = {
         column: 3,
         field_show: [...goods_tips_field_show],
         popup_show: '0',
-        keywords: '',
-        number: 10,
         data_auto_list: [],
     },
     style: {

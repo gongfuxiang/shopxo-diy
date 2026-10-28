@@ -47,10 +47,14 @@ const props = withDefaults(defineProps<Props>(), {
     label: '',
     sizeMax: undefined,
 });
-const border_show = defineModel('show', {
-    type: String,
+const border_show = defineModel<string | number>('show', {
     default: '0',
 });
+watch(border_show, (val) => {
+    if (typeof val === 'number') {
+        border_show.value = String(val);
+    }
+}, { immediate: true });
 const border_color = defineModel('color', {
     type: String,
     default: '#FF3F3F',

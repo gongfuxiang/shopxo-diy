@@ -30,7 +30,7 @@
                         </el-radio-group>
                     </el-form-item>
                     <el-form-item v-if="form.badge_type !== 'icon'" label="文字">
-                        <el-input v-model="form.badge_text" maxlength="8" placeholder="SVIP"></el-input>
+                        <el-input v-model="form.badge_text" maxlength="8" placeholder="SVIP" clearable></el-input>
                     </el-form-item>
                     <el-form-item v-else label="图片/图标">
                         <upload v-model="form.badge_img" v-model:icon-value="form.badge_icon" is-icon :limit="1" size="50"></upload>

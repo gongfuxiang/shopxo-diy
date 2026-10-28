@@ -42,10 +42,14 @@ const direction = defineModel('direction', {
     type: String,
     default: '90deg',
 });
-const background_img_style = defineModel('img_style', {
-    type: String,
+const background_img_style = defineModel<string | number>('img_style', {
     default: '2',
 });
+watch(background_img_style, (val) => {
+    if (typeof val === 'number') {
+        background_img_style.value = String(val);
+    }
+}, { immediate: true });
 const background_img = defineModel('img', {
     type: Array as PropType<uploadList[]>,
     default: () => [],

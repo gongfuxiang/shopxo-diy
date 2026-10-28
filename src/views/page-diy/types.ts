@@ -93,6 +93,7 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
             'plugins-bargain',
             'plugins-bargain-tabs',
             'nav-group',
+            'user-info',
             'img-magic',
             'hot-zone',
             'custom',
@@ -216,6 +217,7 @@ export const decorate_common_module_list = (module_list: ModuleGroup[]): ModuleG
         { key: 'plugins-user-vip', name: '超级会员开通' },
     ];
     const base_items = [
+        { key: 'user-info', name: '用户信息' },
         { key: 'service-nav', name: '服务导航' },
         { key: 'user-order-nav', name: '我的订单' },
         { key: 'line-nav', name: '横向导航' },

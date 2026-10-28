@@ -20,17 +20,6 @@
                 </el-form-item>
             </card-container>
             <div class="divider-line"></div>
-            <card-container class="card-container-br">
-                <div class="mb-12">自动读取</div>
-                <div class="tips mb-12">读取后台已启用的商品服务，图标和名称来自服务配置</div>
-                <el-form-item label="关键字">
-                    <el-input v-model="keywords" placeholder="请输入服务名称关键字" clearable @blur="keyword_blur"></el-input>
-                </el-form-item>
-                <el-form-item label="读取数量">
-                    <el-input-number v-model="form.number" :min="1" :max="50" type="number" placeholder="请输入读取数量" value-on-clear="min" class="w number-show" controls-position="right"></el-input-number>
-                </el-form-item>
-            </card-container>
-            <div class="divider-line"></div>
             <card-container class="mb-8">
                 <div class="mb-12">内容设置</div>
                 <el-form-item label="展示内容">
@@ -67,16 +56,6 @@ normalize_goods_tips_content(form);
 if (!Array.isArray(form.field_show)) {
     form.field_show = [...goods_tips_field_show];
 }
-if (form.keywords == null) {
-    form.keywords = '';
-}
-if (form.number == null || Number(form.number) < 1) {
-    form.number = 10;
-}
-const keywords = ref(form.keywords);
-const keyword_blur = () => {
-    form.keywords = keywords.value;
-};
 
 const theme_change = (val: string | number | boolean | undefined) => {
     const raw = String(val ?? '0');

@@ -44,11 +44,7 @@ type service_item = { name: string; images?: string; describe?: string };
 const list = ref<service_item[]>(mock_list);
 
 const get_list = () => {
-    const content = props.value?.content || {};
-    PluginsGoodsDetailGoodsserviceAPI.getAutoList({
-        keywords: content.keywords || '',
-        number: Number(content.number) > 0 ? Number(content.number) : 10,
-    })
+    PluginsGoodsDetailGoodsserviceAPI.getAutoList({})
         .then((res: any) => {
             list.value = Array.isArray(res?.data) && res.data.length > 0 ? res.data : mock_list;
         })
@@ -64,13 +60,6 @@ onMounted(() => {
     }
     get_list();
 });
-
-watch(
-    () => [props.value?.content?.keywords, props.value?.content?.number],
-    () => {
-        get_list();
-    }
-);
 
 const theme = ref('0');
 const field_show = ref<string[]>([...goods_tips_field_show]);
