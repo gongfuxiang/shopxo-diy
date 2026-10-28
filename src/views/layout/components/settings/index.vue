@@ -5,7 +5,7 @@
             <div class="title">{{ value.name }}</div>
             <el-radio-group v-model="radio" class="radio-group" size="large" is-button>
                 <el-radio-button class="radio-item" value="1">内容</el-radio-button>
-                <el-radio-button class="radio-item" value="2">样式</el-radio-button>
+                <el-radio-button class="radio-item" value="2" :disabled="style_locked">样式</el-radio-button>
             </el-radio-group>
         </card-container>
         <div ref="scrollTop" class="setting-content" :style="value.key == 'custom' ? '' : 'background-color: #fff;'">
@@ -165,8 +165,8 @@
             <template v-else-if="value.key == 'footer-nav'">
                 <footer-nav-setting :type="radio" :value="value.com_data"></footer-nav-setting>
             </template>
-            <template v-else-if="value.key == 'goods-bottom-nav'">
-                <goods-bottom-nav-setting :type="radio" :value="value.com_data"></goods-bottom-nav-setting>
+            <template v-else-if="value.key == 'goods-detail-buy-nav'">
+                <goods-detail-buy-nav-setting :type="radio" :value="value.com_data"></goods-detail-buy-nav-setting>
             </template>
             <!-- 营销组件 -->
             <!-- 优惠券 -->
@@ -274,6 +274,13 @@ const props = defineProps({
     },
 });
 const radio = ref('1'); // 创建一个响应式的数字变量，初始值为0
+/** 商品详情购买导航选跟随系统时，样式不可设置 */
+const style_locked = computed(() => props.value?.key === 'goods-detail-buy-nav' && String(props.value?.com_data?.content?.nav_mode ?? '0') !== '1');
+watch(style_locked, (locked) => {
+    if (locked && radio.value === '2') {
+        radio.value = '1';
+    }
+});
 
 const scrollTop = ref<HTMLElement | null>(null);
 const set_offset_top = (scrollY: number) => {

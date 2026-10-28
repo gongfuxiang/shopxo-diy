@@ -116,12 +116,12 @@
                 </div>
                 <!-- 底部区域：商品详情为操作栏；其它页为底部导航（个人中心不展示） -->
                 <div v-if="show_bottom_bar" class="model-bottom">
-                    <goods-bottom-nav
-                        v-if="is_goods_bottom_nav"
+                    <goods-detail-buy-nav
+                        v-if="is_goods_detail_buy_nav"
                         :show-footer="footer_nav.show_tabs == '1'"
                         :footer-data="footer_nav.com_data"
                         @footer-nav="footer_nav_event"
-                    ></goods-bottom-nav>
+                    ></goods-detail-buy-nav>
                     <footer-nav
                         v-else
                         :show-footer="footer_nav.show_tabs == '1'"
@@ -213,16 +213,17 @@ const content_img_style = ref('');
 const main_content_style = ref('');
 const outer_container_padding = ref(0);
 const bottom_navigation_show = ref(true);
-const is_goods_bottom_nav = computed(
-    () => page_diy_type.value === 'goods-detail' || footer_nav.value?.key === 'goods-bottom-nav'
+const buy_nav_show = ref(true);
+const is_goods_detail_buy_nav = computed(
+    () => page_diy_type.value === 'goods-detail' || footer_nav.value?.key === 'goods-detail-buy-nav' || footer_nav.value?.key === 'goods-bottom-nav'
 );
-/** 个人中心关闭底栏；商品详情固定操作栏；其它页跟页面设置开关 */
+/** 个人中心关闭底栏；商品详情跟购买导航开关；其它页跟底部导航开关 */
 const show_bottom_bar = computed(() => {
     if (page_diy_type.value === 'user-center') {
         return false;
     }
-    if (is_goods_bottom_nav.value) {
-        return true;
+    if (is_goods_detail_buy_nav.value) {
+        return buy_nav_show.value;
     }
     return bottom_navigation_show.value;
 });
@@ -295,6 +296,7 @@ watchEffect(() => {
         // 底部按钮显示
         const content = data.content;
         bottom_navigation_show.value = content.bottom_navigation_show == '1' ? true : false;
+        buy_nav_show.value = String(content.buy_nav_show ?? '1') !== '0';
         // 通用样式设置
         const new_style = data.style;
         content_style.value = gradient_computer(new_style.common_style);

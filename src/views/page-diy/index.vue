@@ -64,10 +64,16 @@ interface diy_data_item {
 const create_footer = (type: PageDiyType): headerAndFooter => {
     if (type === 'goods-detail') {
         return {
-            name: '底部菜单',
+            name: '购买导航',
             show_tabs: '0',
-            key: 'goods-bottom-nav',
-            com_data: cloneDeep(defaultSettings.goods_bottom_nav),
+            key: 'goods-detail-buy-nav',
+            com_data: (() => {
+                const data = cloneDeep(defaultSettings.goods_detail_buy_nav) as any;
+                if (data?.content && (data.content.nav_mode == null || data.content.nav_mode === '')) {
+                    data.content.nav_mode = '0';
+                }
+                return data;
+            })(),
         };
     }
     // 个人中心：关闭底栏（仅占位，画布不渲染）
@@ -246,7 +252,14 @@ const apply_loaded_config = (raw: any): diy_data_item | null => {
             is_enable: (raw.is_enable ?? '1').toString(),
             describe: raw.describe || '',
         };
-        config = is_obj(raw.config) ? raw.config : JSON.parse(raw.config as string);
+        if (raw.config === '' || raw.config == null) {
+            return null;
+        }
+        try {
+            config = is_obj(raw.config) ? raw.config : JSON.parse(raw.config as string);
+        } catch (e) {
+            return null;
+        }
     } else if (raw.header || raw.diy_data) {
         // 直接是 { header, footer, diy_data, tabs_data }
         config = raw as diyConfig;
@@ -272,18 +285,18 @@ const apply_loaded_config = (raw: any): diy_data_item | null => {
     const raw_footer = config.footer || footer_default;
     const footer_key =
         page_type.value === 'goods-detail'
-            ? 'goods-bottom-nav'
-            : raw_footer.key === 'goods-bottom-nav'
+            ? 'goods-detail-buy-nav'
+            : raw_footer.key === 'goods-bottom-nav' || raw_footer.key === 'goods-detail-buy-nav'
               ? 'footer-nav'
               : raw_footer.key || 'footer-nav';
     const footer = {
         ...footer_default,
         ...raw_footer,
-        name: page_type.value === 'goods-detail' ? '底部菜单' : raw_footer.name || '底部导航',
+        name: page_type.value === 'goods-detail' ? '购买导航' : raw_footer.name || '底部导航',
         key: footer_key,
         com_data: default_merge(
             raw_footer.com_data,
-            footer_key === 'goods-bottom-nav' ? 'goods_bottom_nav' : 'footer_nav'
+            footer_key === 'goods-detail-buy-nav' ? 'goods_detail_buy_nav' : 'footer_nav'
         ),
     };
 
@@ -371,8 +384,8 @@ const init = () => {
                 fill_form(parsed, id);
                 return;
             }
-            if (is_dev && !id) {
-                fill_form(null);
+            if (page_type.value === 'goods-detail' || (is_dev && !id)) {
+                fill_form(null, id);
                 return;
             }
             is_empty.value = true;

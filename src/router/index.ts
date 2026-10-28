@@ -63,6 +63,11 @@ export function resetRouter() {
 }
 // 重定向到首页的守卫
 router.beforeEach((to, from, next) => {
+    const page = new URLSearchParams(window.location.search).get('page');
+    if (page === 'goods-detail' && to.path === '/' && from.matched.length === 0) {
+        next({ path: '/goods-detail' });
+        return;
+    }
     if (to.matched.length === 0) {
         //如果未匹配到路由
         from.name ? next({ name: from.name }) : next({ path: '/' });

@@ -16,7 +16,7 @@
             <div class="right-content flex-1 w h">
                 <!-- 商城链接/插件 -->
                 <template v-if="link_select == 'shop' || link_select == 'plugins'">
-                    <link-list :key="`${link_select}-${load_stamp}`" v-model="link_value" :type="link_select" :reset="reset_compontent" :load-stamp="load_stamp"></link-list>
+                    <link-list :key="`${link_select}-${load_stamp}`" v-model="link_value" :type="link_select" :reset="reset_compontent" :load-stamp="load_stamp" :goods-detail-action="goodsDetailAction"></link-list>
                 </template>
                 <!-- 商品分类 -->
                 <template v-else-if="link_select == 'goods-category'">
@@ -135,6 +135,10 @@ const props = defineProps({
     dialogPositionTop: {
         type: Number,
         default: 0,
+    },
+    goodsDetailAction: {
+        type: Boolean,
+        default: false,
     },
 });
 const modelValue = defineModel({ type: Array, default: [] });

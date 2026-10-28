@@ -17,7 +17,7 @@
                         <div v-for="item in new_base_data" :key="item.type">
                             <div class="fw-b mb-15">{{ item.name }}</div>
                             <div class="flex-row flex-wrap gap-15">
-                                <div v-for="(child, index) in item.data" :key="index" class="item" :class="menu_active == child.page ? 'active' : ''" @click="menu_link_event(child)">
+                                <div v-for="(child, index) in item.data" :key="index" class="item" :class="[menu_active == child.page ? 'active' : '', String(child.page || '').indexOf('goods-detail://') === 0 ? 'item-wide' : '']" @click="menu_link_event(child)">
                                     {{ child.name }}
                                 </div>
                             </div>
@@ -33,6 +33,7 @@
 </template>
 <script lang="ts" setup>
 import { commonStore } from '@/store';
+import { goods_detail_action_links } from '@/config/const/goods-detail-buy-nav';
 const common_store = commonStore();
 const props = defineProps({
     // 类型
@@ -48,6 +49,11 @@ const props = defineProps({
     loadStamp: {
         type: Number,
         default: 0,
+    },
+    /** 商品详情购买导航才展示收藏、客服、分享操作 */
+    goodsDetailAction: {
+        type: Boolean,
+        default: false,
     },
 
 });
@@ -66,10 +72,27 @@ const resetFields = () => {
         }
     });
     if (base_data.value.length > 0) {
-        new_base_data.value = base_data.value[0].data || [];
+        new_base_data.value = with_goods_detail_actions(base_data.value[0].data || []);
     } else {
-        new_base_data.value = [];
+        new_base_data.value = with_goods_detail_actions([]);
     }
+};
+const with_goods_detail_actions = (groups: any[]) => {
+    if (!props.goodsDetailAction || props.type !== 'shop') {
+        return groups;
+    }
+    const action = {
+        name: '商品详情操作',
+        type: 'goods-detail-action',
+        data: goods_detail_action_links.map((item) => ({ name: item.name, page: item.page })),
+    };
+    const list = (Array.isArray(groups) ? groups : []).filter((item) => item?.type !== 'goods-detail-action' && item?.name !== '商品详情操作');
+    const index = list.findIndex((item) => item?.name === '基础链接');
+    if (index === -1) {
+        return [...list, action];
+    }
+    list.splice(index + 1, 0, action);
+    return list;
 };
 watch(
     () => props.loadStamp,
@@ -89,9 +112,9 @@ watch(
 const handle_search = () => {
     // 根据关键词过滤new_base_data数据,如果==父级 显示父级和父级下的所有子级数据，
     if (search_value.value) {
-        new_base_data.value = filterData(search_value.value, base_data.value[0].data || []);
+        new_base_data.value = filterData(search_value.value, with_goods_detail_actions(base_data.value[0].data || []));
     } else {
-        new_base_data.value = base_data.value[0].data || [];
+        new_base_data.value = with_goods_detail_actions(base_data.value[0].data || []);
     }
 };
 const filterData = (input: string, data: pageLinkList[]) => {
@@ -151,6 +174,11 @@ const menu_link_event = (item: any) => {
             &.active {
                 background: #edf4ff;
                 color: $cr-primary;
+            }
+            &.item-wide {
+                width: auto;
+                padding: 0 1.2rem;
+                white-space: nowrap;
             }
         }
     }

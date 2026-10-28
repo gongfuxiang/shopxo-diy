@@ -103,6 +103,12 @@
                     <el-switch v-model="form.bottom_navigation_show" active-value="1" inactive-value="0"></el-switch>
                 </el-form-item>
             </card-container>
+            <div v-if="show_buy_nav_switch" class="bg-f5 divider-line" />
+            <card-container v-if="show_buy_nav_switch">
+                <el-form-item label="购买导航">
+                    <el-switch v-model="form.buy_nav_show" active-value="1" inactive-value="0"></el-switch>
+                </el-form-item>
+            </card-container>
         </el-form>
     </div>
 </template>
@@ -124,9 +130,13 @@ const show_bottom_nav_switch = computed(() => {
     const t = route.meta?.pageType;
     return t !== 'user-center' && t !== 'goods-detail';
 });
+const show_buy_nav_switch = computed(() => route.meta?.pageType === 'goods-detail');
 
 watchEffect(() => {
     form.value = props.value;
+    if (show_buy_nav_switch.value && form.value && (form.value.buy_nav_show == null || form.value.buy_nav_show === '')) {
+        form.value.buy_nav_show = '1';
+    }
 });
 
 const base_list = reactive({

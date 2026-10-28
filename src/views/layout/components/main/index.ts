@@ -1,6 +1,6 @@
 import defaultHeaderNav from '@/config/const/header-nav';
 import defaultFooterNav from '@/config/const/footer-nav';
-import defaultGoodsBottomNav from '@/config/const/goods-bottom-nav';
+import defaultGoodsDetailBuyNav from '@/config/const/goods-detail-buy-nav';
 import defaultVideo from '@/config/const/video';
 import defaultUserInfo from '@/config/const/user-info';
 import defaultPluginsUserVip from '@/config/const/plugins-user-vip';
@@ -71,7 +71,7 @@ import defaultPluginsBargainTabs from '@/config/const/plugins-bargain-tabs';
 interface DefaultSettings {
     header_nav: object;
     footer_nav: object;
-    goods_bottom_nav: object;
+    goods_detail_buy_nav: object;
     video: object;
     user_info: object;
     plugins_user_vip: object;
@@ -142,7 +142,7 @@ interface DefaultSettings {
 const defaultSettings: DefaultSettings = {
     header_nav: defaultHeaderNav,
     footer_nav: defaultFooterNav,
-    goods_bottom_nav: defaultGoodsBottomNav,
+    goods_detail_buy_nav: defaultGoodsDetailBuyNav,
     video: defaultVideo,
     user_info: defaultUserInfo,
     plugins_user_vip: defaultPluginsUserVip,

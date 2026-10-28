@@ -1,10 +1,10 @@
 <template>
     <div class="container">
         <template v-if="type == '1'">
-            <goods-bottom-nav-content :value="value.content" :styles="value.style"></goods-bottom-nav-content>
+            <goods-detail-buy-nav-content :value="value.content" :styles="value.style"></goods-detail-buy-nav-content>
         </template>
         <template v-else-if="type == '2'">
-            <goods-bottom-nav-styles :value="value.style" :theme="value.content?.theme"></goods-bottom-nav-styles>
+            <goods-detail-buy-nav-styles :value="value.style" :theme="value.content?.theme" :nav-mode="value.content?.nav_mode"></goods-detail-buy-nav-styles>
         </template>
     </div>
 </template>
