@@ -26,6 +26,8 @@ import defaultGoodsDetailDiscountInfo from '@/config/const/goods-detail-discount
 import defaultPluginsGoodsDetailAsk from '@/config/const/plugins-goods-detail-ask';
 import defaultPluginsGoodsDetailShop from '@/config/const/plugins-goods-detail-shop';
 import defaultPluginsGoodsDetailRealstore from '@/config/const/plugins-goods-detail-realstore';
+import defaultPluginsGoodsDetailBinding from '@/config/const/plugins-goods-detail-binding';
+import defaultPluginsGoodsDetailBindingRelevant from '@/config/const/plugins-goods-detail-binding-relevant';
 import defaultGoodsDetailDetail from '@/config/const/goods-detail-detail';
 import defaultRowLine from '@/config/const/row-line';
 import defaultSearch from '@/config/const/search';
@@ -100,6 +102,8 @@ interface DefaultSettings {
     plugins_goods_detail_ask: object;
     plugins_goods_detail_shop: object;
     plugins_goods_detail_realstore: object;
+    plugins_goods_detail_binding: object;
+    plugins_goods_detail_binding_relevant: object;
     goods_detail_detail: object;
     article_list: object;
     article_tabs: object;
@@ -174,6 +178,8 @@ const defaultSettings: DefaultSettings = {
     plugins_goods_detail_ask: defaultPluginsGoodsDetailAsk,
     plugins_goods_detail_shop: defaultPluginsGoodsDetailShop,
     plugins_goods_detail_realstore: defaultPluginsGoodsDetailRealstore,
+    plugins_goods_detail_binding: defaultPluginsGoodsDetailBinding,
+    plugins_goods_detail_binding_relevant: defaultPluginsGoodsDetailBindingRelevant,
     goods_detail_detail: defaultGoodsDetailDetail,
     article_list: defaultArticleList,
     article_tabs: defaultArticleTabs,

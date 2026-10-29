@@ -60,7 +60,7 @@
                         </div>
                         <div class="sku-more flex-shrink nowrap" :style="sku_count_style">
                             {{ mock.sku_count_text }}
-                            <icon name="arrow-right" :size="sku_arrow_size" :color="sku_arrow_color_css"></icon>
+                            <icon name="arrow-right" :size="String(sku_arrow_size)" :color="sku_arrow_color_css"></icon>
                         </div>
                     </div>
                 </div>
@@ -164,7 +164,7 @@
                         </div>
                         <div class="sku-bar-count flex-shrink nowrap flex-row align-c" :style="sku_count_style">
                             {{ mock.sku_count_short }}
-                            <icon name="arrow-right" :size="sku_arrow_size" :color="sku_arrow_color_css"></icon>
+                            <icon name="arrow-right" :size="String(sku_arrow_size)" :color="sku_arrow_color_css"></icon>
                         </div>
                     </div>
                     <price-block
@@ -298,7 +298,7 @@
                         </div>
                         <div class="sku-more sku-more-grid flex-row align-c flex-shrink nowrap" :style="`${sku_count_style};${sku_more_grid_style}`">
                             {{ mock.sku_count_text }}
-                            <icon name="arrow-right" :size="sku_arrow_size" :color="sku_arrow_color_css"></icon>
+                            <icon name="arrow-right" :size="String(sku_arrow_size)" :color="sku_arrow_color_css"></icon>
                         </div>
                     </div>
                 </div>
@@ -366,7 +366,7 @@
                         </div>
                         <div class="sku-more flex-shrink nowrap" :style="`${float_item_style};${sku_count_style}`">
                             {{ mock.sku_count_text }}
-                            <icon name="arrow-right" :size="sku_arrow_size" :color="sku_arrow_color_css"></icon>
+                            <icon name="arrow-right" :size="String(sku_arrow_size)" :color="sku_arrow_color_css"></icon>
                         </div>
                     </div>
                 </div>
@@ -483,7 +483,7 @@
                                     :style="action_img_style"
                                     :error-img-style="action_img_error_style"
                                 ></image-empty>
-                                <icon v-else :name="share_icon" :size="action_icon_size" :color="action_color_css"></icon>
+                                <icon v-else :name="share_icon" :size="String(action_icon_size)" :color="action_color_css"></icon>
                                 <span>{{ share_text }}</span>
                             </div>
                             <div v-if="is_show('collect')" class="action-item flex-col align-c gap-2" :style="action_style">
@@ -494,7 +494,7 @@
                                     :style="action_img_style"
                                     :error-img-style="action_img_error_style"
                                 ></image-empty>
-                                <icon v-else :name="collect_icon" :size="action_icon_size" :color="action_color_css"></icon>
+                                <icon v-else :name="collect_icon" :size="String(action_icon_size)" :color="action_color_css"></icon>
                                 <span>{{ collect_text }}</span>
                             </div>
                         </div>
@@ -509,7 +509,7 @@
                     <div v-if="is_show('sku')" class="sku-select flex-row align-c gap-8" :style="sku_block_style">
                         <div class="flex-shrink" :style="sku_title_style">规格</div>
                         <div class="flex-1 oh text-line-1" :style="sku_text_style">{{ mock.sku_select_text }}</div>
-                        <icon class="flex-shrink" name="arrow-right" :size="sku_arrow_size" :color="sku_arrow_color_css"></icon>
+                        <icon class="flex-shrink" name="arrow-right" :size="String(sku_arrow_size)" :color="sku_arrow_color_css"></icon>
                     </div>
                 </div>
             </div>

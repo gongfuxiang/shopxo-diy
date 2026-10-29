@@ -72,7 +72,7 @@
                                     :style="action_img_style"
                                     :error-img-style="action_img_error_style"
                                 ></image-empty>
-                                <icon v-else :name="share_icon" :size="action_icon_size" :color="action_color_css"></icon>
+                                <icon v-else :name="share_icon" :size="String(action_icon_size)" :color="action_color_css"></icon>
                                 <span>{{ share_text }}</span>
                             </div>
                             <div v-if="is_show('collect')" class="action-item flex-col align-c gap-2" :style="action_style">
@@ -83,7 +83,7 @@
                                     :style="action_img_style"
                                     :error-img-style="action_img_error_style"
                                 ></image-empty>
-                                <icon v-else :name="collect_icon" :size="action_icon_size" :color="action_color_css"></icon>
+                                <icon v-else :name="collect_icon" :size="String(action_icon_size)" :color="action_color_css"></icon>
                                 <span>{{ collect_text }}</span>
                             </div>
                         </div>

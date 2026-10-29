@@ -247,10 +247,31 @@ watch(
             }
             style_container.value = common_styles_computer(common_view);
             style_img_container.value = common_img_computer(common_view || style.common_style);
-            if (style.qa_header_pad8_ready !== '1') {
-                if (style.header_padding && style.header_padding.padding_bottom === 4) {
-                    style.header_padding.padding_bottom = 8;
+            if (style.title_spacing_unify_ready !== true) {
+                if (style.header_padding && typeof style.header_padding === 'object') {
+                    const ht = Number(style.header_padding.padding_top);
+                    const hb = Number(style.header_padding.padding_bottom);
+                    // 旧默认：头部内边距叠在 gap 上 → 清零，间距只走 header_gap
+                    if (ht === 12 && (hb === 8 || hb === 4)) {
+                        style.header_padding.padding = 0;
+                        style.header_padding.padding_top = 0;
+                        style.header_padding.padding_bottom = 0;
+                        style.header_padding.padding_left = 0;
+                        style.header_padding.padding_right = 0;
+                    } else if (hb === 4 || hb === 8) {
+                        style.header_padding.padding_bottom = 0;
+                    }
                 }
+                if (style.content_padding && typeof style.content_padding === 'object') {
+                    const ct = Number(style.content_padding.padding_top);
+                    if (ct === 10) {
+                        style.content_padding.padding_top = 0;
+                    }
+                }
+                if (!Number.isFinite(Number(style.header_gap)) || Number(style.header_gap) === 0) {
+                    style.header_gap = 8;
+                }
+                style.title_spacing_unify_ready = true;
                 style.qa_header_pad8_ready = '1';
             }
             if (style.content_radius == null || typeof style.content_radius !== 'object') {
@@ -261,7 +282,7 @@ watch(
                 style.qa_content_radius_ready = '1';
             }
             const header_gap = Number(style.header_gap);
-            const gap_val = Number.isFinite(header_gap) ? header_gap : 0;
+            const gap_val = Number.isFinite(header_gap) ? header_gap : 8;
             wrap_style.value = `gap:${gap_val}px;`;
 
             const header_pad =
@@ -269,9 +290,9 @@ watch(
                     ? style.header_padding
                     : {
                           ...old_padding,
-                          padding: 12,
-                          padding_top: 12,
-                          padding_bottom: 8,
+                          padding: 0,
+                          padding_top: 0,
+                          padding_bottom: 0,
                           padding_left: 0,
                           padding_right: 0,
                       };

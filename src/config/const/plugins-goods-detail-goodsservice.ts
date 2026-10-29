@@ -97,7 +97,7 @@ const defaultPluginsGoodsDetailGoodsservice: GoodsTipsComData = {
             padding: 10,
             padding_top: 10,
             padding_bottom: 10,
-            padding_left: 12,
+            padding_left: 10,
             padding_right: 10,
         },
         text_color: 'rgba(51, 51, 51, 1)',

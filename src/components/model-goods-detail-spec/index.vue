@@ -61,7 +61,7 @@
                     </template>
                     <div v-if="is_show('more')" class="sku-more flex-shrink nowrap flex-row align-c" :style="sku_count_style">
                         {{ mock.sku_count_text }}
-                        <icon name="arrow-right" :size="sku_arrow_size" :color="sku_arrow_color_css"></icon>
+                        <icon name="arrow-right" :size="String(sku_arrow_size)" :color="sku_arrow_color_css"></icon>
                     </div>
                 </div>
 
@@ -83,7 +83,7 @@
                     </div>
                     <div v-if="is_show('more')" class="sku-bar-count flex-shrink nowrap flex-row align-c" :style="sku_count_style">
                         {{ mock.sku_count_short }}
-                        <icon name="arrow-right" :size="sku_arrow_size" :color="sku_arrow_color_css"></icon>
+                        <icon name="arrow-right" :size="String(sku_arrow_size)" :color="sku_arrow_color_css"></icon>
                     </div>
                 </div>
 
@@ -117,7 +117,7 @@
                         :style="`${sku_count_style};${sku_more_grid_style}`"
                     >
                         {{ mock.sku_count_text }}
-                        <icon name="arrow-right" :size="sku_arrow_size" :color="sku_arrow_color_css"></icon>
+                        <icon name="arrow-right" :size="String(sku_arrow_size)" :color="sku_arrow_color_css"></icon>
                     </div>
                 </div>
 
@@ -139,7 +139,7 @@
                     </div>
                     <div v-if="is_show('more')" class="sku-more flex-shrink nowrap" :style="`${float_item_style};${sku_count_style}`">
                         {{ mock.sku_count_text }}
-                        <icon name="arrow-right" :size="sku_arrow_size" :color="sku_arrow_color_css"></icon>
+                        <icon name="arrow-right" :size="String(sku_arrow_size)" :color="sku_arrow_color_css"></icon>
                     </div>
                 </div>
             </div>

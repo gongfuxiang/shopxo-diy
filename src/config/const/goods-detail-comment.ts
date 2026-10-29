@@ -189,19 +189,19 @@ export const apply_best_comment_header_style = (s: Record<string, any>, header_t
         return;
     }
     const t = String(header_theme ?? '0');
-    s.header_gap = 0;
+    // 标题与内容间距只走 header_gap；头部内边距默认不加
+    s.header_gap = 8;
     s.header_bg = '';
     s.header_color_list = [{ color: '', color_percentage: undefined }];
     s.header_direction = '90deg';
     s.header_background_img = [];
     s.header_background_img_style = '2';
     s.header_radius = { ...old_radius };
-    // 左右交给通用外边距 / 用户自设，默认不加
     s.header_padding = {
         ...old_padding,
-        padding: 12,
-        padding_top: 12,
-        padding_bottom: 4,
+        padding: 0,
+        padding_top: 0,
+        padding_bottom: 0,
         padding_left: 0,
         padding_right: 0,
     };
@@ -242,11 +242,11 @@ export const apply_best_comment_list_style = (s: Record<string, any>, list_theme
     s.content_radius = comment_corner_radius(0);
     s.content_direction = '90deg';
     s.content_color_list = [{ color: 'rgba(255, 255, 255, 1)', color_percentage: undefined }];
-    // 内容区默认仅上下间距；左右不加，由通用外边距 / 用户自设
+    // 上内边距默认 0，避免和标题下间距叠加；左右不加
     s.content_padding = {
         ...old_padding,
         padding: 0,
-        padding_top: 4,
+        padding_top: 0,
         padding_bottom: 14,
         padding_left: 0,
         padding_right: 0,

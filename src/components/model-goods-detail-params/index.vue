@@ -1,7 +1,8 @@
 <template>
     <div :style="style_container">
         <div :style="style_img_container">
-            <div class="goods-service flex-col" :class="'theme' + theme" :style="card_style">
+            <div class="goods-service flex-col" :class="'theme' + theme" :style="wrap_style">
+                <!-- 标题在白块外，对齐评价 / 问答 -->
                 <div v-if="show_header" class="header" :style="header_box_style">
                     <div class="header-inner flex-row align-c gap-6">
                         <template v-if="show_title_bar">
@@ -27,25 +28,27 @@
                         <span v-if="title_show === '1' && title_text" class="fw-b flex-shrink" :style="title_style">{{ title_text }}</span>
                     </div>
                 </div>
-                <div v-if="theme === '0'" class="row flex-row align-c" :style="row_style">
-                    <div class="flex-1 oh text-line-1" :style="value_style">{{ mock.params_text }}</div>
-                    <icon class="flex-shrink" name="arrow-right" :size="String(arrow_size)" :color="arrow_color_css"></icon>
-                </div>
-                <div v-else class="param-list flex-col" :style="list_gap_style">
-                    <div v-for="(item, index) in display_params" :key="index" class="row flex-row align-start" :style="row_style">
-                        <div class="label flex-shrink" :style="label_style">{{ item.name }}</div>
-                        <div class="flex-1" :style="value_style">{{ item.value }}</div>
+                <div class="content-card" :style="card_style">
+                    <div v-if="theme === '0'" class="row flex-row align-c" :style="row_style">
+                        <div class="flex-1 oh text-line-1" :style="value_style">{{ mock.params_text }}</div>
+                        <icon class="flex-shrink" name="arrow-right" :size="String(arrow_size)" :color="arrow_color_css"></icon>
                     </div>
-                    <div v-if="show_more" class="more flex-row align-c jc-c gap-2" :style="more_style">
-                        <span>{{ more_text }}</span>
-                        <image-empty
-                            v-if="more_img"
-                            v-model="more_img"
-                            fit="contain"
-                            class="more-img flex-shrink"
-                            :style="more_img_style"
-                        ></image-empty>
-                        <icon v-else-if="more_icon" :name="more_icon" :size="String(more_arrow_size)" :color="more_arrow_color"></icon>
+                    <div v-else class="param-list flex-col" :style="list_gap_style">
+                        <div v-for="(item, index) in display_params" :key="index" class="row flex-row align-start" :style="row_style">
+                            <div class="label flex-shrink" :style="label_style">{{ item.name }}</div>
+                            <div class="flex-1" :style="value_style">{{ item.value }}</div>
+                        </div>
+                        <div v-if="show_more" class="more flex-row align-c jc-c gap-2" :style="more_style">
+                            <span>{{ more_text }}</span>
+                            <image-empty
+                                v-if="more_img"
+                                v-model="more_img"
+                                fit="contain"
+                                class="more-img flex-shrink"
+                                :style="more_img_style"
+                            ></image-empty>
+                            <icon v-else-if="more_icon" :name="more_icon" :size="String(more_arrow_size)" :color="more_arrow_color"></icon>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -54,7 +57,7 @@
 </template>
 <script setup lang="ts">
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
-import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
+import { fill_corner_radius, old_padding, ensure_module_outer_padding, content_padding_10, migrate_content_padding_to_10 } from '@/utils/common';
 import { normalize_goods_service_content } from '@/config/const/goods-detail-params';
 
 const props = defineProps({
@@ -80,6 +83,7 @@ const mock = {
 const theme = ref('0');
 const style_container = ref('');
 const style_img_container = ref('');
+const wrap_style = ref('');
 const card_style = ref('');
 const row_style = ref('');
 const list_gap_style = ref('');
@@ -156,17 +160,8 @@ watch(
             style_container.value = common_styles_computer(common_view);
             style_img_container.value = common_img_computer(common_view);
             fill_corner_radius(style, 'content_radius', 16);
-            const pad =
-                style.content_padding && typeof style.content_padding === 'object'
-                    ? style.content_padding
-                    : {
-                          ...old_padding,
-                          padding: 14,
-                          padding_top: 14,
-                          padding_bottom: 14,
-                          padding_left: 14,
-                          padding_right: 14,
-                      };
+            migrate_content_padding_to_10(style);
+            const pad = style.content_padding && typeof style.content_padding === 'object' ? style.content_padding : content_padding_10();
             const color_list = style.content_color_list || [];
             const has_bg = Array.isArray(color_list) && color_list.some((c: color_list) => !!c?.color);
             const bg = has_bg
@@ -179,7 +174,23 @@ watch(
                 background_img: style.content_background_img || [],
                 background_img_style: style.content_background_img_style || '2',
             });
+            const header_gap = Number(style.header_gap);
+            const gap_val = Number.isFinite(header_gap) ? header_gap : 8;
+            wrap_style.value = `gap:${show_header.value ? gap_val : 0}px;`;
+            // 白底圆角只铺内容区，标题在外
             card_style.value = `${bg}${bg_img}${radius_computer(style.content_radius)}overflow:hidden;${padding_computer(pad)}`;
+            const header_pad =
+                style.header_padding && typeof style.header_padding === 'object'
+                    ? style.header_padding
+                    : {
+                          ...old_padding,
+                          padding: 0,
+                          padding_top: 0,
+                          padding_bottom: 0,
+                          padding_left: 0,
+                          padding_right: 0,
+                      };
+            header_box_style.value = `${padding_computer(header_pad)}box-sizing:border-box;display:flex;justify-content:${align_justify(header_align.value)};`;
 
             const gap = Number(style.row_gap);
             const row_gap = Number.isFinite(gap) ? gap : 14;
@@ -201,10 +212,6 @@ watch(
 
             arrow_color_css.value = style.arrow_color || 'rgba(204,204,204,1)';
             arrow_size.value = Number(style.arrow_size) || 12;
-
-            const header_gap = Number(style.header_gap);
-            const gap_val = Number.isFinite(header_gap) ? header_gap : 12;
-            header_box_style.value = `display:flex;justify-content:${align_justify(header_align.value)};margin-bottom:${show_header.value ? gap_val : 0}px;`;
 
             const title_size = Number(style.title_size) || 15;
             const bar_size = Number(style.title_bar_size) || 14;
@@ -228,6 +235,10 @@ watch(
 </script>
 <style lang="scss" scoped>
 .goods-service {
+    width: 100%;
+    box-sizing: border-box;
+}
+.content-card {
     width: 100%;
     box-sizing: border-box;
 }

@@ -33,6 +33,64 @@ export const fill_corner_radius = (host: Record<string, any> | null | undefined,
 
 export const old_padding = { padding: 0, padding_top: 0, padding_bottom: 0, padding_left: 0, padding_right: 0 };
 
+/** 详情类内容区内边距默认：四边 10 */
+export const content_padding_10 = () => ({
+    ...old_padding,
+    padding: 10,
+    padding_top: 10,
+    padding_bottom: 10,
+    padding_left: 10,
+    padding_right: 10,
+});
+
+/**
+ * 将旧默认内容区内边距迁移为四边 10（仅识别常见旧默认，不改用户自定义）。
+ * 写 ready 标记，避免 deep watch 反复改。
+ */
+export const migrate_content_padding_to_10 = (host: Record<string, any> | null | undefined, ready_key = 'content_pad_10_v2_ready') => {
+    if (!host || typeof host !== 'object' || host[ready_key] === true) {
+        return;
+    }
+    const pad = host.content_padding;
+    if (pad && typeof pad === 'object') {
+        const t = Number(pad.padding_top);
+        const b = Number(pad.padding_bottom);
+        const l = Number(pad.padding_left);
+        const r = Number(pad.padding_right);
+        const p = Number(pad.padding);
+        const set10 = () => {
+            pad.padding = 10;
+            pad.padding_top = 10;
+            pad.padding_bottom = 10;
+            pad.padding_left = 10;
+            pad.padding_right = 10;
+        };
+        const equal = (n: number) => t === n && b === n && l === n && r === n;
+        // 旧四边一致：24 / 20 / 16 / 14 / 12
+        if (equal(24) || equal(20) || equal(16) || equal(14) || equal(12)) {
+            set10();
+        } else if (t === 0 && b === l && l === r && (b === 24 || b === 20 || b === 16 || b === 14 || b === 12)) {
+            // 上边曾置 0，其余为旧默认
+            set10();
+        } else if ((t === 24 || t === 0) && b === 24 && l === 16 && r === 16) {
+            // 商品介绍更早默认：上下 24、左右 16
+            set10();
+        } else if ((t === 16 || t === 0) && b === 16 && l === 16 && r === 16) {
+            set10();
+        } else if ((t === 14 || t === 0) && b === 14 && l === 14 && r === 14) {
+            set10();
+        } else if ((t === 24 || t === 20 || t === 0) && (b === 24 || b === 20) && l === 16 && r === 16 && (p === 20 || p === 24 || p === 16)) {
+            // 商品介绍最早：padding 20、上 24 下 24 左右 16
+            set10();
+        } else if (t === 10 && b === 10 && r === 10 && l === 12) {
+            // 商品服务旧默认左 12
+            pad.padding = 10;
+            pad.padding_left = 10;
+        }
+    }
+    host[ready_key] = true;
+};
+
 export const old_margin = { margin: 0, margin_top: 0, margin_bottom: 0, margin_left: 0, margin_right: 0 };
 
 /**

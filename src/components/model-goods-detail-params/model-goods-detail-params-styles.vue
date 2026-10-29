@@ -33,6 +33,9 @@
                         </el-form-item>
                     </template>
                 </template>
+                <el-form-item label="头部内边距">
+                    <padding :value="form.header_padding"></padding>
+                </el-form-item>
                 <el-form-item label="下方间距">
                     <slider v-model="form.header_gap" :min="0" :max="40"></slider>
                 </el-form-item>
@@ -116,7 +119,7 @@
 </template>
 <script setup lang="ts">
 import { isEmpty } from 'lodash';
-import { fill_corner_radius, old_padding } from '@/utils/common';
+import { fill_corner_radius, old_padding, content_padding_10, migrate_content_padding_to_10 } from '@/utils/common';
 import { normalize_goods_service_content } from '@/config/const/goods-detail-params';
 
 const props = defineProps({
@@ -156,15 +159,19 @@ if (form.content_background_img_style == null) {
 }
 fill_corner_radius(form, 'content_radius', 16);
 if (!form.content_padding || typeof form.content_padding !== 'object') {
-    form.content_padding = {
+    form.content_padding = content_padding_10();
+}
+if (!form.header_padding || typeof form.header_padding !== 'object') {
+    form.header_padding = {
         ...old_padding,
-        padding: 14,
-        padding_top: 14,
-        padding_bottom: 14,
-        padding_left: 14,
-        padding_right: 14,
+        padding: 0,
+        padding_top: 0,
+        padding_bottom: 0,
+        padding_left: 0,
+        padding_right: 0,
     };
 }
+migrate_content_padding_to_10(form);
 if (form.row_gap == null) {
     form.row_gap = 14;
 }
@@ -201,7 +208,7 @@ if (form.more_arrow_color == null) {
 if (form.more_arrow_size == null) {
     form.more_arrow_size = 12;
 }
-if (form.header_gap == null) form.header_gap = 12;
+if (form.header_gap == null) form.header_gap = 8;
 if (form.title_color == null) form.title_color = 'rgba(51, 51, 51, 1)';
 if (form.title_size == null) form.title_size = 15;
 if (form.title_weight == null) form.title_weight = 'bold';

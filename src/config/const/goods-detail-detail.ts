@@ -33,8 +33,12 @@ export const normalize_goods_intro_content = (content: Record<string, any>) => {
         } else {
             content.title_show = '1';
         }
+    } else {
+        const next_title_show = String(content.title_show) === '0' ? '0' : '1';
+        if (content.title_show !== next_title_show) {
+            content.title_show = next_title_show;
+        }
     }
-    content.title_show = String(content.title_show) === '0' ? '0' : '1';
     if (!['left', 'center', 'right'].includes(String(content.header_align ?? ''))) {
         content.header_align = 'left';
     }
@@ -106,15 +110,16 @@ const defaultGoodsDetailDetail: GoodsIntroComData = {
     },
     style: {
         header_bg: '',
+        // 标题与内容区间距走 header_gap；头部内边距默认 0；内容区内边距默认四边 10
         header_padding: {
             ...old_padding,
-            padding: 12,
-            padding_top: 14,
-            padding_bottom: 10,
-            padding_left: 14,
-            padding_right: 14,
+            padding: 0,
+            padding_top: 0,
+            padding_bottom: 0,
+            padding_left: 0,
+            padding_right: 0,
         },
-        header_gap: 0,
+        header_gap: 8,
         title_color: 'rgba(51, 51, 51, 1)',
         title_size: 15,
         title_weight: 'bold',
@@ -129,11 +134,11 @@ const defaultGoodsDetailDetail: GoodsIntroComData = {
         content_radius: corner_radius(10),
         content_padding: {
             ...old_padding,
-            padding: 20,
-            padding_top: 24,
-            padding_bottom: 24,
-            padding_left: 16,
-            padding_right: 16,
+            padding: 10,
+            padding_top: 10,
+            padding_bottom: 10,
+            padding_left: 10,
+            padding_right: 10,
         },
         common_style: {
             ...defaultCommon,

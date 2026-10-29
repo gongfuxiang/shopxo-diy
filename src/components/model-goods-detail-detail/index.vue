@@ -2,7 +2,7 @@
     <div :style="style_container">
         <div :style="style_img_container">
             <div class="goods-intro flex-col" :style="wrap_style">
-                <!-- 头部：长条/图片 + 标题，左中右对齐 -->
+                <!-- 标题在白块外，对齐评价 / 问答 -->
                 <div v-if="show_header" class="header" :style="header_box_style">
                     <div class="header-inner flex-row align-c gap-6">
                         <template v-if="show_title_bar">
@@ -29,20 +29,22 @@
                     </div>
                 </div>
 
-                <!-- 预览结构对齐经典商品详情：顶部相册 + 手机独立详情 / Web 详情（真实数据由站点配置与商品下发） -->
-                <div class="album" :style="album_style">
-                    <image-empty
-                        v-for="(url, index) in sample_photos"
-                        :key="index"
-                        :model-value="url"
-                        fit="contain"
-                        class="album-img"
-                    ></image-empty>
-                </div>
-                <div class="body flex-col" :style="body_style">
-                    <div class="mode-tag">手机独立详情 / Web 详情</div>
-                    <div class="tip">开启「使用独立手机端详情」时展示手机详情；否则展示电脑端详情</div>
-                    <div class="tip sub">详情顶部相册受站点「详情内容顶部展示相册」控制；正文由商品数据下发</div>
+                <!-- 内容白块：相册 + 详情占位 -->
+                <div class="content-card" :style="content_card_style">
+                    <div class="album" :style="album_style">
+                        <image-empty
+                            v-for="(url, index) in sample_photos"
+                            :key="index"
+                            :model-value="url"
+                            fit="contain"
+                            class="album-img"
+                        ></image-empty>
+                    </div>
+                    <div class="body flex-col" :style="body_style">
+                        <div class="mode-tag">手机独立详情 / Web 详情</div>
+                        <div class="tip">开启「使用独立手机端详情」时展示手机详情；否则展示电脑端详情</div>
+                        <div class="tip sub">详情顶部相册受站点「详情内容顶部展示相册」控制；正文由商品数据下发</div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -50,7 +52,7 @@
 </template>
 <script setup lang="ts">
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
-import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
+import { fill_corner_radius, old_padding, ensure_module_outer_padding, content_padding_10, migrate_content_padding_to_10 } from '@/utils/common';
 import { normalize_goods_intro_content } from '@/config/const/goods-detail-detail';
 import { goods_sample_photos } from '@/utils/goods-sample';
 import { commonStore } from '@/store';
@@ -81,6 +83,7 @@ const style_container = ref('');
 const style_img_container = ref('');
 const wrap_style = ref('');
 const header_box_style = ref('');
+const content_card_style = ref('');
 const album_style = ref('');
 const body_style = ref('');
 const title_bar_style = ref('');
@@ -129,12 +132,48 @@ watch(
             style_img_container.value = common_img_computer(common_view);
 
             fill_corner_radius(style, 'content_radius', 10);
+            if (
+                style.header_padding_ready !== true &&
+                style.header_padding &&
+                typeof style.header_padding === 'object' &&
+                Number(style.header_padding.padding_top) === 14 &&
+                Number(style.header_padding.padding_bottom) === 10
+            ) {
+                style.header_padding.padding = 0;
+                style.header_padding.padding_top = 0;
+                style.header_padding.padding_bottom = 0;
+                style.header_padding.padding_left = 0;
+                style.header_padding.padding_right = 0;
+                if (!Number.isFinite(Number(style.header_gap)) || Number(style.header_gap) === 0) {
+                    style.header_gap = 8;
+                }
+                style.header_padding_ready = true;
+            } else if (style.header_padding_ready !== true) {
+                style.header_padding_ready = true;
+            }
+            migrate_content_padding_to_10(style);
             const header_gap = Number(style.header_gap);
-            const gap_val = Number.isFinite(header_gap) ? header_gap : 0;
+            const gap_val = Number.isFinite(header_gap) ? header_gap : 8;
+
+            // 外层只负责标题与内容区间距；白底圆角只铺在内容区
+            wrap_style.value = `gap:${gap_val}px;`;
+
+            const header_pad =
+                style.header_padding && typeof style.header_padding === 'object'
+                    ? style.header_padding
+                    : {
+                          ...old_padding,
+                          padding: 0,
+                          padding_top: 0,
+                          padding_bottom: 0,
+                          padding_left: 0,
+                          padding_right: 0,
+                      };
+            const header_bg_css = style.header_bg ? `background:${style.header_bg};` : '';
+            header_box_style.value = `${header_bg_css}${padding_computer(header_pad)}box-sizing:border-box;display:flex;justify-content:${align_justify(header_align.value)};`;
 
             const color_list = style.content_color_list || [];
             const has_card_bg = Array.isArray(color_list) && color_list.some((c: color_list) => !!c?.color);
-            // 清掉卡片底色则不铺色，避免清空后仍强制白色
             const card_bg = has_card_bg
                 ? gradient_computer({
                       color_list,
@@ -145,33 +184,9 @@ watch(
                 background_img: style.content_background_img || [],
                 background_img_style: style.content_background_img_style || '2',
             });
-            wrap_style.value = `${card_bg}${card_bg_img}${radius_computer(style.content_radius)}overflow:hidden;gap:${gap_val}px;`;
+            content_card_style.value = `${card_bg}${card_bg_img}${radius_computer(style.content_radius)}overflow:hidden;box-sizing:border-box;`;
 
-            const header_pad =
-                style.header_padding && typeof style.header_padding === 'object'
-                    ? style.header_padding
-                    : {
-                          ...old_padding,
-                          padding: 12,
-                          padding_top: 14,
-                          padding_bottom: 10,
-                          padding_left: 14,
-                          padding_right: 14,
-                      };
-            const header_bg_css = style.header_bg ? `background:${style.header_bg};` : '';
-            header_box_style.value = `${header_bg_css}${padding_computer(header_pad)}box-sizing:border-box;display:flex;justify-content:${align_justify(header_align.value)};`;
-
-            const body_pad =
-                style.content_padding && typeof style.content_padding === 'object'
-                    ? style.content_padding
-                    : {
-                          ...old_padding,
-                          padding: 20,
-                          padding_top: 24,
-                          padding_bottom: 24,
-                          padding_left: 16,
-                          padding_right: 16,
-                      };
+            const body_pad = style.content_padding && typeof style.content_padding === 'object' ? style.content_padding : content_padding_10();
             album_style.value = `${padding_computer({
                 ...body_pad,
                 padding_bottom: 0,
@@ -229,6 +244,10 @@ watch(
         max-width: 100%;
         object-fit: contain;
     }
+}
+.content-card {
+    width: 100%;
+    box-sizing: border-box;
 }
 .album {
     width: 100%;

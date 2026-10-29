@@ -130,6 +130,7 @@ export type GoodsServiceComData = {
         /** 样式一行尾箭头 */
         arrow_color: string;
         arrow_size: number;
+        header_padding: paddingStyle;
         header_gap: number;
         title_color: string;
         title_size: number;
@@ -168,11 +169,11 @@ const defaultGoodsDetailParams: GoodsServiceComData = {
         content_radius: corner_radius(16),
         content_padding: {
             ...old_padding,
-            padding: 14,
-            padding_top: 14,
-            padding_bottom: 14,
-            padding_left: 14,
-            padding_right: 14,
+            padding: 10,
+            padding_top: 10,
+            padding_bottom: 10,
+            padding_left: 10,
+            padding_right: 10,
         },
         row_gap: 14,
         divider_color: 'rgba(240, 240, 240, 1)',
@@ -189,7 +190,16 @@ const defaultGoodsDetailParams: GoodsServiceComData = {
         more_size: 13,
         more_arrow_color: 'rgba(153, 153, 153, 1)',
         more_arrow_size: 12,
-        header_gap: 12,
+        // 标题与内容区间距走 header_gap；内容区内边距默认四边 10
+        header_padding: {
+            ...old_padding,
+            padding: 0,
+            padding_top: 0,
+            padding_bottom: 0,
+            padding_left: 0,
+            padding_right: 0,
+        },
+        header_gap: 8,
         title_color: 'rgba(51, 51, 51, 1)',
         title_size: 15,
         title_weight: 'bold',

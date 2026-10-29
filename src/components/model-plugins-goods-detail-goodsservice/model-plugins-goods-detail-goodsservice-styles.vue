@@ -52,7 +52,7 @@
     </div>
 </template>
 <script setup lang="ts">
-import { fill_corner_radius, old_padding } from '@/utils/common';
+import { fill_corner_radius, content_padding_10, migrate_content_padding_to_10 } from '@/utils/common';
 
 const props = defineProps({
     value: {
@@ -82,15 +82,9 @@ if (form.content_background_img_style == null) {
 }
 fill_corner_radius(form, 'content_radius', 10);
 if (!form.content_padding || typeof form.content_padding !== 'object') {
-    form.content_padding = {
-        ...old_padding,
-        padding: 10,
-        padding_top: 10,
-        padding_bottom: 10,
-        padding_left: 12,
-        padding_right: 10,
-    };
+    form.content_padding = content_padding_10();
 }
+migrate_content_padding_to_10(form);
 if (form.text_color == null) {
     form.text_color = 'rgba(51, 51, 51, 1)';
 }

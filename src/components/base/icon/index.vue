@@ -1,5 +1,5 @@
 <template>
-    <i class="iconfont" :class="className" :style="'font-size:' + size + 'px;' + (props.color && (props.color.indexOf('#') != -1 || props.color.indexOf('rgba') != -1) ? 'color:' + props.color + ';' : '') + styles" @click="onClick">
+    <i class="iconfont" :class="className" :style="'font-size:' + size_px + 'px;' + (props.color && (props.color.indexOf('#') != -1 || props.color.indexOf('rgba') != -1) ? 'color:' + props.color + ';' : '') + styles" @click="onClick">
         <slot></slot>
     </i>
 </template>
@@ -15,8 +15,9 @@ const props = defineProps({
         type: String,
         default: '',
     },
+    // 样式滑块常为 number，模板字面量常为 string
     size: {
-        type: String,
+        type: [String, Number],
         default: '',
     },
     styles: {
@@ -24,7 +25,10 @@ const props = defineProps({
         default: '',
     },
 });
-// const className = ref(`icon-${props.name} ${props.color ? (props.color.indexOf('#') == -1 ? `cr-${props.color}` : '') : ''}`);
+const size_px = computed(() => {
+    const n = Number(props.size);
+    return Number.isFinite(n) && n > 0 ? String(n) : String(props.size ?? '');
+});
 const className = computed(() => {
     return `icon-${props.name} ${props.color ? (props.color.indexOf('#') == -1 ? `cr-${props.color}` : '') : ''}`;
 });

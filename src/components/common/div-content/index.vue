@@ -118,6 +118,12 @@
             <template v-else-if="item.key == 'plugins-goods-detail-realstore'">
                 <model-plugins-goods-detail-realstore :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-realstore>
             </template>
+            <template v-else-if="item.key == 'plugins-goods-detail-binding'">
+                <model-plugins-goods-detail-binding :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-binding>
+            </template>
+            <template v-else-if="item.key == 'plugins-goods-detail-binding-relevant'">
+                <model-plugins-goods-detail-binding-relevant :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-binding-relevant>
+            </template>
             <template v-else-if="item.key == 'goods-detail-detail'">
                 <model-goods-detail-detail :key="item.com_data" :value="item.com_data"></model-goods-detail-detail>
             </template>

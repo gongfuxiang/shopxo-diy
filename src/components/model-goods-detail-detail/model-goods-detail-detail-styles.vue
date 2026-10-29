@@ -72,7 +72,7 @@
 </template>
 <script setup lang="ts">
 import { isEmpty } from 'lodash';
-import { fill_corner_radius, old_padding } from '@/utils/common';
+import { fill_corner_radius, old_padding, content_padding_10, migrate_content_padding_to_10 } from '@/utils/common';
 import { normalize_goods_intro_content } from '@/config/const/goods-detail-detail';
 
 const props = defineProps({
@@ -106,14 +106,30 @@ if (form.header_bg == null) form.header_bg = '';
 if (!form.header_padding || typeof form.header_padding !== 'object') {
     form.header_padding = {
         ...old_padding,
-        padding: 12,
-        padding_top: 14,
-        padding_bottom: 10,
-        padding_left: 14,
-        padding_right: 14,
+        padding: 0,
+        padding_top: 0,
+        padding_bottom: 0,
+        padding_left: 0,
+        padding_right: 0,
     };
+} else if (
+    form.header_padding_ready !== true &&
+    Number(form.header_padding.padding_top) === 14 &&
+    Number(form.header_padding.padding_bottom) === 10
+) {
+    form.header_padding.padding = 0;
+    form.header_padding.padding_top = 0;
+    form.header_padding.padding_bottom = 0;
+    form.header_padding.padding_left = 0;
+    form.header_padding.padding_right = 0;
+    if (!Number.isFinite(Number(form.header_gap)) || Number(form.header_gap) === 0) {
+        form.header_gap = 8;
+    }
+    form.header_padding_ready = true;
+} else if (form.header_padding_ready !== true) {
+    form.header_padding_ready = true;
 }
-if (form.header_gap == null) form.header_gap = 0;
+if (form.header_gap == null) form.header_gap = 8;
 if (form.title_color == null) form.title_color = 'rgba(51, 51, 51, 1)';
 if (form.title_size == null) form.title_size = 15;
 if (form.title_weight == null) form.title_weight = 'bold';
@@ -129,15 +145,9 @@ if (!Array.isArray(form.content_background_img)) form.content_background_img = [
 if (form.content_background_img_style == null) form.content_background_img_style = '2';
 fill_corner_radius(form, 'content_radius', 10);
 if (!form.content_padding || typeof form.content_padding !== 'object') {
-    form.content_padding = {
-        ...old_padding,
-        padding: 20,
-        padding_top: 24,
-        padding_bottom: 24,
-        padding_left: 16,
-        padding_right: 16,
-    };
+    form.content_padding = content_padding_10();
 }
+migrate_content_padding_to_10(form);
 
 const content_bg_event = (arry: color_list[], type: number) => {
     form.content_color_list = arry;

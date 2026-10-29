@@ -390,8 +390,27 @@ watch(
                 const n = Number(style.content_radius);
                 style.content_radius = comment_corner_radius(Number.isFinite(n) ? n : 0);
             }
+            if (style.title_spacing_unify_ready !== true) {
+                if (style.header_padding && typeof style.header_padding === 'object') {
+                    const hb = Number(style.header_padding.padding_bottom);
+                    if (hb === 12 || hb === 4) {
+                        style.header_padding.padding_bottom = 0;
+                    }
+                }
+                if (style.content_padding && typeof style.content_padding === 'object') {
+                    const ct = Number(style.content_padding.padding_top);
+                    if (ct === 10 || ct === 4) {
+                        style.content_padding.padding_top = 0;
+                    }
+                }
+                if (!Number.isFinite(Number(style.header_gap)) || Number(style.header_gap) === 0) {
+                    style.header_gap = 8;
+                }
+                style.title_spacing_unify_ready = true;
+                style.header_content_gap_ready = true;
+            }
             const header_gap = Number(style.header_gap);
-            const gap_val = Number.isFinite(header_gap) ? header_gap : 0;
+            const gap_val = Number.isFinite(header_gap) ? header_gap : 8;
             wrap_style.value = `${radius_computer(style.content_radius)}overflow:hidden;gap:${gap_val}px;`;
 
             const header_pad =
@@ -405,19 +424,6 @@ watch(
                           padding_left: 0,
                           padding_right: 0,
                       };
-            if (style.header_content_gap_ready !== true) {
-                if (Number(header_pad.padding_bottom) === 12) {
-                    header_pad.padding_bottom = 4;
-                    if (style.header_padding && typeof style.header_padding === 'object') {
-                        style.header_padding.padding_bottom = 4;
-                    }
-                }
-                const content_pad = style.content_padding;
-                if (content_pad && typeof content_pad === 'object' && Number(content_pad.padding_top) === 10) {
-                    content_pad.padding_top = 4;
-                }
-                style.header_content_gap_ready = true;
-            }
             if (!Array.isArray(style.header_color_list)) {
                 style.header_color_list = style.header_bg
                     ? [{ color: style.header_bg, color_percentage: undefined }]
@@ -447,7 +453,7 @@ watch(
                     : {
                           ...old_padding,
                           padding: 0,
-                          padding_top: 4,
+                          padding_top: 0,
                           padding_bottom: 14,
                           padding_left: 0,
                           padding_right: 0,

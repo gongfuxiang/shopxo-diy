@@ -99,6 +99,12 @@
             <template v-else-if="value.key == 'plugins-goods-detail-realstore'">
                 <model-plugins-goods-detail-realstore-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-realstore-setting>
             </template>
+            <template v-else-if="value.key == 'plugins-goods-detail-binding'">
+                <model-plugins-goods-detail-binding-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-binding-setting>
+            </template>
+            <template v-else-if="value.key == 'plugins-goods-detail-binding-relevant'">
+                <model-plugins-goods-detail-binding-relevant-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-binding-relevant-setting>
+            </template>
             <template v-else-if="value.key == 'goods-detail-detail'">
                 <model-goods-detail-detail-setting :type="radio" :value="value.com_data"></model-goods-detail-detail-setting>
             </template>

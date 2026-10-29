@@ -241,7 +241,8 @@ export const apply_best_qa_header_style = (s: Record<string, any>, header_theme:
         return;
     }
     const t = String(header_theme ?? '0');
-    s.header_gap = 0;
+    // 标题与内容间距只走 header_gap；头部内边距默认不加
+    s.header_gap = 8;
     s.header_bg = '';
     s.header_color_list = [{ color: '', color_percentage: undefined }];
     s.header_direction = '90deg';
@@ -250,9 +251,9 @@ export const apply_best_qa_header_style = (s: Record<string, any>, header_theme:
     s.header_radius = { ...old_radius };
     s.header_padding = {
         ...old_padding,
-        padding: 12,
-        padding_top: 12,
-        padding_bottom: 8,
+        padding: 0,
+        padding_top: 0,
+        padding_bottom: 0,
         padding_left: 0,
         padding_right: 0,
     };
@@ -290,11 +291,11 @@ export const apply_best_qa_list_style = (s: Record<string, any>, list_theme: str
     s.content_radius = qa_corner_radius(10);
     s.content_direction = '90deg';
     s.content_color_list = [{ color: 'rgba(255, 255, 255, 1)', color_percentage: undefined }];
-    // 内容区默认仅上下间距；左右不加，由通用外边距 / 用户自设
+    // 上内边距默认 0，避免和标题下间距叠加；左右不加
     s.content_padding = {
         ...old_padding,
         padding: 0,
-        padding_top: 10,
+        padding_top: 0,
         padding_bottom: 14,
         padding_left: 0,
         padding_right: 0,
@@ -482,7 +483,7 @@ const defaultPluginsGoodsDetailAsk: GoodsQaComData = {
         content_padding: {
             ...old_padding,
             padding: 0,
-            padding_top: 10,
+            padding_top: 0,
             padding_bottom: 14,
             padding_left: 0,
             padding_right: 0,
@@ -495,13 +496,13 @@ const defaultPluginsGoodsDetailAsk: GoodsQaComData = {
         header_radius: { ...old_radius },
         header_padding: {
             ...old_padding,
-            padding: 12,
-            padding_top: 12,
-            padding_bottom: 8,
+            padding: 0,
+            padding_top: 0,
+            padding_bottom: 0,
             padding_left: 0,
             padding_right: 0,
         },
-        header_gap: 0,
+        header_gap: 8,
         title_color: 'rgba(51, 51, 51, 1)',
         title_size: 15,
         title_weight: 'bold',

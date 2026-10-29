@@ -27,7 +27,7 @@
 </template>
 <script setup lang="ts">
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
-import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
+import { fill_corner_radius, ensure_module_outer_padding, content_padding_10, migrate_content_padding_to_10 } from '@/utils/common';
 import { goods_tips_field_show, normalize_goods_tips_content } from '@/config/const/plugins-goods-detail-goodsservice';
 import PluginsGoodsDetailGoodsserviceAPI from '@/api/plugins-goods-detail-goodsservice';
 
@@ -99,17 +99,8 @@ watch(
             style_container.value = common_styles_computer(common_view);
             style_img_container.value = common_img_computer(common_view);
             fill_corner_radius(style, 'content_radius', 10);
-            const pad =
-                style.content_padding && typeof style.content_padding === 'object'
-                    ? style.content_padding
-                    : {
-                          ...old_padding,
-                          padding: 10,
-                          padding_top: 10,
-                          padding_bottom: 10,
-                          padding_left: 12,
-                          padding_right: 10,
-                      };
+            migrate_content_padding_to_10(style);
+            const pad = style.content_padding && typeof style.content_padding === 'object' ? style.content_padding : content_padding_10();
             const color_list = style.content_color_list || [];
             const has_bg = Array.isArray(color_list) && color_list.some((c: color_list) => !!c?.color);
             const bg = has_bg
