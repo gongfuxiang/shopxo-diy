@@ -124,6 +124,12 @@
             <template v-else-if="item.key == 'plugins-goods-detail-binding-relevant'">
                 <model-plugins-goods-detail-binding-relevant :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-binding-relevant>
             </template>
+            <template v-else-if="item.key == 'plugins-goods-detail-seckill'">
+                <model-plugins-goods-detail-seckill :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-seckill>
+            </template>
+            <template v-else-if="item.key == 'plugins-goods-detail-presale'">
+                <model-plugins-goods-detail-presale :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-presale>
+            </template>
             <template v-else-if="item.key == 'goods-detail-detail'">
                 <model-goods-detail-detail :key="item.com_data" :value="item.com_data"></model-goods-detail-detail>
             </template>

@@ -105,6 +105,12 @@
             <template v-else-if="value.key == 'plugins-goods-detail-binding-relevant'">
                 <model-plugins-goods-detail-binding-relevant-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-binding-relevant-setting>
             </template>
+            <template v-else-if="value.key == 'plugins-goods-detail-seckill'">
+                <model-plugins-goods-detail-seckill-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-seckill-setting>
+            </template>
+            <template v-else-if="value.key == 'plugins-goods-detail-presale'">
+                <model-plugins-goods-detail-presale-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-presale-setting>
+            </template>
             <template v-else-if="value.key == 'goods-detail-detail'">
                 <model-goods-detail-detail-setting :type="radio" :value="value.com_data"></model-goods-detail-detail-setting>
             </template>
