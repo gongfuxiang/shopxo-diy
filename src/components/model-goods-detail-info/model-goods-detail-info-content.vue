@@ -79,7 +79,7 @@
             <div class="divider-line"></div>
             <card-container class="mb-8">
                 <div class="mb-12">视频控件</div>
-                <div class="tips mb-12">封面不配则用商品主图；播放控件图标可替换，背景颜色等在样式里设置</div>
+                <div class="tips mb-12">封面不配则用商品视频封面，再没有用主图；播放控件图标可替换，背景颜色等在样式里设置</div>
                 <el-form-item label="视频封面">
                     <upload v-model="form.video_poster_img" :limit="1" size="50"></upload>
                 </el-form-item>

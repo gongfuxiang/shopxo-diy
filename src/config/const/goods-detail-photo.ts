@@ -127,7 +127,7 @@ export type GoodsHeroComData = {
         indicator_direction: string;
         /** left/center/right + top/center/bottom */
         indicator_position: string;
-        /** 视频封面图，空则用商品主图 */
+        /** 视频封面图，空则用商品视频封面，再没有用主图 */
         video_poster_img: uploadList[];
         /** 视频播放控件：播放 */
         video_play_icon: string;

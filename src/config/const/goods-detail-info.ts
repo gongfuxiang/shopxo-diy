@@ -148,7 +148,7 @@ export type GoodsInfoComData = {
         collect_text: string;
         collect_icon: string;
         collect_img: uploadList[];
-        /** 视频封面图，空则用商品主图 */
+        /** 视频封面图，空则用商品视频封面，再没有用主图 */
         video_poster_img: uploadList[];
         /** 视频播放控件：播放 */
         video_play_icon: string;
