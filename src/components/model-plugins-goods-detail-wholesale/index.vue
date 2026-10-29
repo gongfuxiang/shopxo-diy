@@ -140,6 +140,15 @@ watch(
 }
 .tier-row {
     min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    &::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+    }
 }
 .more {
     width: 1.2em;
@@ -156,7 +165,8 @@ watch(
     white-space: normal;
 }
 .tier-item {
-    min-width: 0;
+    flex: 1 0 auto;
+    min-width: max-content;
 }
 .tier-value {
     font-weight: 700;

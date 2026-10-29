@@ -604,7 +604,7 @@ const on_scroll_event = (e: any) => {
 };
 //#endregion
 //#region 页面设置 导出 导入
-/** 解析左侧组件库：商品详情用传入列表，首页用系统列表并补上通用组件 */
+/** 解析左侧组件库：商品详情用传入列表，首页用后端返回的 module_list */
 const resolve_module_list = () => {
     if (Array.isArray(props.moduleList)) {
         return props.moduleList;

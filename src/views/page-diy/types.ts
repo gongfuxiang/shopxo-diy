@@ -18,8 +18,8 @@ export type PageDiyUrlKeys = {
 };
 
 /**
- * 暂用系统 module_list，按页面类型白名单分配。
- * 后续后端下发独立列表时，优先用独立列表。
+ * 公共组件来自 init 的 module_list，商品详情专属组件来自 goods_detail_module_list。
+ * 插件组件由插件在 plugins_service_diyapi_init_data 里写入对应列表。
  */
 export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
     'user-center': {
@@ -66,21 +66,6 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
             'notice',
             'title',
             'carousel',
-            'goods-detail-photo',
-            'goods-detail-info',
-            'plugins-goods-detail-wholesale',
-            'goods-detail-spec',
-            'goods-detail-base',
-            'plugins-goods-detail-vip',
-            'plugins-goods-detail-distribution',
-            'goods-detail-params',
-            'goods-detail-comment',
-            'plugins-goods-detail-goodsservice',
-            'goods-detail-discount-info',
-            'plugins-goods-detail-ask',
-            'plugins-goods-detail-shop',
-            'plugins-goods-detail-realstore',
-            'goods-detail-detail',
             'rich-text',
             'goods-list',
             'goods-tabs',
@@ -143,11 +128,32 @@ export const filter_module_list_by_keys = (module_list: ModuleGroup[], allow_key
         .filter((group) => Array.isArray(group.data) && group.data.length > 0);
 };
 
+/** 把专属列表按分组并进已有列表。同 key 不重复，新组件排在该组前面 */
+const merge_module_groups = (base: ModuleGroup[], extra: ModuleGroup[]): ModuleGroup[] => {
+    const list = cloneDeep(base);
+    extra.forEach((group) => {
+        const items = (Array.isArray(group.data) ? group.data : []).filter((item) => item && item.key);
+        if (items.length === 0) {
+            return;
+        }
+        const index = list.findIndex((g) => (group.key && g.key === group.key) || (group.name && g.name === group.name));
+        if (index < 0) {
+            const base_index = list.findIndex((g) => g.key === 'base');
+            const insert_at = group.key === 'plugins' && base_index >= 0 ? base_index + 1 : list.length;
+            list.splice(insert_at, 0, { key: group.key, name: group.name, data: cloneDeep(items) });
+            return;
+        }
+        const data = Array.isArray(list[index].data) ? list[index].data : [];
+        const seen = new Set(data.map((item) => item.key));
+        const adding = items.filter((item) => !seen.has(item.key));
+        list[index] = { ...list[index], data: [...cloneDeep(adding), ...data] };
+    });
+    return list;
+};
+
 /**
- * 解析专用页左侧组件库：
- * 1. 后端独立列表有数据 → 直接用
- * 2. 否则从系统 module_list 按白名单分配
- * 3. 各页都补上全局组件（签到、横向导航等）
+ * 解析专用页左侧组件库。
+ * 公共组件从 module_list 按白名单取；商品详情再并入后端下发的专属列表。
  */
 export const resolve_page_module_list = (
     page_type: PageDiyType,
@@ -155,48 +161,15 @@ export const resolve_page_module_list = (
 ): ModuleGroup[] => {
     const meta = PAGE_DIY_MAP[page_type];
     const dedicated = common?.[meta.moduleListKey];
-    let list: ModuleGroup[] = [];
-    if (Array.isArray(dedicated) && dedicated.length > 0) {
-        list = cloneDeep(dedicated);
-    } else {
-        list = filter_module_list_by_keys(common?.module_list || [], meta.moduleKeys);
+    if (page_type !== 'goods-detail' && Array.isArray(dedicated) && dedicated.length > 0) {
+        return decorate_common_module_list(cloneDeep(dedicated));
     }
+    let list = filter_module_list_by_keys(common?.module_list || [], meta.moduleKeys);
     if (page_type === 'goods-detail') {
         list = remap_goods_detail_keys(list);
-        list = ensure_module_item(list, { key: 'goods-detail-photo', name: '商品相册' });
-        list = ensure_module_item(list, { key: 'goods-detail-info', name: '商品信息' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-wholesale', name: '批发价格' });
-        list = ensure_module_item(list, { key: 'goods-detail-spec', name: '商品规格' });
-        list = ensure_module_item(list, { key: 'goods-detail-base', name: '商品基础' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-vip', name: '超级会员提示' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-distribution', name: '分销提示' });
-        list = ensure_module_item(list, { key: 'goods-detail-params', name: '商品参数' });
-        list = ensure_module_item(list, { key: 'goods-detail-comment', name: '商品评价' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-goodsservice', name: '商品服务' });
-        list = ensure_module_item(list, { key: 'goods-detail-discount-info', name: '优惠信息' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-ask', name: '问答' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-shop', name: '多商户店铺' });
-        list = ensure_module_item(list, { key: 'plugins-goods-detail-realstore', name: '多门店店铺' });
-        list = ensure_module_item(list, { key: 'goods-detail-detail', name: '商品介绍' });
-        // 统一侧栏展示名（覆盖后端旧名）
-        list = rename_module_item(list, [
-            { key: 'goods-detail-photo', name: '商品相册' },
-            { key: 'goods-detail-info', name: '商品信息' },
-            { key: 'plugins-goods-detail-wholesale', name: '批发价格' },
-            { key: 'goods-detail-spec', name: '商品规格' },
-            { key: 'goods-detail-base', name: '商品基础' },
-            { key: 'plugins-goods-detail-vip', name: '超级会员提示' },
-            { key: 'plugins-goods-detail-distribution', name: '分销提示' },
-            { key: 'goods-detail-params', name: '商品参数' },
-            { key: 'goods-detail-detail', name: '商品介绍' },
-            { key: 'plugins-goods-detail-goodsservice', name: '商品服务' },
-            { key: 'goods-detail-discount-info', name: '优惠信息' },
-            { key: 'plugins-goods-detail-ask', name: '问答' },
-            { key: 'plugins-goods-detail-shop', name: '多商户店铺' },
-            { key: 'plugins-goods-detail-realstore', name: '多门店店铺' },
-        ]);
-        list = move_modules_to_group(list, GOODS_DETAIL_PLUGIN_KEYS, 'plugins', '插件');
-        list = append_module_to_group(list, 'goods-detail-discount-info', 'base', '基础组件');
+        if (Array.isArray(dedicated) && dedicated.length > 0) {
+            list = merge_module_groups(list, remap_goods_detail_keys(cloneDeep(dedicated)));
+        }
     }
     return decorate_common_module_list(list);
 };
@@ -209,38 +182,9 @@ export const USER_CENTER_KEY_ALIAS: Record<string, string> = {
     svip: 'plugins-user-vip',
 };
 
-/** 首页和各页通用：补上这些组件，签到、门店订单、超级会员开通进插件分组 */
+/** 旧标识换成现行标识。组件本身由后端和插件下发，这里不再补组件 */
 export const decorate_common_module_list = (module_list: ModuleGroup[]): ModuleGroup[] => {
-    const plugin_items = [
-        { key: 'plugins-signin', name: '签到' },
-        { key: 'plugins-realstore-order-nav', name: '门店订单' },
-        { key: 'plugins-user-vip', name: '超级会员开通' },
-    ];
-    const base_items = [
-        { key: 'user-info', name: '用户信息' },
-        { key: 'service-nav', name: '服务导航' },
-        { key: 'user-order-nav', name: '我的订单' },
-        { key: 'line-nav', name: '横向导航' },
-    ];
-    let list = remap_user_center_keys(module_list || []);
-    [...plugin_items, ...base_items].forEach((item) => {
-        list = ensure_module_item(list, item);
-    });
-    list = rename_module_item(list, [
-        { key: 'service-nav', name: '服务导航' },
-        { key: 'plugins-user-vip', name: '超级会员开通' },
-        { key: 'line-nav', name: '横向导航' },
-    ]);
-    list = move_modules_to_group(
-        list,
-        plugin_items.map((item) => item.key),
-        'plugins',
-        '插件'
-    );
-    base_items.forEach((item) => {
-        list = append_module_to_group(list, item.key, 'base', '基础组件');
-    });
-    return list;
+    return remap_user_center_keys(module_list || []);
 };
 
 const remap_user_center_keys = (module_list: ModuleGroup[]): ModuleGroup[] => {
@@ -303,128 +247,3 @@ const remap_goods_detail_keys = (module_list: ModuleGroup[]): ModuleGroup[] =>
         };
     });
 
-/** 按 key 覆盖组件展示名 */
-const rename_module_item = (
-    module_list: ModuleGroup[],
-    items: Array<{ key: string; name: string }>
-): ModuleGroup[] => {
-    const map = new Map(items.map((i) => [i.key, i.name]));
-    return module_list.map((group) => {
-        if (!Array.isArray(group.data)) {
-            return group;
-        }
-        return {
-            ...group,
-            data: group.data.map((d) => (map.has(d.key) ? { ...d, name: map.get(d.key)! } : d)),
-        };
-    });
-};
-
-/** 商品详情里属于插件的组件，固定进「插件」分组 */
-const GOODS_DETAIL_PLUGIN_KEYS = [
-    'plugins-goods-detail-ask',
-    'plugins-goods-detail-goodsservice',
-    'plugins-goods-detail-vip',
-    'plugins-goods-detail-distribution',
-    'plugins-goods-detail-wholesale',
-    'plugins-goods-detail-shop',
-    'plugins-goods-detail-realstore',
-];
-
-/** 把指定组件挪进目标分组，按 keys 顺序排在该组最前 */
-const move_modules_to_group = (
-    module_list: ModuleGroup[],
-    keys: string[],
-    group_key: string,
-    group_name: string
-): ModuleGroup[] => {
-    const wanted = new Set(keys);
-    const picked = new Map<string, { key: string; name?: string; [k: string]: any }>();
-    const stripped = module_list
-        .map((group) => {
-            if (!Array.isArray(group.data)) {
-                return group;
-            }
-            const data = group.data.filter((item) => {
-                if (wanted.has(item.key) && !picked.has(item.key)) {
-                    picked.set(item.key, item);
-                    return false;
-                }
-                return true;
-            });
-            return { ...group, data };
-        })
-        .filter((group) => !Array.isArray(group.data) || group.data.length > 0);
-    const ordered = keys.map((key) => picked.get(key)).filter((item): item is NonNullable<typeof item> => !!item);
-    if (ordered.length === 0) {
-        return module_list;
-    }
-    const index = stripped.findIndex((group) => group.key === group_key || group.name === group_name);
-    if (index < 0) {
-        return [...stripped, { key: group_key, name: group_name, data: ordered }];
-    }
-    const group = stripped[index];
-    const data = Array.isArray(group.data) ? group.data : [];
-    const next = stripped.slice();
-    next[index] = { ...group, data: [...ordered, ...data] };
-    return next;
-};
-
-/** 把单个组件放进目标分组末尾。已在该组则不动 */
-const append_module_to_group = (
-    module_list: ModuleGroup[],
-    key: string,
-    group_key: string,
-    group_name: string
-): ModuleGroup[] => {
-    let found: { key: string; name?: string; [k: string]: any } | undefined;
-    let already = false;
-    const stripped = module_list
-        .map((group) => {
-            if (!Array.isArray(group.data)) {
-                return group;
-            }
-            const in_target = group.key === group_key || group.name === group_name;
-            const data = group.data.filter((item) => {
-                if (item.key !== key) {
-                    return true;
-                }
-                if (in_target) {
-                    already = true;
-                    return true;
-                }
-                if (!found) {
-                    found = item;
-                }
-                return false;
-            });
-            return { ...group, data };
-        })
-        .filter((group) => !Array.isArray(group.data) || group.data.length > 0 || group.key === group_key || group.name === group_name);
-    if (already || !found) {
-        return module_list;
-    }
-    const index = stripped.findIndex((group) => group.key === group_key || group.name === group_name);
-    if (index < 0) {
-        return [...stripped, { key: group_key, name: group_name, data: [found] }];
-    }
-    const group = stripped[index];
-    const data = Array.isArray(group.data) ? group.data : [];
-    const next = stripped.slice();
-    next[index] = { ...group, data: [...data, found] };
-    return next;
-};
-
-/** 若列表中不存在指定组件，则追加到第一组（或新建一组） */
-const ensure_module_item = (module_list: ModuleGroup[], item: { key: string; name: string }): ModuleGroup[] => {
-    const exists = module_list.some((group) => Array.isArray(group.data) && group.data.some((d) => d.key === item.key));
-    if (exists) {
-        return module_list;
-    }
-    const next = cloneDeep(module_list);
-    if (next.length > 0 && Array.isArray(next[0].data)) {
-        next[0].data.unshift(item);
-        return next;
-    }
-    return [{ key: 'extra', name: '扩展组件', data: [item] }, ...next];
-};

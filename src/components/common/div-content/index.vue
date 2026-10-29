@@ -94,6 +94,15 @@
             <template v-else-if="item.key == 'plugins-goods-detail-goodsservice'">
                 <model-plugins-goods-detail-goodsservice :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-goodsservice>
             </template>
+            <template v-else-if="item.key == 'goods-detail-panel-tips'">
+                <model-goods-detail-panel-tips :key="item.com_data" :value="item.com_data"></model-goods-detail-panel-tips>
+            </template>
+            <template v-else-if="item.key == 'plugins-goods-detail-intellectstools-base'">
+                <model-plugins-goods-detail-intellectstools-base :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-intellectstools-base>
+            </template>
+            <template v-else-if="item.key == 'plugins-goods-detail-intellectstools-bottom'">
+                <model-plugins-goods-detail-intellectstools-bottom :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-intellectstools-bottom>
+            </template>
             <template v-else-if="item.key == 'goods-detail-discount-info'">
                 <model-goods-detail-discount-info :key="item.com_data" :value="item.com_data"></model-goods-detail-discount-info>
             </template>

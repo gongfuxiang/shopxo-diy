@@ -19,6 +19,9 @@ import defaultPluginsGoodsDetailDistribution from '@/config/const/plugins-goods-
 import defaultGoodsDetailParams from '@/config/const/goods-detail-params';
 import defaultGoodsDetailComment from '@/config/const/goods-detail-comment';
 import defaultPluginsGoodsDetailGoodsservice from '@/config/const/plugins-goods-detail-goodsservice';
+import defaultGoodsDetailPanelTips from '@/config/const/goods-detail-panel-tips';
+import defaultPluginsGoodsDetailIntellectstoolsBase from '@/config/const/plugins-goods-detail-intellectstools-base';
+import defaultPluginsGoodsDetailIntellectstoolsBottom from '@/config/const/plugins-goods-detail-intellectstools-bottom';
 import defaultGoodsDetailDiscountInfo from '@/config/const/goods-detail-discount-info';
 import defaultPluginsGoodsDetailAsk from '@/config/const/plugins-goods-detail-ask';
 import defaultPluginsGoodsDetailShop from '@/config/const/plugins-goods-detail-shop';
@@ -90,6 +93,9 @@ interface DefaultSettings {
     goods_detail_params: object;
     goods_detail_comment: object;
     plugins_goods_detail_goodsservice: object;
+    goods_detail_panel_tips: object;
+    plugins_goods_detail_intellectstools_base: object;
+    plugins_goods_detail_intellectstools_bottom: object;
     goods_detail_discount_info: object;
     plugins_goods_detail_ask: object;
     plugins_goods_detail_shop: object;
@@ -161,6 +167,9 @@ const defaultSettings: DefaultSettings = {
     goods_detail_params: defaultGoodsDetailParams,
     goods_detail_comment: defaultGoodsDetailComment,
     plugins_goods_detail_goodsservice: defaultPluginsGoodsDetailGoodsservice,
+    goods_detail_panel_tips: defaultGoodsDetailPanelTips,
+    plugins_goods_detail_intellectstools_base: defaultPluginsGoodsDetailIntellectstoolsBase,
+    plugins_goods_detail_intellectstools_bottom: defaultPluginsGoodsDetailIntellectstoolsBottom,
     goods_detail_discount_info: defaultGoodsDetailDiscountInfo,
     plugins_goods_detail_ask: defaultPluginsGoodsDetailAsk,
     plugins_goods_detail_shop: defaultPluginsGoodsDetailShop,

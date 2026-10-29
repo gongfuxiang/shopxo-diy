@@ -78,6 +78,15 @@
             <template v-else-if="value.key == 'plugins-goods-detail-goodsservice'">
                 <model-plugins-goods-detail-goodsservice-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-goodsservice-setting>
             </template>
+            <template v-else-if="value.key == 'goods-detail-panel-tips'">
+                <model-goods-detail-panel-tips-setting :type="radio" :value="value.com_data"></model-goods-detail-panel-tips-setting>
+            </template>
+            <template v-else-if="value.key == 'plugins-goods-detail-intellectstools-base'">
+                <model-plugins-goods-detail-intellectstools-base-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-intellectstools-base-setting>
+            </template>
+            <template v-else-if="value.key == 'plugins-goods-detail-intellectstools-bottom'">
+                <model-plugins-goods-detail-intellectstools-bottom-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-intellectstools-bottom-setting>
+            </template>
             <template v-else-if="value.key == 'goods-detail-discount-info'">
                 <model-goods-detail-discount-info-setting :type="radio" :value="value.com_data"></model-goods-detail-discount-info-setting>
             </template>

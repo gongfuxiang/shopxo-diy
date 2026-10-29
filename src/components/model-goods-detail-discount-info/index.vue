@@ -128,8 +128,13 @@ watch(
     align-items: center;
     flex-wrap: nowrap;
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
     &::-webkit-scrollbar {
         display: none;
+        width: 0;
+        height: 0;
     }
 }
 .items.theme-2 {
