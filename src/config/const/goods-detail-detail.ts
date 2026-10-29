@@ -3,9 +3,10 @@ import commonTop from './common-top';
 import { corner_radius, old_padding } from '@/utils/common';
 
 /**
- * 商品详情 · 商品介绍（对齐 CRMEB）
- * DIY 内容区无可配置业务数据：商品详情正文由后台商品数据下发
- * 可配：标题文案/显隐、对齐、左侧长条或图片图标、头部背景、通用样式
+ * 商品详情 · 商品介绍
+ * 运行时对齐经典商品详情：顶部相册（common_is_goods_detail_content_show_photo）、
+ * 手机独立详情 / Web 详情（common_app_is_use_mobile_detail）；正文由商品数据下发
+ * DIY 可配：标题文案/显隐、对齐、左侧长条或图片图标、头部背景、通用样式
  * 默认值须写入数据并视为已选中，禁止「数据空、展示层兜底」
  */
 

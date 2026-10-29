@@ -29,10 +29,20 @@
                     </div>
                 </div>
 
-                <!-- 对齐 CRMEB：DIY 无业务内容，仅占位提示；真实详情由后台下发 -->
-                <div class="body flex-col align-c jc-c" :style="body_style">
-                    <div class="tip">此模块暂无内容设置，仅支持通用样式设置</div>
-                    <div class="tip sub">商品详情正文由后台商品数据下发</div>
+                <!-- 预览结构对齐经典商品详情：顶部相册 + 手机独立详情 / Web 详情（真实数据由站点配置与商品下发） -->
+                <div class="album" :style="album_style">
+                    <image-empty
+                        v-for="(url, index) in sample_photos"
+                        :key="index"
+                        :model-value="url"
+                        fit="contain"
+                        class="album-img"
+                    ></image-empty>
+                </div>
+                <div class="body flex-col" :style="body_style">
+                    <div class="mode-tag">手机独立详情 / Web 详情</div>
+                    <div class="tip">开启「使用独立手机端详情」时展示手机详情；否则展示电脑端详情</div>
+                    <div class="tip sub">详情顶部相册受站点「详情内容顶部展示相册」控制；正文由商品数据下发</div>
                 </div>
             </div>
         </div>
@@ -42,6 +52,8 @@
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer } from '@/utils';
 import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
 import { normalize_goods_intro_content } from '@/config/const/goods-detail-detail';
+import { goods_sample_photos } from '@/utils/goods-sample';
+import { commonStore } from '@/store';
 
 const props = defineProps({
     value: {
@@ -49,6 +61,9 @@ const props = defineProps({
         default: () => ({}),
     },
 });
+
+const common_store = commonStore();
+const sample_photos = computed(() => goods_sample_photos(common_store.common.config.attachment_host || '').slice(0, 2));
 
 const title_text = ref('商品详情');
 const title_show = ref('1');
@@ -66,6 +81,7 @@ const style_container = ref('');
 const style_img_container = ref('');
 const wrap_style = ref('');
 const header_box_style = ref('');
+const album_style = ref('');
 const body_style = ref('');
 const title_bar_style = ref('');
 const title_style = ref('');
@@ -156,7 +172,14 @@ watch(
                           padding_left: 16,
                           padding_right: 16,
                       };
-            body_style.value = `${padding_computer(body_pad)}box-sizing:border-box;min-height:72px;`;
+            album_style.value = `${padding_computer({
+                ...body_pad,
+                padding_bottom: 0,
+            })}box-sizing:border-box;`;
+            body_style.value = `${padding_computer({
+                ...body_pad,
+                padding_top: 12,
+            })}box-sizing:border-box;`;
 
             const title_size = Number(style.title_size) || 15;
             const bar_size = Number(style.title_bar_size) || 14;
@@ -207,19 +230,41 @@ watch(
         object-fit: contain;
     }
 }
+.album {
+    width: 100%;
+    box-sizing: border-box;
+}
+.album-img {
+    display: block;
+    width: 100%;
+    :deep(.el-image),
+    :deep(img) {
+        width: 100% !important;
+        height: auto !important;
+        display: block;
+    }
+}
 .body {
     width: 100%;
     box-sizing: border-box;
 }
+.mode-tag {
+    width: 100%;
+    color: #333;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 6px;
+}
 .tip {
     width: 100%;
     color: rgba(153, 153, 153, 1);
-    font-size: 13px;
+    font-size: 12px;
     text-align: center;
     line-height: 1.6;
 }
 .tip.sub {
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1.5;
     opacity: 0.85;
     margin-top: 4px;

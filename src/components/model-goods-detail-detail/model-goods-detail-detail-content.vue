@@ -5,7 +5,7 @@
             <div class="divider-line"></div>
             <card-container class="mb-8">
                 <div class="mb-12">内容设置</div>
-                <div class="tips mb-12">此模块暂无业务内容配置，商品详情正文由后台商品数据下发；此处仅配置标题与装饰</div>
+                <div class="tips mb-12">详情展示对齐经典商品详情页：站点开启「详情内容顶部展示相册」时顶部显示商品相册；开启「使用独立手机端详情」展示手机详情，否则展示电脑端详情。此处仅配置标题与装饰</div>
                 <el-form-item label="显示标题">
                     <el-switch v-model="form.title_show" active-value="1" inactive-value="0"></el-switch>
                 </el-form-item>
