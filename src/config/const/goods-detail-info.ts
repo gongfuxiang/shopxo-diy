@@ -119,6 +119,12 @@ export type GoodsInfoComData = {
         indicator_show: boolean;
         /** horizontal 左右 / vertical 上下，对应小程序 swiper vertical */
         scroll_direction: string;
+        /** 自动轮播 1/0；播放视频时会暂停 */
+        is_roll: string;
+        /** 自动轮播间隔（秒） */
+        interval_time: number;
+        /** 滚动切换时长（毫秒） */
+        scroll_duration: number;
         /** line 线段 / dot 点线 / number 数字 / media 视频图集 */
         indicator_type: string;
         /** 视频图集：视频一侧的文字 */
@@ -142,6 +148,8 @@ export type GoodsInfoComData = {
         collect_text: string;
         collect_icon: string;
         collect_img: uploadList[];
+        /** 视频封面图，空则用商品主图 */
+        video_poster_img: uploadList[];
         /** 视频播放控件：播放 */
         video_play_icon: string;
         video_play_img: uploadList[];
@@ -324,6 +332,9 @@ const defaultGoodsDetailInfo: GoodsInfoComData = {
         field_show: [...goods_info_retail_field_show],
         indicator_show: true,
         scroll_direction: 'horizontal',
+        is_roll: '1',
+        interval_time: 3,
+        scroll_duration: 400,
         indicator_type: 'dot',
         indicator_video_text: '视频',
         indicator_album_text: '图集',
@@ -338,6 +349,7 @@ const defaultGoodsDetailInfo: GoodsInfoComData = {
         collect_text: '收藏',
         collect_icon: 'collect',
         collect_img: [],
+        video_poster_img: [],
         video_play_icon: 'player',
         video_play_img: [],
         video_pause_icon: 'player-pause',

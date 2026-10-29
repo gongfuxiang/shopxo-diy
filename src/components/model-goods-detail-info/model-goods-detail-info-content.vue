@@ -31,6 +31,15 @@
                         <el-radio v-for="item in scroll_directions" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
                     </el-radio-group>
                 </el-form-item>
+                <el-form-item label="自动轮播">
+                    <el-switch v-model="form.is_roll" active-value="1" inactive-value="0"></el-switch>
+                </el-form-item>
+                <el-form-item v-if="form.is_roll == '1'" label="间隔时间">
+                    <slider v-model="form.interval_time" :min="1" :max="20"></slider>
+                </el-form-item>
+                <el-form-item label="滚动速度">
+                    <slider v-model="form.scroll_duration" :min="100" :max="2000" :step="50"></slider>
+                </el-form-item>
                 <el-form-item label="分割线">
                     <el-switch v-model="form.divider_show"></el-switch>
                 </el-form-item>
@@ -70,7 +79,10 @@
             <div class="divider-line"></div>
             <card-container class="mb-8">
                 <div class="mb-12">视频控件</div>
-                <div class="tips mb-12">播放中右下角暂停/声音按钮图标，背景颜色等在样式里设置</div>
+                <div class="tips mb-12">封面不配则用商品主图；播放控件图标可替换，背景颜色等在样式里设置</div>
+                <el-form-item label="视频封面">
+                    <upload v-model="form.video_poster_img" :limit="1" size="50"></upload>
+                </el-form-item>
                 <el-form-item label="播放">
                     <upload v-model="form.video_play_img" v-model:icon-value="form.video_play_icon" is-icon :limit="1" size="50"></upload>
                 </el-form-item>
@@ -228,6 +240,15 @@ if (form.divider_show == null) {
 if (!['horizontal', 'vertical'].includes(String(form.scroll_direction))) {
     form.scroll_direction = 'horizontal';
 }
+if (form.is_roll != '0' && form.is_roll != '1') {
+    form.is_roll = '1';
+}
+if (form.interval_time == null || !(Number(form.interval_time) > 0)) {
+    form.interval_time = 3;
+}
+if (form.scroll_duration == null || !(Number(form.scroll_duration) > 0)) {
+    form.scroll_duration = 400;
+}
 if (!['line', 'dot', 'number', 'media'].includes(String(form.indicator_type))) {
     form.indicator_type = 'dot';
 }
@@ -266,6 +287,9 @@ if (!form.collect_icon) {
 }
 if (!Array.isArray(form.collect_img)) {
     form.collect_img = [];
+}
+if (!Array.isArray(form.video_poster_img)) {
+    form.video_poster_img = [];
 }
 if (!form.video_play_icon) {
     form.video_play_icon = 'player';

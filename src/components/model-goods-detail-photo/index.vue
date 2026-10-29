@@ -5,7 +5,7 @@
                 <div class="hero-img" :style="hero_img_style">
                     <div class="hero-track" :style="track_style">
                         <div v-for="(slide, i) in slides" :key="i" class="hero-slide">
-                            <goods-hero-video v-if="slide.kind === 'video'" :poster="slide.poster"></goods-hero-video>
+                            <goods-hero-video v-if="slide.kind === 'video'" :poster="video_poster_url || slide.poster"></goods-hero-video>
                             <image-empty v-else :model-value="slide.url" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
                         </div>
                     </div>
@@ -97,6 +97,17 @@ const common_store = commonStore();
 const { photos, slides, photo_index, track_style, go_slide } = use_goods_photo_carousel(
     () => common_store.common.config.attachment_host || '',
     () => (props.value?.content?.scroll_direction === 'vertical' ? 'vertical' : 'horizontal'),
+    {
+        enabled: () => props.value?.content?.is_roll != '0',
+        interval_ms: () => {
+            const n = Number(props.value?.content?.interval_time);
+            return (Number.isFinite(n) && n > 0 ? n : 3) * 1000;
+        },
+        duration_ms: () => {
+            const n = Number(props.value?.content?.scroll_duration);
+            return Number.isFinite(n) && n > 0 ? n : 400;
+        },
+    },
 );
 
 const style_container = ref('');
@@ -141,6 +152,7 @@ const album_label = ref('图集');
 const media_box_style = ref('background:rgba(0,0,0,0.45);border-radius:12px;padding:2px;');
 const media_active_style = ref('background:#fff;color:#333;border-radius:10px;padding:2px 8px;');
 const media_idle_style = ref('color:rgba(255,255,255,0.9);background:transparent;border-radius:10px;padding:2px 8px;');
+const video_poster_url = ref('');
 const video_pause_img = ref('');
 const video_pause_icon = ref('player-pause');
 const video_sound_img = ref('');
@@ -189,6 +201,7 @@ watch(
             indicator_position.value = normalize_indicator_position(String(content.indicator_position || ''), String(content.indicator_align || ''));
             video_label.value = content.indicator_video_text == null ? '视频' : String(content.indicator_video_text);
             album_label.value = content.indicator_album_text == null ? '图集' : String(content.indicator_album_text);
+            video_poster_url.value = upload_url(content.video_poster_img);
             video_pause_img.value = upload_url(content.video_pause_img);
             video_pause_icon.value = content.video_pause_icon || 'player-pause';
             video_sound_img.value = upload_url(content.video_sound_img);
@@ -342,7 +355,6 @@ watch(
     inset: 0;
     display: flex;
     height: 100%;
-    transition: transform 0.45s ease;
 }
 .hero-slide {
     flex: 0 0 100%;
