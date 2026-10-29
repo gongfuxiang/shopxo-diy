@@ -204,10 +204,47 @@ p {
         0 6px;
 }
 
-// 全屏轮播大小调整
+// DIY 全屏加载：外圈旋转，中间 DIY 呼吸动画
 .loading-custom {
     --el-loading-spinner-size: 13rem;
     --el-loading-fullscreen-spinner-size: 13rem;
+
+    .el-loading-spinner {
+        position: relative;
+
+        &::before {
+            content: 'DIY';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            z-index: 1;
+            transform: translate(-50%, -50%);
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            line-height: 1;
+            color: var(--color-primary, #2a94ff);
+            pointer-events: none;
+            animation: diy-loading-pulse 1.35s ease-in-out infinite;
+        }
+
+        // 外圈略提亮，避免中间 DIY 被盖住观感空
+        .circular {
+            color: rgba(42, 148, 255, 0.55);
+        }
+    }
+}
+
+@keyframes diy-loading-pulse {
+    0%,
+    100% {
+        opacity: 0.42;
+        transform: translate(-50%, -50%) scale(0.94);
+    }
+    50% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
 }
 // el-form-item 子级form-item label样式调整
 .form-item-child-label {
