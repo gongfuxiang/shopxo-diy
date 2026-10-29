@@ -1,6 +1,6 @@
 <template>
     <div class="flex-row align-c gap-12">
-        <el-color-picker v-model="color" :predefine="predefine_colors" @change="blur" />
+        <el-color-picker v-model="color" clearable :predefine="predefine_colors" @change="blur" />
         <icon name="reset" color="primary" size="16" :class="['c-pointer', { disable: color == defaultColor }]" @click="reset_event"></icon>
     </div>
 </template>
@@ -17,6 +17,16 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const color = defineModel({ type: String });
+/** 清空时 Element Plus 会给 null，统一成空字符串，表示用户已清除 */
+watch(
+    color,
+    (value) => {
+        if (value == null) {
+            color.value = '';
+        }
+    },
+    { flush: 'sync' }
+);
 const reset_event = () => {
     if (color.value == props.defaultColor) {
         return;

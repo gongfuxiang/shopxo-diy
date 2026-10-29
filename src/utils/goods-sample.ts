@@ -7,10 +7,21 @@ const GOODS_SAMPLE_PHOTOS = [
 
 export const goods_sample_photos = (host = '') => GOODS_SAMPLE_PHOTOS.map((path) => `${host || ''}${path}`);
 
-/** 预览轮播：三张示例图循环滑动。direction 为 vertical 时上下滑，对应小程序 swiper vertical */
+export type GoodsHeroSlide = { kind: 'video'; poster: string } | { kind: 'image'; url: string };
+
+/** 预览轮播：第一页是示例视频，后面是示例图。direction 为 vertical 时上下滑 */
 export const use_goods_photo_carousel = (host: () => string, direction: () => string = () => 'horizontal') => {
     const photos = computed(() => goods_sample_photos(host()));
+    const slides = computed<GoodsHeroSlide[]>(() => {
+        const imgs = photos.value;
+        return [{ kind: 'video', poster: imgs[0] || '' }, ...imgs.map((url) => ({ kind: 'image' as const, url }))];
+    });
     const photo_index = ref(0);
+    const go_slide = (index: number) => {
+        const total = slides.value.length || 1;
+        const next = Number(index);
+        photo_index.value = Number.isFinite(next) ? ((next % total) + total) % total : 0;
+    };
     const track_style = computed(() => {
         const shift = photo_index.value * 100;
         if (direction() === 'vertical') {
@@ -22,8 +33,7 @@ export const use_goods_photo_carousel = (host: () => string, direction: () => st
 
     onMounted(() => {
         timer = setInterval(() => {
-            const total = photos.value.length || 1;
-            photo_index.value = (photo_index.value + 1) % total;
+            go_slide(photo_index.value + 1);
         }, 2800);
     });
     onBeforeUnmount(() => {
@@ -32,5 +42,5 @@ export const use_goods_photo_carousel = (host: () => string, direction: () => st
         }
     });
 
-    return { photos, photo_index, track_style };
+    return { photos, slides, photo_index, track_style, go_slide };
 };

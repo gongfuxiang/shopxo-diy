@@ -47,7 +47,15 @@
                             <el-radio v-for="item in indicator_types" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
                         </el-radio-group>
                     </el-form-item>
-                    <el-form-item v-if="form.indicator_type !== 'number'" label="方向">
+                    <template v-if="form.indicator_type === 'media'">
+                        <el-form-item label="视频">
+                            <el-input v-model="form.indicator_video_text" placeholder="视频" clearable></el-input>
+                        </el-form-item>
+                        <el-form-item label="图集">
+                            <el-input v-model="form.indicator_album_text" placeholder="图集" clearable></el-input>
+                        </el-form-item>
+                    </template>
+                    <el-form-item v-if="form.indicator_type !== 'number' && form.indicator_type !== 'media'" label="方向">
                         <el-radio-group v-model="form.indicator_direction">
                             <el-radio v-for="item in indicator_directions" :key="item.value" :value="item.value">{{ item.name }}</el-radio>
                         </el-radio-group>
@@ -58,6 +66,23 @@
                         </el-radio-group>
                     </el-form-item>
                 </template>
+            </card-container>
+            <div class="divider-line"></div>
+            <card-container class="mb-8">
+                <div class="mb-12">视频控件</div>
+                <div class="tips mb-12">播放中右下角暂停/声音按钮图标，背景颜色等在样式里设置</div>
+                <el-form-item label="播放">
+                    <upload v-model="form.video_play_img" v-model:icon-value="form.video_play_icon" is-icon :limit="1" size="50"></upload>
+                </el-form-item>
+                <el-form-item label="暂停">
+                    <upload v-model="form.video_pause_img" v-model:icon-value="form.video_pause_icon" is-icon :limit="1" size="50"></upload>
+                </el-form-item>
+                <el-form-item label="有声">
+                    <upload v-model="form.video_sound_img" v-model:icon-value="form.video_sound_icon" is-icon :limit="1" size="50"></upload>
+                </el-form-item>
+                <el-form-item label="静音">
+                    <upload v-model="form.video_mute_img" v-model:icon-value="form.video_mute_icon" is-icon :limit="1" size="50"></upload>
+                </el-form-item>
             </card-container>
             <template v-if="is_wholesale">
                 <div class="divider-line"></div>
@@ -91,6 +116,7 @@ import {
     goods_info_indicator_directions,
     goods_info_scroll_directions,
 } from '@/config/const/goods-detail-info';
+import { apply_goods_indicator_type_defaults } from '@/config/const/goods-detail-photo';
 
 const indicator_position_values = goods_info_indicator_positions.map((item) => item.value);
 const legacy_positions: Record<string, string> = {
@@ -202,14 +228,20 @@ if (form.divider_show == null) {
 if (!['horizontal', 'vertical'].includes(String(form.scroll_direction))) {
     form.scroll_direction = 'horizontal';
 }
-if (!['line', 'dot', 'number'].includes(String(form.indicator_type))) {
+if (!['line', 'dot', 'number', 'media'].includes(String(form.indicator_type))) {
     form.indicator_type = 'dot';
 }
 if (!['horizontal', 'vertical'].includes(String(form.indicator_direction))) {
     form.indicator_direction = 'horizontal';
 }
-if (form.indicator_type === 'number') {
+if (form.indicator_type === 'number' || form.indicator_type === 'media') {
     form.indicator_direction = 'horizontal';
+}
+if (form.indicator_video_text == null) {
+    form.indicator_video_text = '视频';
+}
+if (form.indicator_album_text == null) {
+    form.indicator_album_text = '图集';
 }
 if (form.share_text == null) {
     form.share_text = '分享';
@@ -235,6 +267,30 @@ if (!form.collect_icon) {
 if (!Array.isArray(form.collect_img)) {
     form.collect_img = [];
 }
+if (!form.video_play_icon) {
+    form.video_play_icon = 'player';
+}
+if (!Array.isArray(form.video_play_img)) {
+    form.video_play_img = [];
+}
+if (!form.video_pause_icon) {
+    form.video_pause_icon = 'player-pause';
+}
+if (!Array.isArray(form.video_pause_img)) {
+    form.video_pause_img = [];
+}
+if (!form.video_sound_icon) {
+    form.video_sound_icon = 'speaker';
+}
+if (!Array.isArray(form.video_sound_img)) {
+    form.video_sound_img = [];
+}
+if (!form.video_mute_icon) {
+    form.video_mute_icon = 'mute';
+}
+if (!Array.isArray(form.video_mute_img)) {
+    form.video_mute_img = [];
+}
 form.indicator_position = fit_indicator_position(
     normalize_indicator_position(String(form.indicator_position || ''), String(form.indicator_align || '')),
     form.indicator_direction,
@@ -242,9 +298,23 @@ form.indicator_position = fit_indicator_position(
 );
 
 watch(
-    () => [form.indicator_direction, form.indicator_type],
+    () => form.indicator_type,
+    (type, old_type) => {
+        if (old_type == null || type === old_type) {
+            return;
+        }
+        apply_goods_indicator_type_defaults(form, props.styles, String(type || 'dot'), {
+            active_color_key: 'indicator_active_color',
+            indicator_bottom: 20,
+        });
+        const next = fit_indicator_position(String(form.indicator_position || ''), form.indicator_direction, form.indicator_type);
+        if (next !== form.indicator_position) form.indicator_position = next;
+    },
+);
+watch(
+    () => form.indicator_direction,
     () => {
-        if (form.indicator_type === 'number' && form.indicator_direction !== 'horizontal') {
+        if (form.indicator_type === 'number' || form.indicator_type === 'media') {
             form.indicator_direction = 'horizontal';
         }
         const next = fit_indicator_position(String(form.indicator_position || ''), form.indicator_direction, form.indicator_type);

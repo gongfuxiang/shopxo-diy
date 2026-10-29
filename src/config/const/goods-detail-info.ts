@@ -82,6 +82,7 @@ export const goods_info_indicator_types = [
     { name: '线段', value: 'line' },
     { name: '点线', value: 'dot' },
     { name: '数字', value: 'number' },
+    { name: '视频图集', value: 'media' },
 ] as const;
 
 /** 滚动方向，对应小程序 swiper 的 vertical：horizontal 左右，vertical 上下 */
@@ -118,8 +119,12 @@ export type GoodsInfoComData = {
         indicator_show: boolean;
         /** horizontal 左右 / vertical 上下，对应小程序 swiper vertical */
         scroll_direction: string;
-        /** line 线段 / dot 点线 / number 数字 */
+        /** line 线段 / dot 点线 / number 数字 / media 视频图集 */
         indicator_type: string;
+        /** 视频图集：视频一侧的文字 */
+        indicator_video_text: string;
+        /** 视频图集：图集一侧的文字，后面自动带相册张数 */
+        indicator_album_text: string;
         /** horizontal 横向 / vertical 纵向 */
         indicator_direction: string;
         /** left/center/right + top/center/bottom */
@@ -137,6 +142,18 @@ export type GoodsInfoComData = {
         collect_text: string;
         collect_icon: string;
         collect_img: uploadList[];
+        /** 视频播放控件：播放 */
+        video_play_icon: string;
+        video_play_img: uploadList[];
+        /** 视频播放控件：暂停 */
+        video_pause_icon: string;
+        video_pause_img: uploadList[];
+        /** 视频播放控件：有声 */
+        video_sound_icon: string;
+        video_sound_img: uploadList[];
+        /** 视频播放控件：静音 */
+        video_mute_icon: string;
+        video_mute_img: uploadList[];
     };
     style: {
         /** square 正方形 / screen 屏幕高度比例 / custom 自定义高度 */
@@ -176,6 +193,48 @@ export type GoodsInfoComData = {
         indicator_num_size: number;
         /** 数字四角内边距 */
         indicator_num_padding: paddingStyle;
+        /** 视频图集底 */
+        indicator_media_bg: string;
+        /** 视频图集未选中字色 */
+        indicator_media_color: string;
+        /** 视频图集字号（px） */
+        indicator_media_size: number;
+        /** 视频图集外层四角圆角 */
+        indicator_media_radius: radiusStyle;
+        /** 视频图集外层内边距 */
+        indicator_media_padding: paddingStyle;
+        /** 视频图集外层边线，默认关闭 */
+        indicator_media_border_is_show: string;
+        indicator_media_border_color: string;
+        indicator_media_border_style: string;
+        indicator_media_border_size: paddingStyle;
+        /** 视频图集选中底 */
+        indicator_media_active_bg: string;
+        /** 视频图集选中字色 */
+        indicator_media_active_color: string;
+        /** 视频图集选中字号（px） */
+        indicator_media_active_size: number;
+        /** 视频图集选中项四角圆角 */
+        indicator_media_active_radius: radiusStyle;
+        /** 视频图集选中项内边距 */
+        indicator_media_active_padding: paddingStyle;
+        /** 视频图集选中边线，默认关闭 */
+        indicator_media_active_border_is_show: string;
+        indicator_media_active_border_color: string;
+        indicator_media_active_border_style: string;
+        indicator_media_active_border_size: paddingStyle;
+        /** 视频播放控件背景 */
+        video_ctrl_bg: string;
+        /** 视频播放控件图标颜色 */
+        video_ctrl_color: string;
+        /** 视频播放控件圆角 */
+        video_ctrl_radius: radiusStyle;
+        /** 视频播放控件内边距 */
+        video_ctrl_padding: paddingStyle;
+        /** 视频播放控件图标大小（px） */
+        video_ctrl_size: number;
+        /** 视频播放控件间距（px） */
+        video_ctrl_gap: number;
         price_label_color: string;
         price_label_size: number;
         /** 售价标签四角内边距（价格前的文字） */
@@ -266,6 +325,8 @@ const defaultGoodsDetailInfo: GoodsInfoComData = {
         indicator_show: true,
         scroll_direction: 'horizontal',
         indicator_type: 'dot',
+        indicator_video_text: '视频',
+        indicator_album_text: '图集',
         indicator_direction: 'horizontal',
         indicator_position: 'center-bottom',
         tag_position: 'before',
@@ -277,6 +338,14 @@ const defaultGoodsDetailInfo: GoodsInfoComData = {
         collect_text: '收藏',
         collect_icon: 'collect',
         collect_img: [],
+        video_play_icon: 'player',
+        video_play_img: [],
+        video_pause_icon: 'player-pause',
+        video_pause_img: [],
+        video_sound_icon: 'speaker',
+        video_sound_img: [],
+        video_mute_icon: 'mute',
+        video_mute_img: [],
     },
     style: {
         hero_height_mode: 'square',
@@ -308,6 +377,30 @@ const defaultGoodsDetailInfo: GoodsInfoComData = {
         indicator_num_radius: 10,
         indicator_num_size: 12,
         indicator_num_padding: { padding: 0, padding_top: 2, padding_bottom: 2, padding_left: 8, padding_right: 8 },
+        indicator_media_bg: 'rgba(0, 0, 0, 0.45)',
+        indicator_media_color: 'rgba(255, 255, 255, 0.9)',
+        indicator_media_size: 11,
+        indicator_media_radius: corner_radius(12),
+        indicator_media_padding: { padding: 2, padding_top: 2, padding_bottom: 2, padding_left: 2, padding_right: 2 },
+        indicator_media_border_is_show: '0',
+        indicator_media_border_color: 'rgba(255, 255, 255, 0.35)',
+        indicator_media_border_style: 'solid',
+        indicator_media_border_size: { padding: 1, padding_top: 1, padding_right: 1, padding_bottom: 1, padding_left: 1 },
+        indicator_media_active_bg: 'rgba(255, 255, 255, 1)',
+        indicator_media_active_color: 'rgba(51, 51, 51, 1)',
+        indicator_media_active_size: 11,
+        indicator_media_active_radius: corner_radius(10),
+        indicator_media_active_padding: { padding: 2, padding_top: 2, padding_bottom: 2, padding_left: 8, padding_right: 8 },
+        indicator_media_active_border_is_show: '0',
+        indicator_media_active_border_color: 'rgba(255, 255, 255, 1)',
+        indicator_media_active_border_style: 'solid',
+        indicator_media_active_border_size: { padding: 1, padding_top: 1, padding_right: 1, padding_bottom: 1, padding_left: 1 },
+        video_ctrl_bg: 'rgba(0, 0, 0, 0.45)',
+        video_ctrl_color: 'rgba(255, 255, 255, 1)',
+        video_ctrl_radius: corner_radius(14),
+        video_ctrl_padding: { padding: 6, padding_top: 6, padding_bottom: 6, padding_left: 6, padding_right: 6 },
+        video_ctrl_size: 14,
+        video_ctrl_gap: 8,
         price_label_color: 'rgba(255, 77, 79, 1)',
         price_label_size: 11,
         price_label_padding: { padding: 0, padding_top: 0, padding_bottom: 0, padding_left: 0, padding_right: 0 },

@@ -6,14 +6,39 @@
                 <div class="hero re">
                     <div class="hero-img" :style="hero_img_style">
                         <div class="hero-track" :style="track_style">
-                            <div v-for="(img, i) in photos" :key="i" class="hero-slide">
-                                <image-empty :model-value="img" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
+                            <div v-for="(slide, i) in slides" :key="i" class="hero-slide">
+                                <goods-hero-video v-if="slide.kind === 'video'" :poster="slide.poster"></goods-hero-video>
+                                <image-empty v-else :model-value="slide.url" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
                             </div>
                         </div>
                     </div>
+                    <goods-hero-video-ctrls
+                        v-if="photo_index === 0"
+                        :pause-img="video_pause_img"
+                        :pause-icon="video_pause_icon"
+                        :sound-img="video_sound_img"
+                        :sound-icon="video_sound_icon"
+                        :btn-style="video_ctrl_btn_style"
+                        :icon-color="video_ctrl_color"
+                        :icon-size="video_ctrl_size"
+                        :gap="video_ctrl_gap"
+                    ></goods-hero-video-ctrls>
                     <div v-if="show_hero_dots" class="hero-indicator" :class="indicator_box_class">
+                        <goods-hero-switch
+                            v-if="indicator_type === 'media'"
+                            :index="photo_index"
+                            :video-label="video_label"
+                            :album-label="album_label"
+                            :album-count="album_count"
+                            show-video
+                            :box-style="media_box_style"
+                            :active-style="media_active_style"
+                            :idle-style="media_idle_style"
+                            @jump="go_slide"
+                        ></goods-hero-switch>
                         <hero-indicator
-                            :photos="photos"
+                            v-else
+                            :photos="slides"
                             :index="photo_index"
                             :type="indicator_type"
                             :align="indicator_align"
@@ -78,14 +103,39 @@
                 <div class="hero re">
                     <div class="hero-img" :style="hero_img_style">
                         <div class="hero-track" :style="track_style">
-                            <div v-for="(img, i) in photos" :key="i" class="hero-slide">
-                                <image-empty :model-value="img" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
+                            <div v-for="(slide, i) in slides" :key="i" class="hero-slide">
+                                <goods-hero-video v-if="slide.kind === 'video'" :poster="slide.poster"></goods-hero-video>
+                                <image-empty v-else :model-value="slide.url" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
                             </div>
                         </div>
                     </div>
+                    <goods-hero-video-ctrls
+                        v-if="photo_index === 0"
+                        :pause-img="video_pause_img"
+                        :pause-icon="video_pause_icon"
+                        :sound-img="video_sound_img"
+                        :sound-icon="video_sound_icon"
+                        :btn-style="video_ctrl_btn_style"
+                        :icon-color="video_ctrl_color"
+                        :icon-size="video_ctrl_size"
+                        :gap="video_ctrl_gap"
+                    ></goods-hero-video-ctrls>
                     <div v-if="show_hero_dots" class="hero-indicator" :class="indicator_box_class">
+                        <goods-hero-switch
+                            v-if="indicator_type === 'media'"
+                            :index="photo_index"
+                            :video-label="video_label"
+                            :album-label="album_label"
+                            :album-count="album_count"
+                            show-video
+                            :box-style="media_box_style"
+                            :active-style="media_active_style"
+                            :idle-style="media_idle_style"
+                            @jump="go_slide"
+                        ></goods-hero-switch>
                         <hero-indicator
-                            :photos="photos"
+                            v-else
+                            :photos="slides"
                             :index="photo_index"
                             :type="indicator_type"
                             :align="indicator_align"
@@ -155,14 +205,39 @@
                 <div class="hero re">
                     <div class="hero-img" :style="hero_img_style">
                         <div class="hero-track" :style="track_style">
-                            <div v-for="(img, i) in photos" :key="i" class="hero-slide">
-                                <image-empty :model-value="img" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
+                            <div v-for="(slide, i) in slides" :key="i" class="hero-slide">
+                                <goods-hero-video v-if="slide.kind === 'video'" :poster="slide.poster"></goods-hero-video>
+                                <image-empty v-else :model-value="slide.url" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
                             </div>
                         </div>
                     </div>
+                    <goods-hero-video-ctrls
+                        v-if="photo_index === 0"
+                        :pause-img="video_pause_img"
+                        :pause-icon="video_pause_icon"
+                        :sound-img="video_sound_img"
+                        :sound-icon="video_sound_icon"
+                        :btn-style="video_ctrl_btn_style"
+                        :icon-color="video_ctrl_color"
+                        :icon-size="video_ctrl_size"
+                        :gap="video_ctrl_gap"
+                    ></goods-hero-video-ctrls>
                     <div v-if="show_hero_dots" class="hero-indicator" :class="indicator_box_class">
+                        <goods-hero-switch
+                            v-if="indicator_type === 'media'"
+                            :index="photo_index"
+                            :video-label="video_label"
+                            :album-label="album_label"
+                            :album-count="album_count"
+                            show-video
+                            :box-style="media_box_style"
+                            :active-style="media_active_style"
+                            :idle-style="media_idle_style"
+                            @jump="go_slide"
+                        ></goods-hero-switch>
                         <hero-indicator
-                            :photos="photos"
+                            v-else
+                            :photos="slides"
                             :index="photo_index"
                             :type="indicator_type"
                             :align="indicator_align"
@@ -234,14 +309,39 @@
                 <div class="hero re hero-tall">
                     <div class="hero-img" :style="hero_img_style">
                         <div class="hero-track" :style="track_style">
-                            <div v-for="(img, i) in photos" :key="i" class="hero-slide">
-                                <image-empty :model-value="img" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
+                            <div v-for="(slide, i) in slides" :key="i" class="hero-slide">
+                                <goods-hero-video v-if="slide.kind === 'video'" :poster="slide.poster"></goods-hero-video>
+                                <image-empty v-else :model-value="slide.url" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
                             </div>
                         </div>
                     </div>
+                    <goods-hero-video-ctrls
+                        v-if="photo_index === 0"
+                        :pause-img="video_pause_img"
+                        :pause-icon="video_pause_icon"
+                        :sound-img="video_sound_img"
+                        :sound-icon="video_sound_icon"
+                        :btn-style="video_ctrl_btn_style"
+                        :icon-color="video_ctrl_color"
+                        :icon-size="video_ctrl_size"
+                        :gap="video_ctrl_gap"
+                    ></goods-hero-video-ctrls>
                     <div v-if="show_hero_dots" class="hero-indicator" :class="indicator_box_class">
+                        <goods-hero-switch
+                            v-if="indicator_type === 'media'"
+                            :index="photo_index"
+                            :video-label="video_label"
+                            :album-label="album_label"
+                            :album-count="album_count"
+                            show-video
+                            :box-style="media_box_style"
+                            :active-style="media_active_style"
+                            :idle-style="media_idle_style"
+                            @jump="go_slide"
+                        ></goods-hero-switch>
                         <hero-indicator
-                            :photos="photos"
+                            v-else
+                            :photos="slides"
                             :index="photo_index"
                             :type="indicator_type"
                             :align="indicator_align"
@@ -309,14 +409,39 @@
                 <div class="hero re">
                     <div class="hero-img" :style="hero_img_style">
                         <div class="hero-track" :style="track_style">
-                            <div v-for="(img, i) in photos" :key="i" class="hero-slide">
-                                <image-empty :model-value="img" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
+                            <div v-for="(slide, i) in slides" :key="i" class="hero-slide">
+                                <goods-hero-video v-if="slide.kind === 'video'" :poster="slide.poster"></goods-hero-video>
+                                <image-empty v-else :model-value="slide.url" fit="cover" error-img-style="width:36%;max-width:140px;"></image-empty>
                             </div>
                         </div>
                     </div>
+                    <goods-hero-video-ctrls
+                        v-if="photo_index === 0"
+                        :pause-img="video_pause_img"
+                        :pause-icon="video_pause_icon"
+                        :sound-img="video_sound_img"
+                        :sound-icon="video_sound_icon"
+                        :btn-style="video_ctrl_btn_style"
+                        :icon-color="video_ctrl_color"
+                        :icon-size="video_ctrl_size"
+                        :gap="video_ctrl_gap"
+                    ></goods-hero-video-ctrls>
                     <div v-if="show_hero_dots" class="hero-indicator" :class="indicator_box_class">
+                        <goods-hero-switch
+                            v-if="indicator_type === 'media'"
+                            :index="photo_index"
+                            :video-label="video_label"
+                            :album-label="album_label"
+                            :album-count="album_count"
+                            show-video
+                            :box-style="media_box_style"
+                            :active-style="media_active_style"
+                            :idle-style="media_idle_style"
+                            @jump="go_slide"
+                        ></goods-hero-switch>
                         <hero-indicator
-                            :photos="photos"
+                            v-else
+                            :photos="slides"
                             :index="photo_index"
                             :type="indicator_type"
                             :align="indicator_align"
@@ -392,14 +517,18 @@
     </div>
 </template>
 <script setup lang="ts">
-import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, margin_computer, radius_computer } from '@/utils';
+import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, margin_computer, radius_computer, border_computer } from '@/utils';
 import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
 import { clear_goods_info_outer_padding_default, fill_goods_info_card_radius, goods_info_retail_field_show, goods_info_wholesale_field_show } from '@/config/const/goods-detail-info';
 import { commonStore } from '@/store';
 import { use_goods_photo_carousel } from '@/utils/goods-sample';
+import GoodsHeroVideo from '@/components/common/goods-hero-video/index.vue';
+import GoodsHeroVideoCtrls from '@/components/common/goods-hero-video-ctrls/index.vue';
+import GoodsHeroSwitch from '@/components/common/goods-hero-switch/index.vue';
 import PriceBlock from './components/price-block.vue';
 import HeroIndicator from './hero-indicator.vue';
 import { goods_info_indicator_positions } from '@/config/const/goods-detail-info';
+import { indicator_color_value } from '@/config/const/goods-detail-photo';
 
 const indicator_position_values = goods_info_indicator_positions.map((item) => item.value);
 const legacy_positions: Record<string, string> = {
@@ -426,7 +555,7 @@ const props = defineProps({
 
 const common_store = commonStore();
 /** DIY 预览相册，真实商品图由后台下发 */
-const { photos, photo_index, track_style } = use_goods_photo_carousel(
+const { photos, slides, photo_index, track_style, go_slide } = use_goods_photo_carousel(
     () => common_store.common.config.attachment_host || '',
     () => (props.value?.content?.scroll_direction === 'vertical' ? 'vertical' : 'horizontal'),
 );
@@ -464,8 +593,8 @@ const mock = {
 const theme = ref('0');
 const field_show = ref<string[]>([...goods_info_retail_field_show]);
 const indicator_show = ref(true);
-/** 主图 ≤1 张或关闭指示器时不展示 */
-const show_hero_dots = computed(() => indicator_show.value && photos.value.length > 1);
+/** 至少两页才显示指示器，视频算一页 */
+const show_hero_dots = computed(() => indicator_show.value && slides.value.length > 1);
 const indicator_active_css = ref('');
 const dot_active_css = computed(() => indicator_active_css.value || (theme.value === '4' ? discount_css.value : accent_css.value));
 const is_show = (key: string) => field_show.value.includes(key);
@@ -536,6 +665,31 @@ const sku_arrow_color_css = ref('#ff4d4f');
 const sku_arrow_size = ref(12);
 const sku_img_box_style = ref('width:44px;height:44px;');
 const sku_img_size = ref(44);
+const video_label = ref('视频');
+const album_label = ref('图集');
+const media_box_style = ref('background:rgba(0,0,0,0.45);border-radius:12px;padding:2px;');
+const media_active_style = ref('background:#fff;color:#333;border-radius:10px;padding:2px 8px;');
+const media_idle_style = ref('color:rgba(255,255,255,0.9);background:transparent;border-radius:10px;padding:2px 8px;');
+const video_pause_img = ref('');
+const video_pause_icon = ref('player-pause');
+const video_sound_img = ref('');
+const video_sound_icon = ref('speaker');
+const video_ctrl_btn_style = ref('background:rgba(0,0,0,0.45);border-radius:14px;padding:6px;box-sizing:border-box;');
+const video_ctrl_color = ref('rgba(255,255,255,1)');
+const video_ctrl_size = ref(14);
+const video_ctrl_gap = ref(8);
+function upload_url(list: unknown) {
+    if (!Array.isArray(list) || !list.length) return '';
+    const first = list[0] as any;
+    return first?.url || first?.src || first?.images || '';
+}
+const album_count = computed(() => {
+    const total = photos.value.length;
+    if (!total) return '';
+    if (photo_index.value <= 0) return String(total);
+    const pos = Math.min(photo_index.value, total);
+    return `${pos}/${total}`;
+});
 const sku_img_error_style = ref('width:60%;max-width:28px;');
 const sku_grid_item_style = ref('width:44px;');
 const sku_more_grid_style = ref('height:44px;');
@@ -661,9 +815,15 @@ watch(
             }
             sku_divider_show.value = content.sku_divider_show !== false;
             const ind_type = String(content.indicator_type || 'dot');
-            indicator_type.value = ['line', 'dot', 'number'].includes(ind_type) ? ind_type : 'dot';
-            indicator_direction.value = ind_type === 'number' || content.indicator_direction !== 'vertical' ? 'horizontal' : 'vertical';
+            indicator_type.value = ['line', 'dot', 'number', 'media'].includes(ind_type) ? ind_type : 'dot';
+            indicator_direction.value = ind_type === 'number' || ind_type === 'media' || content.indicator_direction !== 'vertical' ? 'horizontal' : 'vertical';
             indicator_position.value = normalize_indicator_position(String(content.indicator_position || ''), String(content.indicator_align || ''));
+            video_label.value = content.indicator_video_text == null ? '视频' : String(content.indicator_video_text);
+            album_label.value = content.indicator_album_text == null ? '图集' : String(content.indicator_album_text);
+            video_pause_img.value = upload_url(content.video_pause_img);
+            video_pause_icon.value = content.video_pause_icon || 'player-pause';
+            video_sound_img.value = upload_url(content.video_sound_img);
+            video_sound_icon.value = content.video_sound_icon || 'speaker';
             share_text.value = String(content.share_text || '分享');
             if (content.share_icon === 'share' && content.share_icon_ready !== '1') {
                 content.share_icon = 'share-circle';
@@ -749,17 +909,80 @@ watch(
             const price_c = style.accent_color || '#ff4d4f';
             accent_css.value = price_c;
             const sku_active = style.sku_active_color || '#ff4d4f';
-            indicator_dot_style.value = `background:${style.indicator_color || 'rgba(255,255,255,0.75)'};`;
+            indicator_dot_style.value = `background:${indicator_color_value(style.indicator_color, 'rgba(255,255,255,0.75)')};`;
             const bottom = style.indicator_bottom == null ? 20 : Number(style.indicator_bottom);
             indicator_bottom.value = Number.isFinite(bottom) ? bottom : 20;
-            indicator_active_css.value = style.indicator_active_color || '';
+            indicator_active_css.value = style.indicator_active_color == null ? '' : String(style.indicator_active_color);
             const num_radius = style.indicator_num_radius == null ? 10 : Number(style.indicator_num_radius) || 0;
             const num_size = Number(style.indicator_num_size) > 0 ? Number(style.indicator_num_size) : 12;
             const num_pad =
                 style.indicator_num_padding && typeof style.indicator_num_padding === 'object'
                     ? padding_computer(style.indicator_num_padding)
                     : 'padding:2px 8px;';
-            indicator_num_style.value = `color:${style.indicator_num_color || '#fff'};background:${style.indicator_num_bg || 'rgba(0,0,0,0.45)'};border-radius:${num_radius}px;font-size:${num_size}px;${num_pad}`;
+            indicator_num_style.value = `color:${indicator_color_value(style.indicator_num_color, '#fff')};background:${indicator_color_value(style.indicator_num_bg, 'rgba(0,0,0,0.45)')};border-radius:${num_radius}px;font-size:${num_size}px;${num_pad}`;
+            fill_corner_radius(style, 'indicator_media_radius', 12);
+            fill_corner_radius(style, 'indicator_media_active_radius', 10);
+            if (!style.indicator_media_padding || typeof style.indicator_media_padding !== 'object') {
+                style.indicator_media_padding = { padding: 2, padding_top: 2, padding_bottom: 2, padding_left: 2, padding_right: 2 };
+            }
+            if (!style.indicator_media_active_padding || typeof style.indicator_media_active_padding !== 'object') {
+                style.indicator_media_active_padding = { padding: 2, padding_top: 2, padding_bottom: 2, padding_left: 8, padding_right: 8 };
+            }
+            if (style.indicator_media_border_is_show == null || style.indicator_media_border_is_show === '') {
+                style.indicator_media_border_is_show = '0';
+            }
+            if (style.indicator_media_border_color == null) {
+                style.indicator_media_border_color = 'rgba(255, 255, 255, 0.35)';
+            }
+            if (!style.indicator_media_border_style) {
+                style.indicator_media_border_style = 'solid';
+            }
+            if (!style.indicator_media_border_size || typeof style.indicator_media_border_size !== 'object') {
+                style.indicator_media_border_size = { padding: 1, padding_top: 1, padding_right: 1, padding_bottom: 1, padding_left: 1 };
+            }
+            if (style.indicator_media_active_border_is_show == null || style.indicator_media_active_border_is_show === '') {
+                style.indicator_media_active_border_is_show = '0';
+            }
+            if (style.indicator_media_active_border_color == null) {
+                style.indicator_media_active_border_color = 'rgba(255, 255, 255, 1)';
+            }
+            if (!style.indicator_media_active_border_style) {
+                style.indicator_media_active_border_style = 'solid';
+            }
+            if (!style.indicator_media_active_border_size || typeof style.indicator_media_active_border_size !== 'object') {
+                style.indicator_media_active_border_size = { padding: 1, padding_top: 1, padding_right: 1, padding_bottom: 1, padding_left: 1 };
+            }
+            const media_border = border_computer({
+                border_is_show: style.indicator_media_border_is_show,
+                border_color: style.indicator_media_border_color,
+                border_style: style.indicator_media_border_style,
+                border_size: style.indicator_media_border_size,
+            });
+            const media_active_border = border_computer({
+                border_is_show: style.indicator_media_active_border_is_show,
+                border_color: style.indicator_media_active_border_color,
+                border_style: style.indicator_media_active_border_style,
+                border_size: style.indicator_media_active_border_size,
+            });
+            const media_size_n = Number(style.indicator_media_size);
+            const media_size = Number.isFinite(media_size_n) && media_size_n > 0 ? media_size_n : 11;
+            const media_active_size_n = Number(style.indicator_media_active_size);
+            const media_active_size = Number.isFinite(media_active_size_n) && media_active_size_n > 0 ? media_active_size_n : media_size;
+            const media_font = `font-size:${media_size}px;line-height:${Math.round(media_size * 1.45)}px;`;
+            const media_active_font = `font-size:${media_active_size}px;line-height:${Math.round(media_active_size * 1.45)}px;`;
+            media_box_style.value = `background:${indicator_color_value(style.indicator_media_bg, 'rgba(0,0,0,0.45)')};box-sizing:border-box;${radius_computer(style.indicator_media_radius)}${padding_computer(style.indicator_media_padding)}${media_border}`;
+            media_active_style.value = `background:${indicator_color_value(style.indicator_media_active_bg, '#fff')};color:${indicator_color_value(style.indicator_media_active_color, '#333')};box-sizing:border-box;${media_active_font}${radius_computer(style.indicator_media_active_radius)}${padding_computer(style.indicator_media_active_padding)}${media_active_border}`;
+            media_idle_style.value = `color:${indicator_color_value(style.indicator_media_color, 'rgba(255,255,255,0.9)')};background:transparent;box-sizing:border-box;${media_font}${radius_computer(style.indicator_media_active_radius)}${padding_computer(style.indicator_media_active_padding)}`;
+            fill_corner_radius(style, 'video_ctrl_radius', 14);
+            if (!style.video_ctrl_padding || typeof style.video_ctrl_padding !== 'object') {
+                style.video_ctrl_padding = { padding: 6, padding_top: 6, padding_bottom: 6, padding_left: 6, padding_right: 6 };
+            }
+            video_ctrl_btn_style.value = `background:${indicator_color_value(style.video_ctrl_bg, 'rgba(0,0,0,0.45)')};${radius_computer(style.video_ctrl_radius)}${padding_computer(style.video_ctrl_padding)}box-sizing:border-box;`;
+            video_ctrl_color.value = indicator_color_value(style.video_ctrl_color, 'rgba(255,255,255,1)');
+            const ctrl_size = Number(style.video_ctrl_size);
+            video_ctrl_size.value = Number.isFinite(ctrl_size) && ctrl_size > 0 ? ctrl_size : 14;
+            const ctrl_gap = Number(style.video_ctrl_gap);
+            video_ctrl_gap.value = Number.isFinite(ctrl_gap) ? ctrl_gap : 8;
             const price_label_pad =
                 style.price_label_padding && typeof style.price_label_padding === 'object' ? padding_computer(style.price_label_padding) : '';
             price_label_style.value = `color:${style.price_label_color || '#ff4d4f'};font-size:${style.price_label_size || 11}px;${price_label_pad}`;

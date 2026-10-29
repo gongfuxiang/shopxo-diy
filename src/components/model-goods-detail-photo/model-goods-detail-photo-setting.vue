@@ -1,7 +1,7 @@
 <template>
     <div class="setting-content">
         <template v-if="type == '1'">
-            <model-goods-detail-photo-content :value="value.content"></model-goods-detail-photo-content>
+            <model-goods-detail-photo-content :value="value.content" :styles="value.style"></model-goods-detail-photo-content>
         </template>
         <template v-else-if="type == '2'">
             <model-goods-detail-photo-styles :value="value.style" :content="value.content"></model-goods-detail-photo-styles>
