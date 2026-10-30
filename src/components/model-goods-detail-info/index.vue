@@ -683,9 +683,9 @@ const media_active_style = ref('background:#fff;color:#333;border-radius:10px;pa
 const media_idle_style = ref('color:rgba(255,255,255,0.9);background:transparent;border-radius:10px;padding:2px 8px;');
 const video_poster_url = ref('');
 const video_pause_img = ref('');
-const video_pause_icon = ref('player-pause');
+const video_pause_icon = ref('');
 const video_sound_img = ref('');
-const video_sound_icon = ref('speaker');
+const video_sound_icon = ref('');
 const video_ctrl_btn_style = ref('background:rgba(0,0,0,0.45);border-radius:14px;padding:6px;box-sizing:border-box;');
 const video_ctrl_color = ref('rgba(255,255,255,1)');
 const video_ctrl_size = ref(14);
@@ -834,9 +834,9 @@ watch(
             album_label.value = content.indicator_album_text == null ? '图集' : String(content.indicator_album_text);
             video_poster_url.value = upload_url(content.video_poster_img);
             video_pause_img.value = upload_url(content.video_pause_img);
-            video_pause_icon.value = content.video_pause_icon || 'player-pause';
+            video_pause_icon.value = '';
             video_sound_img.value = upload_url(content.video_sound_img);
-            video_sound_icon.value = content.video_sound_icon || 'speaker';
+            video_sound_icon.value = '';
             share_text.value = String(content.share_text || '分享');
             if (content.share_icon === 'share' && content.share_icon_ready !== '1') {
                 content.share_icon = 'share-circle';

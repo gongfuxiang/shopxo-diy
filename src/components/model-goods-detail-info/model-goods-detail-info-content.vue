@@ -79,21 +79,21 @@
             <div class="divider-line"></div>
             <card-container class="mb-8">
                 <div class="mb-12">视频控件</div>
-                <div class="tips mb-12">封面不配则用商品视频封面，再没有用主图；播放控件图标可替换，背景颜色等在样式里设置</div>
+                <div class="tips mb-12">封面不配则用商品视频封面，再没有用主图；控件只支持上传图片（小程序 cover-view 不支持字体图标），不传则用通用符号 ▶❚❚🔊🔇，背景颜色等在样式里设置</div>
                 <el-form-item label="视频封面">
                     <upload v-model="form.video_poster_img" :limit="1" size="50"></upload>
                 </el-form-item>
                 <el-form-item label="播放">
-                    <upload v-model="form.video_play_img" v-model:icon-value="form.video_play_icon" is-icon :limit="1" size="50"></upload>
+                    <upload v-model="form.video_play_img" :limit="1" size="50"></upload>
                 </el-form-item>
                 <el-form-item label="暂停">
-                    <upload v-model="form.video_pause_img" v-model:icon-value="form.video_pause_icon" is-icon :limit="1" size="50"></upload>
+                    <upload v-model="form.video_pause_img" :limit="1" size="50"></upload>
                 </el-form-item>
                 <el-form-item label="有声">
-                    <upload v-model="form.video_sound_img" v-model:icon-value="form.video_sound_icon" is-icon :limit="1" size="50"></upload>
+                    <upload v-model="form.video_sound_img" :limit="1" size="50"></upload>
                 </el-form-item>
                 <el-form-item label="静音">
-                    <upload v-model="form.video_mute_img" v-model:icon-value="form.video_mute_icon" is-icon :limit="1" size="50"></upload>
+                    <upload v-model="form.video_mute_img" :limit="1" size="50"></upload>
                 </el-form-item>
             </card-container>
             <template v-if="is_wholesale">
@@ -291,26 +291,19 @@ if (!Array.isArray(form.collect_img)) {
 if (!Array.isArray(form.video_poster_img)) {
     form.video_poster_img = [];
 }
-if (!form.video_play_icon) {
-    form.video_play_icon = 'player';
-}
+// 视频控件只认图片；清空历史字体图标，避免小程序 cover-view 真机空白
+form.video_play_icon = '';
+form.video_pause_icon = '';
+form.video_sound_icon = '';
+form.video_mute_icon = '';
 if (!Array.isArray(form.video_play_img)) {
     form.video_play_img = [];
-}
-if (!form.video_pause_icon) {
-    form.video_pause_icon = 'player-pause';
 }
 if (!Array.isArray(form.video_pause_img)) {
     form.video_pause_img = [];
 }
-if (!form.video_sound_icon) {
-    form.video_sound_icon = 'speaker';
-}
 if (!Array.isArray(form.video_sound_img)) {
     form.video_sound_img = [];
-}
-if (!form.video_mute_icon) {
-    form.video_mute_icon = 'mute';
 }
 if (!Array.isArray(form.video_mute_img)) {
     form.video_mute_img = [];
