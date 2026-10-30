@@ -35,7 +35,7 @@ const goods_detail_action_link = (key: (typeof goods_detail_action_links)[number
 export const goods_bottom_icon_fields = [
     { name: '首页', value: 'home', icon: 'home', default_link: { name: '商城首页', page: '/pages/index/index' } },
     { name: '客服', value: 'service', icon: 'customer-service', default_link: goods_detail_action_link('service') },
-    { name: '购物车', value: 'cart', icon: 'cart', default_link: { name: '购物车', page: '/pages/cart/cart' } },
+    { name: '购物车', value: 'cart', icon: 'cart', default_link: { name: '购物车单页', page: '/pages/cart-page/cart-page' } },
     { name: '收藏', value: 'favor', icon: 'collect', default_link: goods_detail_action_link('favor') },
     { name: '分享', value: 'share', icon: 'share', default_link: goods_detail_action_link('share') },
 ] as const;
