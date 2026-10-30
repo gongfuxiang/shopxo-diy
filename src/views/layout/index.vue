@@ -29,7 +29,14 @@ import CommonAPI from '@/api/common';
 import { commonStore } from '@/store';
 import { magic_config } from '@/config/const/tabs-magic';
 import { get_id, get_type } from '@/utils/common';
+import { useRouter } from 'vue-router';
 const common_store = commonStore();
+const router = useRouter();
+
+const is_goods_detail_footer = (footer: any) => {
+    const key = footer?.key || '';
+    return key === 'goods-detail-buy-nav' || key === 'goods-bottom-nav';
+};
 interface diy_data_item {
     id: string;
     model: {
@@ -143,12 +150,22 @@ const init = () => {
             const new_data = res.data?.data || undefined;
             if (new_data) {
                 let data = form_data_transfor_diy_data(new_data);
-                // 默认数据合并
-                data.header.com_data = default_merge(data.header.com_data, 'header_nav');
-                data.footer.com_data = default_merge(data.footer.com_data, 'footer_nav');
-                
-                data.diy_data = data_merge(data.diy_data);
-                data.tabs_data = data_merge(data.tabs_data);
+                // 商品详情 DIY 误进公共页时，跳到商品详情设计（与底部菜单 #/tabbar 同理）
+                if (is_goods_detail_footer(data?.footer)) {
+                    router.replace({ path: '/goods-detail' });
+                    return;
+                }
+                // 默认数据合并（兼容新建仅有 footer.key、缺 com_data）
+                if (!data.header) {
+                    data.header = cloneDeep(temp_form.value.header);
+                }
+                if (!data.footer) {
+                    data.footer = cloneDeep(temp_form.value.footer);
+                }
+                data.header.com_data = default_merge(data.header.com_data || {}, 'header_nav');
+                data.footer.com_data = default_merge(data.footer.com_data || {}, 'footer_nav');
+                data.diy_data = data_merge(Array.isArray(data.diy_data) ? data.diy_data : []);
+                data.tabs_data = data_merge(Array.isArray(data.tabs_data) ? data.tabs_data : []);
                 // 判断默认数据是否开启沉浸式
                 if (data.header.com_data.style.immersive_style === '1') {
                     common_store.set_is_immersion_model(true);
@@ -190,23 +207,27 @@ const data_merge = (list: string[]) => {
 };
 // 浅层数据合并
 const default_merge = (data: any, key: string) => {
+    const base = cloneDeep((defaultSettings as any)[key.replace(/-/g, '_')]) || { style: {}, content: {} };
+    if (!data || typeof data !== 'object') {
+        data = {};
+    }
     if (data.style) {
-        data.style = Object.assign({}, cloneDeep((defaultSettings as any)[key.replace(/-/g, '_')]).style, data.style);
+        data.style = Object.assign({}, cloneDeep(base.style), data.style);
         // 历史的值，赋值给新的值
         if (key == 'header_nav' && !isEmpty(data.style.position_color)) {
             data.style.location_color = data.style.position_color;
         }
     } else {
-        data.style = cloneDeep((defaultSettings as any)[key.replace(/-/g, '_')]).style;
+        data.style = cloneDeep(base.style);
     }
     // 兼融老数据
     if (!isEmpty(data.style.common_style)) {
         data.style.common_style = Object.assign({}, cloneDeep(defaultConfigConst), data.style.common_style);
     }
     if (data.content) {
-        data.content = Object.assign({}, cloneDeep((defaultSettings as any)[key.replace(/-/g, '_')]).content, data.content);
+        data.content = Object.assign({}, cloneDeep(base.content), data.content);
     } else {
-        data.content = cloneDeep((defaultSettings as any)[key.replace(/-/g, '_')]).content;
+        data.content = cloneDeep(base.content);
     }
     // 选项卡魔方数据补全
     if (key == 'tabs-magic') {

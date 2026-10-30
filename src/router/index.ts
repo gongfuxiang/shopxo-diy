@@ -63,9 +63,10 @@ export function resetRouter() {
 }
 // 重定向到首页的守卫
 router.beforeEach((to, from, next) => {
+    // 与底部菜单 #/tabbar 一致：后台带 page=goods-detail 或已在商品详情路由时，勿落在公共装修 /
     const page = new URLSearchParams(window.location.search).get('page');
-    if (page === 'goods-detail' && to.path === '/' && from.matched.length === 0) {
-        next({ path: '/goods-detail' });
+    if (page === 'goods-detail' && to.path === '/') {
+        next({ path: '/goods-detail', replace: true });
         return;
     }
     if (to.matched.length === 0) {
