@@ -11,6 +11,24 @@
                 <div class="model-head tc re mlr-12 mt-6">
                     <div class="flex-col" :style="`gap: ${new_style.data_alone_row_space}px`">
                         <div class="model-head-content flex-row align-c jc-sb gap-16 re">
+                            <div v-if="left_dropdown_visible" class="left-dropdown-wrap re flex-row align-c" @click.stop="left_dropdown_toggle">
+                                <div class="left-dropdown-trigger flex-row align-c jc-c" :style="left_dropdown_trigger_style">
+                                    <div class="flex-row align-c jc-c oh" :style="{ width: left_dropdown_icon_px + 'px', height: left_dropdown_icon_px + 'px' }">
+                                        <image-empty v-if="!isEmpty(form.left_icon_dropdown_img)" v-model="form.left_icon_dropdown_img[0]" fit="contain" :error-img-style="'width: ' + left_dropdown_icon_px / 2 + 'px;height:' + left_dropdown_icon_px / 2 + 'px;'"></image-empty>
+                                        <icon v-else-if="form.left_icon_dropdown_icon" :name="form.left_icon_dropdown_icon" :size="left_dropdown_icon_px + ''" :styles="left_dropdown_icon_color_style"></icon>
+                                    </div>
+                                </div>
+                                <div v-if="left_dropdown_open && !isEmpty(form.left_icon_setting)" class="left-dropdown-panel abs" :style="left_dropdown_panel_style">
+                                    <div class="left-dropdown-arrow" :style="'border-bottom-color:' + (new_style.left_dropdown_panel_bg || '#fff')"></div>
+                                    <div v-for="(item, index) in form.left_icon_setting" :key="'left-drop-' + index" class="flex-row align-c" :style="left_dropdown_item_style(index)">
+                                        <div class="flex-row align-c jc-c flex-shrink" :style="{ width: left_dropdown_list_icon_px + 'px', height: left_dropdown_list_icon_px + 'px' }">
+                                            <image-empty v-if="!isEmpty(item.img)" v-model="item.img[0]" fit="contain" :error-img-style="'width: ' + left_dropdown_list_icon_px + 'px;height:' + left_dropdown_list_icon_px + 'px;'"></image-empty>
+                                            <icon v-else-if="item.icon" :name="item.icon" :size="left_dropdown_list_icon_px + ''" :styles="'color:' + (new_style.left_dropdown_list_color || '#333')"></icon>
+                                        </div>
+                                        <span class="text-line-1" :style="'color:' + (new_style.left_dropdown_list_color || '#333') + ';font-size:' + (new_style.left_dropdown_list_size || 13) + 'px;'">{{ item.name || '未命名' }}</span>
+                                    </div>
+                                </div>
+                            </div>
                             <div v-if="['1', '2', '3'].includes(form.theme)" class="flex-1">
                                 <div class="flex-1 flex-row align-c jc-c h gap-16" :class="position_class" :style="[{ 'justify-content': form?.indicator_location || 'center' }, text_style, up_slide_title_style]">
                                     <template v-if="['2', '3'].includes(form.theme) && form.logo.length > 0">
@@ -81,7 +99,8 @@
     </div>
 </template>
 <script setup lang="ts">
-import { background_computer, gradient_computer, margin_computer, padding_computer, radius_computer } from '@/utils';
+import { background_computer, border_computer, gradient_computer, margin_computer, padding_computer, radius_computer } from '@/utils';
+import { normalize_header_icon_styles, resolve_header_icon_up_slide } from '@/config/const/header-nav';
 import { isEmpty } from 'lodash';
 import { commonStore } from '@/store';
 const common_store = commonStore();
@@ -102,7 +121,81 @@ const page_settings = () => {
     emits('page_settings');
 };
 const form = computed(() => props.pageData.com_data.content);
-const new_style = computed(() => props.pageData.com_data.style);
+const new_style = computed(() => {
+    const s = props.pageData.com_data.style || {};
+    normalize_header_icon_styles(s);
+    return s;
+});
+const left_dropdown_open = ref(false);
+const left_dropdown_visible = computed(() => {
+    const c = form.value || {};
+    return !isEmpty(c.left_icon_dropdown_img) || !isEmpty(c.left_icon_dropdown_icon);
+});
+const is_header_up_slide = computed(() => props.scollTop > 20 && new_style.value.up_slide_display == '1');
+const left_dropdown_icon_px = computed(() => Number(new_style.value?.left_dropdown_icon_size) || 18);
+const left_dropdown_list_icon_px = computed(() => Number(new_style.value?.left_dropdown_list_icon_size) || 16);
+const left_dropdown_resolved = computed(() => {
+    const s = new_style.value || {};
+    return resolve_header_icon_up_slide(
+        {
+            bg: s.left_dropdown_bg || '',
+            color: s.left_dropdown_color || '#333',
+            border_is_show: s.left_dropdown_border_is_show || '0',
+            border_color: s.left_dropdown_border_color == null ? '#333' : s.left_dropdown_border_color,
+            border_style: s.left_dropdown_border_style || 'solid',
+            border_size: s.left_dropdown_border_size,
+        },
+        s.up_slide_left_dropdown,
+        is_header_up_slide.value
+    );
+});
+const left_dropdown_icon_color_style = computed(() => `color:${left_dropdown_resolved.value.color};`);
+const left_dropdown_trigger_style = computed(() => {
+    const s = new_style.value || {};
+    const resolved = left_dropdown_resolved.value;
+    const border = border_computer({
+        border_is_show: resolved.border_is_show || '0',
+        // 空颜色用透明，避免浏览器把空 border-color 画成黑
+        border_color: resolved.border_color == null || resolved.border_color === '' ? 'transparent' : resolved.border_color,
+        border_style: resolved.border_style || 'solid',
+        border_size: resolved.border_size,
+    });
+    const pad = s.left_dropdown_padding ? padding_computer(s.left_dropdown_padding) : '';
+    const radius = s.left_dropdown_radius ? radius_computer(s.left_dropdown_radius) : '';
+    const bg = resolved.bg ? `background:${resolved.bg};` : '';
+    return `${bg}${pad}${radius}${border}box-sizing:border-box;color:${resolved.color};`;
+});
+const left_dropdown_panel_style = computed(() => {
+    const s = new_style.value || {};
+    const border = border_computer({
+        border_is_show: s.left_dropdown_panel_border_is_show || '0',
+        border_color: s.left_dropdown_panel_border_color || 'rgba(0,0,0,0.08)',
+        border_style: s.left_dropdown_panel_border_style || 'solid',
+        border_size: s.left_dropdown_panel_border_size,
+    });
+    const pad = s.left_dropdown_panel_padding ? padding_computer(s.left_dropdown_panel_padding) : '';
+    const radius = s.left_dropdown_panel_radius ? radius_computer(s.left_dropdown_panel_radius) : '';
+    const bg = `background:${s.left_dropdown_panel_bg || '#fff'};`;
+    const width = Number(s.left_dropdown_panel_width) || 120;
+    return `${bg}${pad}${radius}${border}box-sizing:border-box;width:${width}px;z-index:20;top:100%;left:0;margin-top:20px;box-shadow:0 4px 12px rgba(0,0,0,0.08);`;
+});
+const left_dropdown_item_style = (index: number) => {
+    const s = new_style.value || {};
+    const space = Number(s.left_dropdown_list_space) || 12;
+    const gap = Number(s.left_dropdown_list_gap) || 8;
+    return `gap:${gap}px;${index > 0 ? `margin-top:${space}px;` : ''}`;
+};
+const left_dropdown_toggle = () => {
+    left_dropdown_open.value = !left_dropdown_open.value;
+};
+watch(
+    () => [form.value?.left_icon_dropdown_icon, form.value?.left_icon_dropdown_img],
+    () => {
+        if (!left_dropdown_visible.value) {
+            left_dropdown_open.value = false;
+        }
+    }
+);
 // 是否搜索换行
 const is_search_alone_row = computed(() => form.value.data_alone_row_value.includes('search'));
 // 是否图标换行
@@ -313,6 +406,23 @@ const position_class = computed(() => (form.value?.indicator_location == 'center
         right: -0.2rem;
         border: 0.2rem solid $cr-main;
         z-index: 2;
+    }
+}
+.left-dropdown-wrap {
+    z-index: 5;
+    .left-dropdown-panel {
+        white-space: nowrap;
+    }
+    .left-dropdown-arrow {
+        position: absolute;
+        top: -6px;
+        left: 10px;
+        width: 0;
+        height: 0;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-bottom: 6px solid #fff;
+        z-index: 1;
     }
 }
 .logo-outer-style {

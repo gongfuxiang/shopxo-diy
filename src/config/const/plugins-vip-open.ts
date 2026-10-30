@@ -4,11 +4,11 @@ import defaultCommon from './index';
 import commonTop from './common-top';
 import { corner_radius } from '@/utils/common';
 
-/** 样式一斜纹，目录和组件标识 plugins-user-vip 一致 */
-const PLUGINS_USER_VIP_THEME0_BG_PATH = '/static/diy/images/components/model-plugins-user-vip/theme-0-bg.png';
-const PLUGINS_USER_VIP_LEVEL_ICON_PATH = '/static/diy/images/components/model-plugins-user-vip/level-icon.png';
+/** 样式一斜纹，目录和组件标识 plugins-vip-open 一致 */
+const PLUGINS_VIP_OPEN_THEME0_BG_PATH = '/static/diy/images/components/model-plugins-vip-open/theme-0-bg.png';
+const PLUGINS_VIP_OPEN_LEVEL_ICON_PATH = '/static/diy/images/components/model-plugins-vip-open/level-icon.png';
 
-const plugins_user_vip_static_host = () => {
+const plugins_vip_open_static_host = () => {
     try {
         const host = commonStore().common.config.attachment_host;
         if (host) {
@@ -28,17 +28,17 @@ const plugins_user_vip_static_host = () => {
 };
 
 /** 后台还没下发等级图时，预览用这张示例 */
-export const plugins_user_vip_level_icon = () => `${plugins_user_vip_static_host()}${PLUGINS_USER_VIP_LEVEL_ICON_PATH}`;
+export const plugins_vip_open_level_icon = () => `${plugins_vip_open_static_host()}${PLUGINS_VIP_OPEN_LEVEL_ICON_PATH}`;
 
 /** 样式一默认背景。放进背景图后可以更换或去掉 */
-export const plugins_user_vip_theme_background = (theme: string): uploadList[] => {
+export const plugins_vip_open_theme_background = (theme: string): uploadList[] => {
     if (String(theme) !== '0') {
         return [];
     }
-    return [{ url: `${plugins_user_vip_static_host()}${PLUGINS_USER_VIP_THEME0_BG_PATH}`, title: '样式一背景' }];
+    return [{ url: `${plugins_vip_open_static_host()}${PLUGINS_VIP_OPEN_THEME0_BG_PATH}`, title: '样式一背景' }];
 };
 
-interface DefaultPluginsUserVip {
+interface DefaultPluginsVipOpen {
     content: {
         content_top: object;
         /** 0横条 1暗金 2弧底卡 3升级进度 4解锁进度 5居中卡 */
@@ -118,7 +118,7 @@ interface DefaultPluginsUserVip {
     };
 }
 
-const defaultPluginsUserVip: DefaultPluginsUserVip = {
+const defaultPluginsVipOpen: DefaultPluginsVipOpen = {
     content: {
         content_top: {
             ...commonTop,
@@ -186,7 +186,7 @@ const defaultPluginsUserVip: DefaultPluginsUserVip = {
             { color: 'rgba(230, 212, 176, 1)', color_percentage: undefined },
         ],
         content_direction: '90deg',
-        content_background_img: plugins_user_vip_theme_background('0'),
+        content_background_img: plugins_vip_open_theme_background('0'),
         content_background_img_style: '4',
         content_padding: {
             padding: 12,
@@ -207,4 +207,4 @@ const defaultPluginsUserVip: DefaultPluginsUserVip = {
     },
 };
 
-export default defaultPluginsUserVip;
+export default defaultPluginsVipOpen;

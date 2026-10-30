@@ -1,11 +1,11 @@
 <template>
-    <div class="plugins-user-vip-level-img" :style="box_style">
+    <div class="plugins-vip-open-level-img" :style="box_style">
         <image-empty v-if="has_img" v-model="img[0]" class="w h" fit="contain"></image-empty>
         <img v-else class="sample-img" :src="sample_img" alt="" />
     </div>
 </template>
 <script setup lang="ts">
-import { plugins_user_vip_level_icon } from '@/config/const/plugins-user-vip';
+import { plugins_vip_open_level_icon } from '@/config/const/plugins-vip-open';
 
 const props = defineProps({
     img: {
@@ -19,7 +19,7 @@ const props = defineProps({
 });
 
 /** 后台还没下发等级图时，预览用后端这张示例 */
-const sample_img = computed(() => plugins_user_vip_level_icon());
+const sample_img = computed(() => plugins_vip_open_level_icon());
 const has_img = computed(() => Array.isArray(props.img) && props.img.length > 0);
 const box_style = computed(() => {
     const n = Number(props.size);
@@ -28,7 +28,7 @@ const box_style = computed(() => {
 });
 </script>
 <style lang="scss" scoped>
-.plugins-user-vip-level-img {
+.plugins-vip-open-level-img {
     flex-shrink: 0;
     overflow: hidden;
     border-radius: 50%;

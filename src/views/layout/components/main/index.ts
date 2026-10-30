@@ -3,7 +3,7 @@ import defaultFooterNav from '@/config/const/footer-nav';
 import defaultGoodsDetailBuyNav from '@/config/const/goods-detail-buy-nav';
 import defaultVideo from '@/config/const/video';
 import defaultUserInfo from '@/config/const/user-info';
-import defaultPluginsUserVip from '@/config/const/plugins-user-vip';
+import defaultPluginsVipOpen from '@/config/const/plugins-vip-open';
 import defaultServiceNav from '@/config/const/service-nav';
 import defaultUserOrderNav from '@/config/const/user-order-nav';
 import defaultPluginsRealstoreOrderNav from '@/config/const/plugins-realstore-order-nav';
@@ -14,7 +14,7 @@ import defaultGoodsDetailInfo from '@/config/const/goods-detail-info';
 import defaultPluginsGoodsDetailWholesale from '@/config/const/plugins-goods-detail-wholesale';
 import defaultGoodsDetailSpec from '@/config/const/goods-detail-spec';
 import defaultGoodsDetailBase from '@/config/const/goods-detail-base';
-import defaultPluginsGoodsDetailVip from '@/config/const/plugins-goods-detail-vip';
+import defaultPluginsGoodsDetailVipTips from '@/config/const/plugins-goods-detail-vip-tips';
 import defaultPluginsGoodsDetailDistribution from '@/config/const/plugins-goods-detail-distribution';
 import defaultGoodsDetailParams from '@/config/const/goods-detail-params';
 import defaultGoodsDetailComment from '@/config/const/goods-detail-comment';
@@ -81,7 +81,7 @@ interface DefaultSettings {
     goods_detail_buy_nav: object;
     video: object;
     user_info: object;
-    plugins_user_vip: object;
+    plugins_vip_open: object;
     service_nav: object;
     user_order_nav: object;
     plugins_realstore_order_nav: object;
@@ -92,7 +92,7 @@ interface DefaultSettings {
     plugins_goods_detail_wholesale: object;
     goods_detail_spec: object;
     goods_detail_base: object;
-    plugins_goods_detail_vip: object;
+    plugins_goods_detail_vip_tips: object;
     plugins_goods_detail_distribution: object;
     goods_detail_params: object;
     goods_detail_comment: object;
@@ -159,7 +159,7 @@ const defaultSettings: DefaultSettings = {
     goods_detail_buy_nav: defaultGoodsDetailBuyNav,
     video: defaultVideo,
     user_info: defaultUserInfo,
-    plugins_user_vip: defaultPluginsUserVip,
+    plugins_vip_open: defaultPluginsVipOpen,
     service_nav: defaultServiceNav,
     user_order_nav: defaultUserOrderNav,
     plugins_realstore_order_nav: defaultPluginsRealstoreOrderNav,
@@ -170,7 +170,7 @@ const defaultSettings: DefaultSettings = {
     plugins_goods_detail_wholesale: defaultPluginsGoodsDetailWholesale,
     goods_detail_spec: defaultGoodsDetailSpec,
     goods_detail_base: defaultGoodsDetailBase,
-    plugins_goods_detail_vip: defaultPluginsGoodsDetailVip,
+    plugins_goods_detail_vip_tips: defaultPluginsGoodsDetailVipTips,
     plugins_goods_detail_distribution: defaultPluginsGoodsDetailDistribution,
     goods_detail_params: defaultGoodsDetailParams,
     goods_detail_comment: defaultGoodsDetailComment,

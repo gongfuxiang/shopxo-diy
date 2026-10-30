@@ -90,7 +90,7 @@
 </template>
 <script setup lang="ts">
 import { fill_corner_radius, old_padding } from '@/utils/common';
-import { ensure_paid_member_action_border, paid_member_action_pad, paid_member_action_radius, paid_member_badge_padding, paid_member_badge_radius, paid_member_theme0_border } from '@/config/const/plugins-goods-detail-vip';
+import { ensure_paid_member_action_border, paid_member_action_pad, paid_member_action_radius, paid_member_badge_padding, paid_member_badge_radius, paid_member_theme0_border } from '@/config/const/plugins-goods-detail-vip-tips';
 
 const props = defineProps({
     value: {

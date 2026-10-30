@@ -51,7 +51,7 @@
 <script setup lang="ts">
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer, border_computer } from '@/utils';
 import { fill_corner_radius, old_padding, ensure_module_outer_padding } from '@/utils/common';
-import { ensure_paid_member_action_border, paid_member_action_pad, paid_member_action_radius, paid_member_badge_padding, paid_member_badge_radius, paid_member_field_show, paid_member_theme0_border, normalize_paid_member_content } from '@/config/const/plugins-goods-detail-vip';
+import { ensure_paid_member_action_border, paid_member_action_pad, paid_member_action_radius, paid_member_badge_padding, paid_member_badge_radius, paid_member_field_show, paid_member_theme0_border, normalize_paid_member_content } from '@/config/const/plugins-goods-detail-vip-tips';
 
 const props = defineProps({
     value: {

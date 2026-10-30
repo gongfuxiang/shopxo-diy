@@ -85,7 +85,39 @@
                 <div class="bg-f5 divider-line" />
             </template>
             <card-container>
-                <div class="mb-12">图标设置</div>
+                <div class="mb-12">左侧图标下拉</div>
+                <div class="size-12 cr-c mb-12">手机端显示在返回按钮右侧（无返回时最左）；点击触发图标展开下拉列表</div>
+                <el-form-item label="触发图标">
+                    <upload v-model="form.left_icon_dropdown_img" v-model:icon-value="form.left_icon_dropdown_icon" is-icon :limit="1" size="50"></upload>
+                </el-form-item>
+                <div class="mb-12 mt-8">下拉列表</div>
+                <div class="size-12 cr-c mb-20">图片建议宽高80*80；可设置图标、名称、链接；拖拽左侧圆点调整顺序</div>
+                <div class="nav-list">
+                    <drag :data="form.left_icon_setting || []" type="card" :space-col="20" @remove="left_icon_setting_remove" @on-sort="left_icon_setting_sort">
+                        <template #default="{ row }">
+                            <div class="flex-1 flex-col gap-10">
+                                <div class="flex-row align-c jc-c w h is-newline gap-20">
+                                    <div class="bottom-upload flex-shrink">
+                                        <upload v-model="row.img" v-model:icon-value="row.icon" is-icon :limit="1" size="64"></upload>
+                                    </div>
+                                    <div class="flex-col flex-1 jc-c gap-20">
+                                        <el-form-item label="名称" class="mb-0 form-label-nowrap" label-width="50">
+                                            <el-input v-model="row.name" placeholder="请输入名称" maxlength="8" show-word-limit clearable></el-input>
+                                        </el-form-item>
+                                        <el-form-item label="链接" class="w mb-0 form-label-nowrap" label-width="50">
+                                            <url-value v-model="row.link"></url-value>
+                                        </el-form-item>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+                    </drag>
+                    <el-button class="mtb-20 w" @click="left_icon_add">+添加</el-button>
+                </div>
+            </card-container>
+            <div class="bg-f5 divider-line" />
+            <card-container>
+                <div class="mb-12">右侧图标设置</div>
                 <div class="size-12 cr-c mb-20">图片建议宽高80*80；鼠标拖拽左侧圆点可调整导航顺序</div>
                 <div class="nav-list">
                     <drag :data="form.icon_setting" :space-col="20" @remove="icon_setting_remove" @on-sort="icon_setting_sort">
@@ -134,6 +166,22 @@ const show_buy_nav_switch = computed(() => route.meta?.pageType === 'goods-detai
 
 watchEffect(() => {
     form.value = props.value;
+    if (form.value) {
+        if (!Array.isArray(form.value.left_icon_setting)) {
+            form.value.left_icon_setting = [];
+        }
+        if (!Array.isArray(form.value.left_icon_dropdown_img)) {
+            form.value.left_icon_dropdown_img = [];
+        }
+        if (form.value.left_icon_dropdown_icon == null) {
+            form.value.left_icon_dropdown_icon = '';
+        }
+        form.value.left_icon_setting.forEach((item: any) => {
+            if (item.name == null) {
+                item.name = '';
+            }
+        });
+    }
     if (show_buy_nav_switch.value && form.value && (form.value.buy_nav_show == null || form.value.buy_nav_show === '')) {
         form.value.buy_nav_show = '1';
     }
@@ -172,9 +220,55 @@ const add = () => {
         link: {},
     });
 };
+const left_icon_setting_remove = (index: number) => {
+    if (!Array.isArray(form.value.left_icon_setting)) {
+        form.value.left_icon_setting = [];
+    }
+    form.value.left_icon_setting.splice(index, 1);
+};
+const left_icon_setting_sort = (item: any) => {
+    form.value.left_icon_setting = item;
+};
+const left_icon_add = () => {
+    if (!Array.isArray(form.value.left_icon_setting)) {
+        form.value.left_icon_setting = [];
+    }
+    form.value.left_icon_setting.push({
+        id: get_math(),
+        img: [],
+        icon: '',
+        name: '',
+        link: {},
+    });
+};
 const emit = defineEmits(['update:change-theme']);
 const themeChange = (val: string) => {
     emit('update:change-theme', val);
 };
 </script>
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.bottom-upload {
+    :deep(> .flex-col.h) {
+        height: auto;
+        justify-content: center;
+    }
+    :deep(.upload-btn) {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    :deep(.upload-btn .flex-col) {
+        gap: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+    }
+}
+.form-label-nowrap {
+    :deep(.el-form-item__label) {
+        white-space: nowrap;
+        line-height: 32px;
+    }
+}
+</style>

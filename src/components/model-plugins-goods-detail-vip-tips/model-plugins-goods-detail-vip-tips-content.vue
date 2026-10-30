@@ -42,7 +42,7 @@
 </template>
 <script setup lang="ts">
 import { corner_radius } from '@/utils/common';
-import { paid_member_action_pad, paid_member_action_radius, paid_member_badge_icon, paid_member_fields, paid_member_field_show, paid_member_theme0_border, normalize_paid_member_content, reset_paid_member_action_border } from '@/config/const/plugins-goods-detail-vip';
+import { paid_member_action_pad, paid_member_action_radius, paid_member_badge_icon, paid_member_fields, paid_member_field_show, paid_member_theme0_border, normalize_paid_member_content, reset_paid_member_action_border } from '@/config/const/plugins-goods-detail-vip-tips';
 
 const props = defineProps({
     value: {

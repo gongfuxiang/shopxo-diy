@@ -41,7 +41,7 @@
 </template>
 <script setup lang="ts">
 import { corner_radius, fill_corner_radius } from '@/utils/common';
-import { plugins_user_vip_theme_background } from '@/config/const/plugins-user-vip';
+import { plugins_vip_open_theme_background } from '@/config/const/plugins-vip-open';
 
 const props = defineProps({
     value: {
@@ -270,7 +270,7 @@ const theme_change = (val: string | number | boolean | undefined) => {
     } else {
         s.content_padding = content_pad;
     }
-    s.content_background_img = plugins_user_vip_theme_background(t);
+    s.content_background_img = plugins_vip_open_theme_background(t);
     s.content_background_img_style = t === '0' ? '4' : '0';
     s.content_bg_img_ready = '1';
     const button_pad_by_theme: Record<string, [number, number, number, number]> = {

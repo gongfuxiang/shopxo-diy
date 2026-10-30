@@ -1,10 +1,10 @@
 <template>
     <div class="setting-content">
         <template v-if="type == '1'">
-            <model-plugins-goods-detail-vip-content :value="value.content" :styles="value.style"></model-plugins-goods-detail-vip-content>
+            <model-plugins-goods-detail-vip-tips-content :value="value.content" :styles="value.style"></model-plugins-goods-detail-vip-tips-content>
         </template>
         <template v-else-if="type == '2'">
-            <model-plugins-goods-detail-vip-styles :value="value.style" :content="value.content"></model-plugins-goods-detail-vip-styles>
+            <model-plugins-goods-detail-vip-tips-styles :value="value.style" :content="value.content"></model-plugins-goods-detail-vip-tips-styles>
         </template>
     </div>
 </template>

@@ -39,8 +39,8 @@
                 <model-user-info :key="item.com_data" :value="item.com_data"></model-user-info>
             </template>
             <!-- 超级会员 -->
-            <template v-else-if="item.key == 'plugins-user-vip'">
-                <model-plugins-user-vip :key="item.com_data" :value="item.com_data"></model-plugins-user-vip>
+            <template v-else-if="item.key == 'plugins-vip-open'">
+                <model-plugins-vip-open :key="item.com_data" :value="item.com_data"></model-plugins-vip-open>
             </template>
             <!-- 服务导航 -->
             <template v-else-if="item.key == 'service-nav'">
@@ -79,8 +79,8 @@
             <template v-else-if="item.key == 'goods-detail-base'">
                 <model-goods-detail-base :key="item.com_data" :value="item.com_data"></model-goods-detail-base>
             </template>
-            <template v-else-if="item.key == 'plugins-goods-detail-vip'">
-                <model-plugins-goods-detail-vip :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-vip>
+            <template v-else-if="item.key == 'plugins-goods-detail-vip-tips'">
+                <model-plugins-goods-detail-vip-tips :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-vip-tips>
             </template>
             <template v-else-if="item.key == 'plugins-goods-detail-distribution'">
                 <model-plugins-goods-detail-distribution :key="item.com_data" :value="item.com_data"></model-plugins-goods-detail-distribution>

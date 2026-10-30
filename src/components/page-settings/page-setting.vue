@@ -9,6 +9,7 @@
 <script setup lang="ts">
 import { cloneDeep, isEmpty } from 'lodash';
 import { get_math } from '@/utils';
+import { create_header_icon_box, create_header_icon_up_slide } from '@/config/const/header-nav';
 import { commonStore } from '@/store';
 const common_store = commonStore();
 const props = defineProps({
@@ -30,6 +31,9 @@ const default_data = {
         icon_setting: [
             { id: get_math(), img: [], icon: 'smallbell', link: {} },
         ],
+        left_icon_dropdown_img: [],
+        left_icon_dropdown_icon: '',
+        left_icon_setting: [],
         positioning_name_float: '0',
         is_location_left_icon_show: '1',
         location_left_img: [],
@@ -60,6 +64,12 @@ const default_data = {
         up_slide_background_direction: '180deg',
         up_slide_background_img_style: '2',
         up_slide_background_img: [],
+        left_back_btn_color: '#333',
+        left_back_btn: create_header_icon_box('#333'),
+        left_back_btn_ready: '1',
+        up_slide_left_back_btn: create_header_icon_up_slide(),
+        up_slide_left_back_btn_ready: '1',
+        up_slide_left_dropdown: create_header_icon_up_slide(),
         icon_color: '#ccc',
         button_inner_color: '#fff',
         search_botton_color_list: [
@@ -118,6 +128,64 @@ const default_data = {
         img_size: '23',
         img_space: '15',
         img_color: '#666',
+        left_dropdown_bg: '',
+        left_dropdown_color: '#333',
+        left_dropdown_icon_size: '23',
+        left_dropdown_radius: {
+            radius: 4,
+            radius_top_left: 4,
+            radius_top_right: 4,
+            radius_bottom_left: 4,
+            radius_bottom_right: 4,
+        },
+        left_dropdown_padding: {
+            padding: 4,
+            padding_top: 4,
+            padding_right: 4,
+            padding_bottom: 4,
+            padding_left: 4,
+        },
+        left_dropdown_border_is_show: '0',
+        left_dropdown_border_color: '#333',
+        left_dropdown_border_style: 'solid',
+        left_dropdown_border_size: {
+            padding: 1,
+            padding_top: 1,
+            padding_right: 1,
+            padding_bottom: 1,
+            padding_left: 1,
+        },
+        left_dropdown_panel_bg: '#ffffff',
+        left_dropdown_panel_width: 120,
+        left_dropdown_panel_padding: {
+            padding: 8,
+            padding_top: 8,
+            padding_right: 12,
+            padding_bottom: 8,
+            padding_left: 12,
+        },
+        left_dropdown_panel_radius: {
+            radius: 8,
+            radius_top_left: 8,
+            radius_top_right: 8,
+            radius_bottom_left: 8,
+            radius_bottom_right: 8,
+        },
+        left_dropdown_panel_border_is_show: '0',
+        left_dropdown_panel_border_color: 'rgba(0, 0, 0, 0.08)',
+        left_dropdown_panel_border_style: 'solid',
+        left_dropdown_panel_border_size: {
+            padding: 1,
+            padding_top: 1,
+            padding_right: 1,
+            padding_bottom: 1,
+            padding_left: 1,
+        },
+        left_dropdown_list_color: '#333',
+        left_dropdown_list_size: 13,
+        left_dropdown_list_icon_size: 16,
+        left_dropdown_list_space: 12,
+        left_dropdown_list_gap: 8,
         tips_color: '#ccc',
         hot_words_color: '#999',
         search_border: '#E4E4E4',

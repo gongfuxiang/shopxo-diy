@@ -190,7 +190,7 @@ export type PaidMemberComData = {
     };
 };
 
-const defaultPluginsGoodsDetailVip: PaidMemberComData = {
+const defaultPluginsGoodsDetailVipTips: PaidMemberComData = {
     content: {
         content_top: { ...commonTop },
         theme: '0',
@@ -252,4 +252,4 @@ const defaultPluginsGoodsDetailVip: PaidMemberComData = {
     },
 };
 
-export default defaultPluginsGoodsDetailVip;
+export default defaultPluginsGoodsDetailVipTips;

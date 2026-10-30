@@ -27,7 +27,7 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
         moduleListKey: 'user_center_module_list',
         moduleKeys: [
             'user-info',
-            'plugins-user-vip',
+            'plugins-vip-open',
             'service-nav',
             'user-order-nav',
             'plugins-realstore-order-nav',
@@ -179,12 +179,89 @@ export const USER_CENTER_KEY_ALIAS: Record<string, string> = {
     'sign-in': 'plugins-signin',
     'store-order-nav': 'plugins-realstore-order-nav',
     'my-service': 'service-nav',
-    svip: 'plugins-user-vip',
 };
 
-/** 旧标识换成现行标识。组件本身由后端和插件下发，这里不再补组件 */
+/**
+ * 旧标识换成现行标识。
+ * 超级会员开通是公共组件（init module_list / 插件 hooks），侧栏统一补进「插件」分组。
+ */
 export const decorate_common_module_list = (module_list: ModuleGroup[]): ModuleGroup[] => {
-    return remap_user_center_keys(module_list || []);
+    let list = remap_user_center_keys(module_list || []);
+    list = ensure_module_item(list, { key: 'plugins-vip-open', name: '超级会员开通' });
+    list = rename_module_item(list, [{ key: 'plugins-vip-open', name: '超级会员开通' }]);
+    list = move_modules_to_group(list, ['plugins-vip-open'], 'plugins', '插件');
+    return list;
+};
+
+/** 侧栏没有该组件时补上（默认放进第一组最前，再由 move 归到正确分组） */
+const ensure_module_item = (module_list: ModuleGroup[], item: { key: string; name: string }): ModuleGroup[] => {
+    const exists = module_list.some((group) => Array.isArray(group.data) && group.data.some((d) => d.key === item.key));
+    if (exists) {
+        return module_list;
+    }
+    const next = cloneDeep(module_list);
+    if (next.length > 0 && Array.isArray(next[0].data)) {
+        next[0].data.unshift(item);
+        return next;
+    }
+    return [{ key: 'extra', name: '扩展组件', data: [item] }, ...next];
+};
+
+const rename_module_item = (
+    module_list: ModuleGroup[],
+    items: Array<{ key: string; name: string }>,
+): ModuleGroup[] => {
+    const map = new Map(items.map((i) => [i.key, i.name]));
+    return module_list.map((group) => {
+        if (!Array.isArray(group.data)) {
+            return group;
+        }
+        return {
+            ...group,
+            data: group.data.map((d) => (map.has(d.key) ? { ...d, name: map.get(d.key)! } : d)),
+        };
+    });
+};
+
+/** 把指定组件挪进目标分组，按 keys 顺序排在该组最前 */
+const move_modules_to_group = (
+    module_list: ModuleGroup[],
+    keys: string[],
+    group_key: string,
+    group_name: string,
+): ModuleGroup[] => {
+    const wanted = new Set(keys);
+    const picked = new Map<string, { key: string; name?: string; [k: string]: any }>();
+    const stripped = module_list.map((group) => {
+        if (!Array.isArray(group.data)) {
+            return group;
+        }
+        const data = group.data.filter((item) => {
+            if (!wanted.has(item.key)) {
+                return true;
+            }
+            if (!picked.has(item.key)) {
+                picked.set(item.key, item);
+            }
+            return false;
+        });
+        return { ...group, data };
+    });
+    const ordered = keys.map((key) => picked.get(key)).filter(Boolean) as Array<{ key: string; name?: string }>;
+    if (ordered.length === 0) {
+        return module_list;
+    }
+    const cleaned = stripped.filter((group) => !Array.isArray(group.data) || group.data.length > 0 || group.key === group_key);
+    const index = cleaned.findIndex((group) => group.key === group_key || group.name === group_name);
+    if (index < 0) {
+        const base_index = cleaned.findIndex((g) => g.key === 'base');
+        const insert_at = base_index >= 0 ? base_index + 1 : cleaned.length;
+        cleaned.splice(insert_at, 0, { key: group_key, name: group_name, data: ordered });
+        return cleaned;
+    }
+    const data = Array.isArray(cleaned[index].data) ? cleaned[index].data : [];
+    cleaned[index] = { ...cleaned[index], data: [...ordered, ...data] };
+    return cleaned;
 };
 
 const remap_user_center_keys = (module_list: ModuleGroup[]): ModuleGroup[] => {
@@ -220,8 +297,6 @@ const GOODS_DETAIL_KEY_ALIAS: Record<string, string> = {
     'goods-service': 'goods-detail-params',
     'goods-params': 'goods-detail-params',
     'goods-comment': 'goods-detail-comment',
-    'paid-member': 'plugins-goods-detail-vip',
-    'plugins-goods-vip': 'plugins-goods-detail-vip',
     'plugins-goods-detali-distribution': 'plugins-goods-detail-distribution',
     'plugins-goods-distribution': 'plugins-goods-detail-distribution',
     'goods-wholesale': 'plugins-goods-detail-wholesale',

@@ -55,10 +55,19 @@ watch(border_show, (val) => {
         border_show.value = String(val);
     }
 }, { immediate: true });
-const border_color = defineModel('color', {
-    type: String,
-    default: '#FF3F3F',
+const border_color = defineModel<string>('color', {
+    default: '',
 });
+watch(
+    border_color,
+    (val) => {
+        // 清除时 Element 可能给 null，统一成空串，避免被当成未传又回填默认色
+        if (val == null) {
+            border_color.value = '';
+        }
+    },
+    { flush: 'sync' }
+);
 const border_style = defineModel('style', {
     type: String,
     default: 'solid',

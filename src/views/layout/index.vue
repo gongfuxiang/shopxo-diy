@@ -28,6 +28,7 @@ import { diyData, headerAndFooter, diyConfig } from '@/api/diy';
 import CommonAPI from '@/api/common';
 import { commonStore } from '@/store';
 import { magic_config } from '@/config/const/tabs-magic';
+import { normalize_header_icon_styles } from '@/config/const/header-nav';
 import { get_id, get_type } from '@/utils/common';
 import { useRouter } from 'vue-router';
 const common_store = commonStore();
@@ -216,6 +217,9 @@ const default_merge = (data: any, key: string) => {
         // 历史的值，赋值给新的值
         if (key == 'header_nav' && !isEmpty(data.style.position_color)) {
             data.style.location_color = data.style.position_color;
+        }
+        if (key == 'header_nav') {
+            normalize_header_icon_styles(data.style);
         }
     } else {
         data.style = cloneDeep(base.style);

@@ -2,17 +2,17 @@
     <div v-if="has_banner_content" :style="style_container">
         <div :style="style_img_container">
             <!-- 样式一：横条 · 六边形图标 + 标题 | 胶囊按钮 -->
-            <div v-if="theme === '0'" class="plugins-user-vip-banner theme0 re" :style="content_bg_style">
-                <div class="plugins-user-vip-content-img" :style="content_bg_img_style">
-                    <div class="plugins-user-vip-inner flex-row align-c jc-sb gap-10">
+            <div v-if="theme === '0'" class="plugins-vip-open-banner theme0 re" :style="content_bg_style">
+                <div class="plugins-vip-open-content-img" :style="content_bg_img_style">
+                    <div class="plugins-vip-open-inner flex-row align-c jc-sb gap-10">
                         <div class="flex-row align-c gap-10 oh flex-1">
                             <div v-if="icon_show === '1'" class="hex-icon flex-row align-c jc-c flex-shrink" :style="icon_wrap_style">
-                                <plugins-user-vip-icon :img="[]" :size="icon_size" />
+                                <plugins-vip-open-icon :img="[]" :size="icon_size" />
                             </div>
                             <div v-if="title_show === '1' || end_time_show === '1'" class="flex-col gap-2 oh flex-1">
                                 <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                                 <div v-if="end_time_show === '1'" class="text-line-1">
-                                    <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
+                                    <plugins-vip-open-expire :end-time="mock.end_time" :text-style="end_time_style" />
                                 </div>
                             </div>
                         </div>
@@ -22,18 +22,18 @@
             </div>
 
             <!-- 样式二：暗金 · 大圆标 + 标题剩余时间 | 文字箭头 -->
-            <div v-else-if="theme === '1'" class="plugins-user-vip-banner theme1 re" :style="content_bg_style">
-                <div class="plugins-user-vip-content-img" :style="content_bg_img_style">
+            <div v-else-if="theme === '1'" class="plugins-vip-open-banner theme1 re" :style="content_bg_style">
+                <div class="plugins-vip-open-content-img" :style="content_bg_img_style">
                     <div class="theme1-glow" aria-hidden="true"></div>
-                    <div class="plugins-user-vip-inner flex-row align-c jc-sb gap-12">
+                    <div class="plugins-vip-open-inner flex-row align-c jc-sb gap-12">
                         <div class="flex-row align-c gap-12 oh flex-1">
                             <div v-if="icon_show === '1'" class="round-badge flex-row align-c jc-c flex-shrink" :style="icon_wrap_style">
-                                <plugins-user-vip-icon :img="[]" :size="icon_size" />
+                                <plugins-vip-open-icon :img="[]" :size="icon_size" />
                             </div>
                             <div v-if="title_show === '1' || end_time_show === '1'" class="flex-col gap-4 oh flex-1">
                                 <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                                 <div v-if="end_time_show === '1'" class="text-line-1">
-                                    <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
+                                    <plugins-vip-open-expire :end-time="mock.end_time" :text-style="end_time_style" />
                                 </div>
                             </div>
                         </div>
@@ -46,16 +46,16 @@
             </div>
 
             <!-- 样式六：居中卡 · 顶标 + 标题剩余时间 + 底部通栏按钮 -->
-            <div v-else-if="theme === '5'" class="plugins-user-vip-banner theme2 re" :style="content_bg_style">
-                <div class="plugins-user-vip-content-img" :style="content_bg_img_style">
+            <div v-else-if="theme === '5'" class="plugins-vip-open-banner theme2 re" :style="content_bg_style">
+                <div class="plugins-vip-open-content-img" :style="content_bg_img_style">
                     <div class="theme2-ring" aria-hidden="true"></div>
                     <div class="theme2-body flex-col align-c gap-8">
                         <div v-if="icon_show === '1'" class="diamond-icon flex-row align-c jc-c" :style="icon_wrap_style">
-                            <plugins-user-vip-icon :img="[]" :size="icon_size" />
+                            <plugins-vip-open-icon :img="[]" :size="icon_size" />
                         </div>
                         <div v-if="title_show === '1'" class="tc fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                         <div v-if="end_time_show === '1'" class="text-line-1 tc">
-                            <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
+                            <plugins-vip-open-expire :end-time="mock.end_time" :text-style="end_time_style" />
                         </div>
                         <div v-if="button_show === '1'" class="btn-bar w tc mt-4" :style="button_style">{{ mock.button_text }}</div>
                     </div>
@@ -63,13 +63,13 @@
             </div>
 
             <!-- 样式四：升级进度 · 角标+规则 / 剩余时间 / 进度+按钮 -->
-            <div v-else-if="theme === '3'" class="plugins-user-vip-banner theme3 re" :style="content_bg_style">
-                <div class="plugins-user-vip-content-img" :style="content_bg_img_style">
+            <div v-else-if="theme === '3'" class="plugins-vip-open-banner theme3 re" :style="content_bg_style">
+                <div class="plugins-vip-open-content-img" :style="content_bg_img_style">
                     <div class="flex-col gap-8">
                         <div v-if="icon_show === '1' || title_show === '1' || rules_show === '1'" class="flex-row align-c jc-sb gap-8">
                             <div class="flex-row align-c gap-6 oh flex-1">
                                 <div v-if="icon_show === '1'" class="level-icon-badge flex-row align-c jc-c flex-shrink" :style="icon_wrap_style">
-                                    <plugins-user-vip-icon :img="[]" :size="icon_size" />
+                                    <plugins-vip-open-icon :img="[]" :size="icon_size" />
                                 </div>
                                 <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                             </div>
@@ -80,7 +80,7 @@
                             </div>
                         </div>
                         <div v-if="end_time_show === '1'" class="text-line-1">
-                            <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
+                            <plugins-vip-open-expire :end-time="mock.end_time" :text-style="end_time_style" />
                         </div>
                         <div v-if="progress_show === '1' || button_show === '1'" class="theme3-action flex-row align-c">
                             <div v-if="progress_show === '1'" class="theme3-progress flex-1 flex-col gap-6 oh">
@@ -102,18 +102,18 @@
             </div>
 
             <!-- 样式五：解锁进度 · 图标+标题 | 按钮 / 进度+规则 -->
-            <div v-else-if="theme === '4'" class="plugins-user-vip-banner theme4 re" :style="content_bg_style">
-                <div class="plugins-user-vip-content-img" :style="content_bg_img_style">
+            <div v-else-if="theme === '4'" class="plugins-vip-open-banner theme4 re" :style="content_bg_style">
+                <div class="plugins-vip-open-content-img" :style="content_bg_img_style">
                     <div class="flex-col gap-10">
                         <div v-if="icon_show === '1' || title_show === '1' || end_time_show === '1' || button_show === '1'" class="flex-row align-c jc-sb gap-10">
                             <div class="flex-row align-c gap-8 oh flex-1">
                                 <div v-if="icon_show === '1'" class="shield-icon flex-row align-c jc-c flex-shrink" :style="icon_wrap_style">
-                                    <plugins-user-vip-icon :img="[]" :size="icon_size" />
+                                    <plugins-vip-open-icon :img="[]" :size="icon_size" />
                                 </div>
                                 <div v-if="title_show === '1' || end_time_show === '1'" class="flex-col gap-2 oh flex-1">
                                     <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                                     <div v-if="end_time_show === '1'" class="text-line-1 size-11">
-                                        <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
+                                        <plugins-vip-open-expire :end-time="mock.end_time" :text-style="end_time_style" />
                                     </div>
                                 </div>
                             </div>
@@ -143,17 +143,17 @@
             </div>
 
             <!-- 样式三：弧底卡 · 等级图标+标题剩余时间 | 金色胶囊 -->
-            <div v-else-if="theme === '2'" class="plugins-user-vip-banner theme5 re" :style="content_bg_style">
-                <div class="plugins-user-vip-content-img" :style="content_bg_img_style">
-                    <div class="plugins-user-vip-inner flex-row align-c jc-sb gap-12">
+            <div v-else-if="theme === '2'" class="plugins-vip-open-banner theme5 re" :style="content_bg_style">
+                <div class="plugins-vip-open-content-img" :style="content_bg_img_style">
+                    <div class="plugins-vip-open-inner flex-row align-c jc-sb gap-12">
                         <div class="flex-row align-c gap-10 oh flex-1">
                             <div v-if="icon_show === '1'" class="hex-icon flex-row align-c jc-c flex-shrink" :style="icon_wrap_style">
-                                <plugins-user-vip-icon :img="[]" :size="icon_size" />
+                                <plugins-vip-open-icon :img="[]" :size="icon_size" />
                             </div>
                             <div v-if="title_show === '1' || end_time_show === '1'" class="flex-col gap-4 oh flex-1">
                                 <div v-if="title_show === '1'" class="text-line-1 fw-n title-chip" :class="{ 'fw-b': title_is_bold }" :style="title_style">{{ mock.title }}</div>
                                 <div v-if="end_time_show === '1'" class="text-line-1">
-                                    <plugins-user-vip-expire :end-time="mock.end_time" :text-style="end_time_style" />
+                                    <plugins-vip-open-expire :end-time="mock.end_time" :text-style="end_time_style" />
                                 </div>
                             </div>
                         </div>
@@ -170,9 +170,9 @@
 <script setup lang="ts">
 import { common_styles_computer, common_img_computer, gradient_computer, background_computer, padding_computer, radius_computer, border_computer } from '@/utils';
 import { fill_corner_radius } from '@/utils/common';
-import { plugins_user_vip_theme_background } from '@/config/const/plugins-user-vip';
-import PluginsUserVipIcon from './components/plugins-user-vip-icon.vue';
-import PluginsUserVipExpire from './components/plugins-user-vip-expire.vue';
+import { plugins_vip_open_theme_background } from '@/config/const/plugins-vip-open';
+import PluginsVipOpenIcon from './components/plugins-vip-open-icon.vue';
+import PluginsVipOpenExpire from './components/plugins-vip-open-expire.vue';
 
 /** DIY 预览演示数据（正式环境由后台下发） */
 const MOCK_BY_THEME: Record<string, { title: string; desc: string; button_text: string; level_tag: string; progress_tip: string; progress_percent: number; rules_text: string; end_time: string }> = {
@@ -364,7 +364,7 @@ watch(
                 const img = new_style.content_background_img;
                 const empty = !Array.isArray(img) || img.length === 0;
                 if (theme.value === '0' && empty) {
-                    new_style.content_background_img = plugins_user_vip_theme_background('0');
+                    new_style.content_background_img = plugins_vip_open_theme_background('0');
                     new_style.content_background_img_style = '4';
                 }
                 new_style.content_bg_img_ready = '1';
@@ -495,17 +495,17 @@ watch(
 );
 </script>
 <style lang="scss" scoped>
-.plugins-user-vip-banner {
+.plugins-vip-open-banner {
     position: relative;
     overflow: hidden;
 }
-.plugins-user-vip-content-img {
+.plugins-vip-open-content-img {
     position: relative;
     width: 100%;
     height: 100%;
     min-height: inherit;
 }
-.plugins-user-vip-inner {
+.plugins-vip-open-inner {
     position: relative;
     z-index: 1;
 }

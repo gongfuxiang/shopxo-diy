@@ -51,23 +51,53 @@
                         <background-common v-model:color_list="form.up_slide_background_color_list" v-model:direction="form.up_slide_background_direction" v-model:img_style="form.up_slide_background_img_style" v-model:img="form.up_slide_background_img" @mult_color_picker_event="up_slide_mult_color_picker_event" />
                     </el-form-item>
                 </template>
-                <el-form-item label="返回颜色">
-                    <div class="flex-col gap-10">
-                        <div class="flex-row gap-10">
-                            <span v-if="form.up_slide_display == '1'" class="desc-title">默认</span>
-                            <color-picker v-model="form.left_back_btn_color" default-color="#333"></color-picker>
-                            <tooltip content="打开新页面才会出现返回按钮"></tooltip>
-                        </div>
-                        <div v-if="form.up_slide_display == '1'" class="flex-row gap-10">
-                            <span class="desc-title">上滑</span>
-                            <color-picker v-model="form.up_slide_left_back_btn_color"></color-picker>
-                            <tooltip content="打开新页面才会出现返回按钮"></tooltip>
-                        </div>
-                    </div>
-                </el-form-item>
                 <el-form-item v-if="page_content.data_alone_row_value.length > 0" label="换行间距">
                     <slider v-model="form.data_alone_row_space" :max="100"></slider>
                 </el-form-item>
+            </card-container>
+            <div class="bg-f5 divider-line" />
+            <card-container v-if="form.left_back_btn && form.up_slide_left_back_btn">
+                <div class="mb-12">返回图标</div>
+                <div class="size-12 cr-c mb-12">打开新页面才会出现返回按钮</div>
+                <el-form-item label="背景">
+                    <color-picker v-model="form.left_back_btn.bg" default-color=""></color-picker>
+                </el-form-item>
+                <el-form-item label="颜色">
+                    <color-picker v-model="form.left_back_btn.color" default-color="#333"></color-picker>
+                </el-form-item>
+                <el-form-item label="图标大小">
+                    <el-radio-group v-model="form.left_back_btn.icon_size">
+                        <el-radio value="28">大</el-radio>
+                        <el-radio value="23">中</el-radio>
+                        <el-radio value="18">小</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item label="圆角">
+                    <radius :value="form.left_back_btn.radius"></radius>
+                </el-form-item>
+                <el-form-item label="内边距">
+                    <padding :value="form.left_back_btn.padding"></padding>
+                </el-form-item>
+                <border-config label="边线" :size-max="50" default-color="" v-model:show="form.left_back_btn.border_is_show" v-model:color="form.left_back_btn.border_color" v-model:style="form.left_back_btn.border_style" v-model:size="form.left_back_btn.border_size"></border-config>
+                <template v-if="form.up_slide_display == '1'">
+                    <div class="up-slide-split flex-row align-c gap-8">
+                        <div class="up-slide-split-line flex-1"></div>
+                        <div class="flex-row align-c gap-8 flex-shrink">
+                            <span class="size-12 cr-c">上滑</span>
+                            <el-switch v-model="form.up_slide_left_back_btn.is_enable" active-value="1" inactive-value="0"></el-switch>
+                        </div>
+                        <div class="up-slide-split-line flex-1"></div>
+                    </div>
+                    <template v-if="form.up_slide_left_back_btn.is_enable == '1'">
+                        <el-form-item label="背景">
+                            <color-picker v-model="form.up_slide_left_back_btn.bg" default-color=""></color-picker>
+                        </el-form-item>
+                        <el-form-item label="颜色">
+                            <color-picker v-model="form.up_slide_left_back_btn.color" default-color=""></color-picker>
+                        </el-form-item>
+                        <border-config label="边线" :size-max="50" default-color="" v-model:show="form.up_slide_left_back_btn.border_is_show" v-model:color="form.up_slide_left_back_btn.border_color" v-model:style="form.up_slide_left_back_btn.border_style" v-model:size="form.up_slide_left_back_btn.border_size"></border-config>
+                    </template>
+                </template>
             </card-container>
             <template v-if="['4', '5'].includes(page_content.theme)">
                 <div class="bg-f5 divider-line" />
@@ -115,7 +145,82 @@
             </template>
             <div class="bg-f5 divider-line" />
             <card-container>
-                <div class="mb-12">右侧图标设置</div>
+                <div class="mb-12">左侧图标下拉 · 触发图标</div>
+                <el-form-item label="背景">
+                    <color-picker v-model="form.left_dropdown_bg" default-color=""></color-picker>
+                </el-form-item>
+                <el-form-item label="颜色">
+                    <color-picker v-model="form.left_dropdown_color" default-color="#333"></color-picker>
+                </el-form-item>
+                <el-form-item label="图标大小">
+                    <el-radio-group v-model="form.left_dropdown_icon_size">
+                        <el-radio value="28">大</el-radio>
+                        <el-radio value="23">中</el-radio>
+                        <el-radio value="18">小</el-radio>
+                    </el-radio-group>
+                </el-form-item>
+                <el-form-item label="圆角">
+                    <radius :value="form.left_dropdown_radius"></radius>
+                </el-form-item>
+                <el-form-item label="内边距">
+                    <padding :value="form.left_dropdown_padding"></padding>
+                </el-form-item>
+                <border-config label="边线" :size-max="50" default-color="" v-model:show="form.left_dropdown_border_is_show" v-model:color="form.left_dropdown_border_color" v-model:style="form.left_dropdown_border_style" v-model:size="form.left_dropdown_border_size"></border-config>
+                <template v-if="form.up_slide_display == '1' && form.up_slide_left_dropdown">
+                    <div class="up-slide-split flex-row align-c gap-8">
+                        <div class="up-slide-split-line flex-1"></div>
+                        <div class="flex-row align-c gap-8 flex-shrink">
+                            <span class="size-12 cr-c">上滑</span>
+                            <el-switch v-model="form.up_slide_left_dropdown.is_enable" active-value="1" inactive-value="0"></el-switch>
+                        </div>
+                        <div class="up-slide-split-line flex-1"></div>
+                    </div>
+                    <template v-if="form.up_slide_left_dropdown.is_enable == '1'">
+                        <el-form-item label="背景">
+                            <color-picker v-model="form.up_slide_left_dropdown.bg" default-color=""></color-picker>
+                        </el-form-item>
+                        <el-form-item label="颜色">
+                            <color-picker v-model="form.up_slide_left_dropdown.color" default-color=""></color-picker>
+                        </el-form-item>
+                        <border-config label="边线" :size-max="50" default-color="" v-model:show="form.up_slide_left_dropdown.border_is_show" v-model:color="form.up_slide_left_dropdown.border_color" v-model:style="form.up_slide_left_dropdown.border_style" v-model:size="form.up_slide_left_dropdown.border_size"></border-config>
+                    </template>
+                </template>
+            </card-container>
+            <div class="bg-f5 divider-line" />
+            <card-container>
+                <div class="mb-12">左侧图标下拉 · 列表</div>
+                <el-form-item label="文字颜色">
+                    <color-picker v-model="form.left_dropdown_list_color" default-color="#333"></color-picker>
+                </el-form-item>
+                <el-form-item label="字号">
+                    <slider v-model="form.left_dropdown_list_size" :max="40"></slider>
+                </el-form-item>
+                <el-form-item label="图标大小">
+                    <slider v-model="form.left_dropdown_list_icon_size" :max="40"></slider>
+                </el-form-item>
+                <el-form-item label="项间距">
+                    <slider v-model="form.left_dropdown_list_space" :max="40"></slider>
+                </el-form-item>
+                <el-form-item label="图文间距">
+                    <slider v-model="form.left_dropdown_list_gap" :max="40"></slider>
+                </el-form-item>
+                <el-form-item label="容器背景">
+                    <color-picker v-model="form.left_dropdown_panel_bg" default-color="#ffffff"></color-picker>
+                </el-form-item>
+                <el-form-item label="容器宽度">
+                    <slider v-model="form.left_dropdown_panel_width" :min="60" :max="300"></slider>
+                </el-form-item>
+                <el-form-item label="内边距">
+                    <padding :value="form.left_dropdown_panel_padding"></padding>
+                </el-form-item>
+                <el-form-item label="圆角">
+                    <radius :value="form.left_dropdown_panel_radius"></radius>
+                </el-form-item>
+                <border-config label="边线" :size-max="50" default-color="rgba(0, 0, 0, 0.08)" v-model:show="form.left_dropdown_panel_border_is_show" v-model:color="form.left_dropdown_panel_border_color" v-model:style="form.left_dropdown_panel_border_style" v-model:size="form.left_dropdown_panel_border_size"></border-config>
+            </card-container>
+            <div class="bg-f5 divider-line" />
+            <card-container>
+                <div class="mb-12">右侧图标样式</div>
                 <el-form-item label="图标大小">
                     <el-radio-group v-model="form.img_size">
                         <el-radio value="28">大</el-radio>
@@ -148,6 +253,8 @@
 </template>
 <script setup lang="ts">
 import { isEmpty } from "lodash";
+import { fill_corner_radius, old_padding } from '@/utils/common';
+import { normalize_header_icon_styles } from '@/config/const/header-nav';
 import { commonStore } from '@/store';
 const common_store = commonStore();
 const props = defineProps({
@@ -169,11 +276,112 @@ const state = reactive({
 });
 // 如果需要解构，确保使用toRefs
 const { form, page_content } = toRefs(state);
+
+const ensure_left_dropdown_style = (style: Record<string, any>) => {
+    if (!style || typeof style !== 'object') {
+        return;
+    }
+    normalize_header_icon_styles(style);
+    if (style.left_dropdown_bg == null) {
+        style.left_dropdown_bg = '';
+    }
+    if (style.left_dropdown_color == null) {
+        style.left_dropdown_color = '#333';
+    }
+    if (style.left_dropdown_icon_size == null || style.left_dropdown_icon_size === '') {
+        style.left_dropdown_icon_size = '23';
+    } else {
+        // 兼容旧数据：滑块数字映射到大中小
+        const n = Number(style.left_dropdown_icon_size);
+        if (!['28', '23', '18'].includes(String(style.left_dropdown_icon_size)) && Number.isFinite(n)) {
+            style.left_dropdown_icon_size = n >= 26 ? '28' : n <= 20 ? '18' : '23';
+        } else {
+            style.left_dropdown_icon_size = String(style.left_dropdown_icon_size);
+        }
+    }
+    fill_corner_radius(style, 'left_dropdown_radius', 4);
+    if (!style.left_dropdown_padding || typeof style.left_dropdown_padding !== 'object') {
+        style.left_dropdown_padding = { ...old_padding, padding: 4, padding_top: 4, padding_right: 4, padding_bottom: 4, padding_left: 4 };
+    }
+    if (style.left_dropdown_border_is_show == null) {
+        style.left_dropdown_border_is_show = '0';
+    }
+    if (!style.left_dropdown_border_style) {
+        style.left_dropdown_border_style = 'solid';
+    }
+    // 未定义才补默认；null/'' 视为已清除
+    if (style.left_dropdown_border_color === undefined) {
+        style.left_dropdown_border_color = '#333';
+    } else if (style.left_dropdown_border_color == null) {
+        style.left_dropdown_border_color = '';
+    }
+    if (!style.left_dropdown_border_size || typeof style.left_dropdown_border_size !== 'object') {
+        style.left_dropdown_border_size = { ...old_padding, padding: 1, padding_top: 1, padding_right: 1, padding_bottom: 1, padding_left: 1 };
+    }
+    if (style.left_dropdown_panel_bg == null) {
+        style.left_dropdown_panel_bg = '#ffffff';
+    }
+    if (style.left_dropdown_panel_width == null || style.left_dropdown_panel_width === '') {
+        style.left_dropdown_panel_width = 120;
+    }
+    fill_corner_radius(style, 'left_dropdown_panel_radius', 8);
+    if (!style.left_dropdown_panel_padding || typeof style.left_dropdown_panel_padding !== 'object') {
+        style.left_dropdown_panel_padding = { ...old_padding, padding: 8, padding_top: 8, padding_right: 12, padding_bottom: 8, padding_left: 12 };
+    }
+    if (style.left_dropdown_panel_border_is_show == null) {
+        style.left_dropdown_panel_border_is_show = '0';
+    }
+    if (!style.left_dropdown_panel_border_style) {
+        style.left_dropdown_panel_border_style = 'solid';
+    }
+    if (style.left_dropdown_panel_border_color == null) {
+        style.left_dropdown_panel_border_color = 'rgba(0, 0, 0, 0.08)';
+    }
+    if (!style.left_dropdown_panel_border_size || typeof style.left_dropdown_panel_border_size !== 'object') {
+        style.left_dropdown_panel_border_size = { ...old_padding, padding: 1, padding_top: 1, padding_right: 1, padding_bottom: 1, padding_left: 1 };
+    }
+    if (style.left_dropdown_list_color == null) {
+        style.left_dropdown_list_color = '#333';
+    }
+    if (style.left_dropdown_list_size == null) {
+        style.left_dropdown_list_size = 13;
+    }
+    if (style.left_dropdown_list_icon_size == null) {
+        style.left_dropdown_list_icon_size = 16;
+    }
+    if (style.left_dropdown_list_space == null) {
+        style.left_dropdown_list_space = 12;
+    }
+    if (style.left_dropdown_list_gap == null) {
+        style.left_dropdown_list_gap = 8;
+    }
+};
+
+// 首屏前先补齐，避免 left_back_btn 未定义
+ensure_left_dropdown_style(form.value);
+
 // 监听属性变化
 watchEffect(() => {
     form.value = props.value;
     page_content.value = props.content;
+    ensure_left_dropdown_style(form.value);
 });
+watch(
+    () => form.value?.left_back_btn?.color,
+    (c) => {
+        if (form.value) {
+            form.value.left_back_btn_color = c || '#333';
+        }
+    }
+);
+watch(
+    () => form.value?.up_slide_left_back_btn?.color,
+    (c) => {
+        if (form.value) {
+            form.value.up_slide_left_back_btn_color = c || '';
+        }
+    }
+);
 
 const header_background_type_change_event = (val: any) => {
     if (val === 'color_image') {
@@ -236,5 +444,12 @@ const general_safe_distance_value_change = (val: string | number | boolean) => {
 .desc-title {
     font-size: 1.2rem;
     color: #999;
+}
+.up-slide-split {
+    margin: 16px 0 8px;
+}
+.up-slide-split-line {
+    height: 1px;
+    background: #e8e8e8;
 }
 </style>

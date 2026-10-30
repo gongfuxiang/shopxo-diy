@@ -23,8 +23,8 @@
                 <model-user-info-setting :type="radio" :value="value.com_data"></model-user-info-setting>
             </template>
             <!-- 超级会员 -->
-            <template v-else-if="value.key == 'plugins-user-vip'">
-                <model-plugins-user-vip-setting :type="radio" :value="value.com_data"></model-plugins-user-vip-setting>
+            <template v-else-if="value.key == 'plugins-vip-open'">
+                <model-plugins-vip-open-setting :type="radio" :value="value.com_data"></model-plugins-vip-open-setting>
             </template>
             <!-- 服务导航 -->
             <template v-else-if="value.key == 'service-nav'">
@@ -63,8 +63,8 @@
             <template v-else-if="value.key == 'goods-detail-base'">
                 <model-goods-detail-base-setting :type="radio" :value="value.com_data"></model-goods-detail-base-setting>
             </template>
-            <template v-else-if="value.key == 'plugins-goods-detail-vip'">
-                <model-plugins-goods-detail-vip-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-vip-setting>
+            <template v-else-if="value.key == 'plugins-goods-detail-vip-tips'">
+                <model-plugins-goods-detail-vip-tips-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-vip-tips-setting>
             </template>
             <template v-else-if="value.key == 'plugins-goods-detail-distribution'">
                 <model-plugins-goods-detail-distribution-setting :type="radio" :value="value.com_data"></model-plugins-goods-detail-distribution-setting>

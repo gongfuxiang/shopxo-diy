@@ -36,6 +36,7 @@ import { headerAndFooter, diyConfig } from '@/api/diy';
 import CommonAPI from '@/api/common';
 import { commonStore } from '@/store';
 import { magic_config } from '@/config/const/tabs-magic';
+import { normalize_header_icon_styles } from '@/config/const/header-nav';
 import { get_business, get_id, get_type } from '@/utils/common';
 import { PAGE_DIY_MAP, resolve_page_diy_type, resolve_page_module_list, USER_CENTER_KEY_ALIAS, type PageDiyType } from './types';
 import { useRoute } from 'vue-router';
@@ -169,8 +170,6 @@ const GOODS_DETAIL_KEY_ALIAS: Record<string, string> = {
     'goods-service': 'goods-detail-params',
     'goods-params': 'goods-detail-params',
     'goods-comment': 'goods-detail-comment',
-    'paid-member': 'plugins-goods-detail-vip',
-    'plugins-goods-vip': 'plugins-goods-detail-vip',
     'plugins-goods-detali-distribution': 'plugins-goods-detail-distribution',
     'plugins-goods-distribution': 'plugins-goods-detail-distribution',
     'goods-wholesale': 'plugins-goods-detail-wholesale',
@@ -204,6 +203,9 @@ const default_merge = (data: any, key_name: string) => {
         data.style = Object.assign({}, cloneDeep(defaults.style), data.style);
         if (key_name == 'header_nav' && !isEmpty(data.style.position_color)) {
             data.style.location_color = data.style.position_color;
+        }
+        if (key_name == 'header_nav') {
+            normalize_header_icon_styles(data.style);
         }
     } else {
         data.style = cloneDeep(defaults.style);
