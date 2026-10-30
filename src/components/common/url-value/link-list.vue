@@ -32,9 +32,11 @@
     </div>
 </template>
 <script lang="ts" setup>
+import { useRoute } from 'vue-router';
 import { commonStore } from '@/store';
 import { goods_detail_action_links } from '@/config/const/goods-detail-buy-nav';
 const common_store = commonStore();
+const route = useRoute();
 const props = defineProps({
     // 类型
     type: {
@@ -50,7 +52,7 @@ const props = defineProps({
         type: Number,
         default: 0,
     },
-    /** 商品详情购买导航才展示收藏、客服、分享操作 */
+    /** 显式开启；商品详情 DIY 页也会自动展示收藏、客服、分享操作 */
     goodsDetailAction: {
         type: Boolean,
         default: false,
@@ -62,6 +64,20 @@ const search_value = ref('');
 const base_data = ref<pageLinkList[]>([]);
 const new_base_data = ref<pageLinkList[]>([]);
 const menu_active = ref('');
+/** 购买导航传参，或当前就是商品详情装修页 */
+const enable_goods_detail_actions = computed(() => {
+    if (props.goodsDetailAction) {
+        return true;
+    }
+    if (route.meta?.pageType === 'goods-detail' || route.path === '/goods-detail') {
+        return true;
+    }
+    try {
+        return new URLSearchParams(window.location.search).get('page') === 'goods-detail';
+    } catch {
+        return false;
+    }
+});
 const resetFields = () => {
     menu_active.value = '';
     search_value.value = '';
@@ -78,7 +94,7 @@ const resetFields = () => {
     }
 };
 const with_goods_detail_actions = (groups: any[]) => {
-    if (!props.goodsDetailAction || props.type !== 'shop') {
+    if (!enable_goods_detail_actions.value || props.type !== 'shop') {
         return groups;
     }
     const action = {

@@ -46,7 +46,7 @@ const props = defineProps({
         type: Boolean,
         default: false,
     },
-    /** 仅商品详情购买导航：链接里多出收藏、客服、分享操作 */
+    /** 显式开启商品详情操作（收藏/客服/分享）；商品详情 DIY 页链接选择也会自动带上 */
     goodsDetailAction: {
         type: Boolean,
         default: false,
