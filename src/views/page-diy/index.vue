@@ -45,7 +45,7 @@ const common_store = commonStore();
 const route = useRoute();
 const page_type = computed<PageDiyType>(() => resolve_page_diy_type(route.meta.pageType));
 const page_meta = computed(() => PAGE_DIY_MAP[page_type.value]);
-/** 优先独立列表；否则从系统 module_list 按白名单分配 */
+/** 商品详情用全部公共组件加专属组件；个人中心按白名单 */
 const page_module_list = computed(() => resolve_page_module_list(page_type.value, common_store.common as any));
 
 interface diy_data_item {

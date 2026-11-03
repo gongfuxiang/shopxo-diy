@@ -13,8 +13,11 @@ export type PageDiyUrlKeys = {
     saveUrlKey?: string;
     /** init 若单独下发则优先用；否则从系统 module_list 按白名单过滤 */
     moduleListKey: 'user_center_module_list' | 'goods_detail_module_list';
-    /** 从系统 module_list 分配给本页的组件 key */
-    moduleKeys: string[];
+    /**
+     * 个人中心从系统 module_list 里挑选这些组件。
+     * 商品详情不使用白名单：公共组件全部展示，专属组件只从 goods_detail_module_list 并入。
+     */
+    moduleKeys?: string[];
 };
 
 /**
@@ -62,39 +65,6 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
     'goods-detail': {
         title: '商品详情',
         moduleListKey: 'goods_detail_module_list',
-        moduleKeys: [
-            'notice',
-            'title',
-            'carousel',
-            'rich-text',
-            'goods-list',
-            'goods-tabs',
-            'goods-magic',
-            'coupon',
-            'seckill',
-            'plugins-presale',
-            'plugins-groupbuy',
-            'plugins-groupbuy-tabs',
-            'plugins-bargain',
-            'plugins-bargain-tabs',
-            'nav-group',
-            'user-info',
-            'img-magic',
-            'hot-zone',
-            'custom',
-            'auxiliary-blank',
-            'row-line',
-            'video',
-            'article-list',
-            'float-window',
-            'binding',
-            'salerecords',
-            'data-magic',
-            'data-tabs',
-            'tabs',
-            'tabs-carousel',
-            'tabs-magic',
-        ],
     },
 };
 
@@ -153,7 +123,8 @@ const merge_module_groups = (base: ModuleGroup[], extra: ModuleGroup[]): ModuleG
 
 /**
  * 解析专用页左侧组件库。
- * 公共组件从 module_list 按白名单取；商品详情再并入后端下发的专属列表。
+ * 商品详情展示全部公共组件，再并入 goods_detail_module_list 里的专属组件。
+ * 个人中心仍按白名单从公共组件里取；后端若单独下发列表则直接用那份。
  */
 export const resolve_page_module_list = (
     page_type: PageDiyType,
@@ -161,17 +132,18 @@ export const resolve_page_module_list = (
 ): ModuleGroup[] => {
     const meta = PAGE_DIY_MAP[page_type];
     const dedicated = common?.[meta.moduleListKey];
-    if (page_type !== 'goods-detail' && Array.isArray(dedicated) && dedicated.length > 0) {
+    if (page_type === 'goods-detail') {
+        let list = cloneDeep(common?.module_list || []);
+        if (Array.isArray(dedicated) && dedicated.length > 0) {
+            list = merge_module_groups(list, remap_goods_detail_keys(dedicated));
+        }
+        list = rename_module_item(list, [{ key: 'plugins-goods-detail-ask', name: '商品详情问答' }]);
+        return decorate_common_module_list(list);
+    }
+    if (Array.isArray(dedicated) && dedicated.length > 0) {
         return decorate_common_module_list(cloneDeep(dedicated));
     }
-    let list = filter_module_list_by_keys(common?.module_list || [], meta.moduleKeys);
-    if (page_type === 'goods-detail') {
-        list = remap_goods_detail_keys(list);
-        if (Array.isArray(dedicated) && dedicated.length > 0) {
-            list = merge_module_groups(list, remap_goods_detail_keys(cloneDeep(dedicated)));
-        }
-    }
-    return decorate_common_module_list(list);
+    return decorate_common_module_list(filter_module_list_by_keys(common?.module_list || [], meta.moduleKeys || []));
 };
 
 /** 个人中心模块旧 key，侧栏和已保存数据都换成现行标识 */
