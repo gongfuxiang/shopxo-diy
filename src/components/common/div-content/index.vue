@@ -245,6 +245,14 @@
             <template v-else-if="item.key == 'ask-tabs'">
                 <model-ask-tabs :key="item.com_data" :value="item.com_data"></model-ask-tabs>
             </template>
+            <!-- 微社区 -->
+            <template v-else-if="item.key == 'plugins-sns'">
+                <model-plugins-sns-list :key="item.com_data" :value="item.com_data"></model-plugins-sns-list>
+            </template>
+            <!-- 微社区选项卡 -->
+            <template v-else-if="item.key == 'plugins-sns-tabs'">
+                <model-plugins-sns-tabs :key="item.com_data" :value="item.com_data"></model-plugins-sns-tabs>
+            </template>
             <!-- 活动配置 -->
             <template v-else-if="item.key == 'activity'">
                 <model-activity :key="item.com_data" :value="item.com_data"></model-activity>

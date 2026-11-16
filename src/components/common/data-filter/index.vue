@@ -261,6 +261,30 @@
                 </el-radio-group>
             </el-form-item>
         </template>
+        <!-- 微社区 -->
+        <template v-else-if="['plugins_sns'].includes(type)">
+            <el-form-item label="话题">
+                <el-select v-model="form.category_ids" multiple collapse-tags filterable placeholder="请选择话题">
+                    <el-option v-for="item in get_data_list(common_store.common.plugins, 'sns.category_list')" :key="item.id" :label="item.name" :value="item.id" />
+                </el-select>
+            </el-form-item>
+            <el-form-item label="显示数量">
+                <el-input-number v-model="form.number" :min="1" :max="50" type="number" placeholder="请输入显示数量" value-on-clear="min" class="w number-show" controls-position="right"></el-input-number>
+            </el-form-item>
+            <el-form-item label="排序类型">
+                <el-radio-group v-model="form.order_by_type">
+                    <el-radio v-for="item in get_data_list(common_store.common.plugins, 'sns.order_by_type_list')" :key="item.index" :value="item.index">{{ item.name }}</el-radio>
+                </el-radio-group>
+            </el-form-item>
+            <el-form-item label="排序规则">
+                <el-radio-group v-model="form.order_by_rule">
+                    <el-radio v-for="item in common_store.common.data_order_by_rule_list" :key="item.index" :value="item.index">{{ item.name }}</el-radio>
+                </el-radio-group>
+            </el-form-item>
+            <el-form-item label="仅含图片">
+                <el-switch v-model="form.is_reply" active-value="1" inactive-value="0" />
+            </el-form-item>
+        </template>
         <!-- 活动分类 -->
         <template v-else-if="['activity'].includes(type)">
             <el-form-item label="活动分类">
@@ -374,7 +398,7 @@
             default: () => {},
         },
         type: {
-            type: String as PropType<'goods' | 'blog' | 'article' | 'binding' | 'realstore' | 'merchant' | 'ask' | 'activity' | 'coupon' | 'plugins_video' | 'plugins_live' | 'plugins_groupbuy' | 'plugins_bargain'>,
+            type: String as PropType<'goods' | 'blog' | 'article' | 'binding' | 'realstore' | 'merchant' | 'ask' | 'plugins_sns' | 'activity' | 'coupon' | 'plugins_video' | 'plugins_live' | 'plugins_groupbuy' | 'plugins_bargain'>,
             default: 'goods',
         }
     });
@@ -456,6 +480,11 @@
             imgParam: '',
             titleParam: 'title',
             typeParam: 'custom',
+        },
+        plugins_sns: {
+            optionListKey: 'data_type_list',
+            imgParam: 'cover',
+            titleParam: 'title',
         },
         activity: {
             optionListKey: 'data_type_list',

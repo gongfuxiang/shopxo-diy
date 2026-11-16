@@ -336,7 +336,7 @@ const defaultRealstore: defaultRealstore = {
         content_img_height: 50,
         content_spacing: 10,
         content_outer_spacing: 10,
-        content_outer_height: 204,
+        content_outer_height: 110,
         ask_title_color: '#333',
         ask_title_typeface: 'bold',
         ask_title_size: 14,

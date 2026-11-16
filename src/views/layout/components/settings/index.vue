@@ -233,6 +233,14 @@
             <template v-else-if="value.key == 'ask-tabs'">
                 <model-ask-tabs-setting :type="radio" :value="value.com_data"></model-ask-tabs-setting>
             </template>
+            <!-- 微社区 -->
+            <template v-else-if="value.key == 'plugins-sns'">
+                <model-plugins-sns-list-setting :type="radio" :value="value.com_data"></model-plugins-sns-list-setting>
+            </template>
+            <!-- 微社区选项卡 -->
+            <template v-else-if="value.key == 'plugins-sns-tabs'">
+                <model-plugins-sns-tabs-setting :type="radio" :value="value.com_data"></model-plugins-sns-tabs-setting>
+            </template>
             <!-- 短视频 -->
             <template v-else-if="value.key == 'plugins-video'">
                 <model-plugins-video-list-setting :type="radio" :value="value.com_data"></model-plugins-video-list-setting>

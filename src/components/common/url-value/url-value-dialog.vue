@@ -50,6 +50,10 @@
                 <template v-else-if="link_select == 'ask'">
                     <link-ask v-model="link_value" :multiple="multiple" :reset="reset_compontent" :load-stamp="load_stamp"></link-ask>
                 </template>
+                <!-- 微社区-插件 -->
+                <template v-else-if="link_select == 'plugins_sns'">
+                    <link-plugins-sns v-model="link_value" :multiple="multiple" :reset="reset_compontent" :load-stamp="load_stamp"></link-plugins-sns>
+                </template>
                 <!-- 活动选择-插件 -->
                 <template v-else-if="link_select == 'activity'">
                     <link-activity v-model="link_value" :multiple="multiple" :reset="reset_compontent" :load-stamp="load_stamp"></link-activity>
@@ -223,6 +227,8 @@ const dialog_title = computed(() => {
             name = '多门店';
         } else if (props.type[0] == 'ask') {
             name = '问答';
+        } else if (props.type[0] == 'plugins_sns') {
+            name = '微社区';
         } else if (props.type[0] == 'activity') {
             name = '活动';
         } else if (props.type[0] == 'plugins_groupbuy') {

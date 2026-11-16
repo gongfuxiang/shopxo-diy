@@ -62,6 +62,8 @@ import defaultBinding from '@/config/const/binding';
 import defaultSalerecords from '@/config/const/salerecords';
 import defaultAsk from '@/config/const/ask';
 import defaultAskTabs from '@/config/const/ask-tabs';
+import defaultPluginsSns from '@/config/const/plugins-sns-list';
+import defaultPluginsSnsTabs from '@/config/const/plugins-sns-tabs';
 import defaultActivity from '@/config/const/activity';
 import defaultGoodsMagic from '@/config/const/goods-magic';
 import defaultTabsMagic from '@/config/const/tabs-magic';
@@ -147,6 +149,8 @@ interface DefaultSettings {
     salerecords: object;
     ask: object;
     ask_tabs: object;
+    plugins_sns: object;
+    plugins_sns_tabs: object;
     activity: object;
     goods_magic: object;
     tabs_magic: object;
@@ -225,6 +229,8 @@ const defaultSettings: DefaultSettings = {
     salerecords: defaultSalerecords,
     ask: defaultAsk,
     ask_tabs: defaultAskTabs,
+    plugins_sns: defaultPluginsSns,
+    plugins_sns_tabs: defaultPluginsSnsTabs,
     activity: defaultActivity,
     goods_magic: defaultGoodsMagic,
     tabs_magic: defaultTabsMagic,

@@ -53,6 +53,8 @@ export const PAGE_DIY_MAP: Record<PageDiyType, PageDiyUrlKeys> = {
             'coupon',
             'ask',
             'ask-tabs',
+            'plugins-sns',
+            'plugins-sns-tabs',
             'custom',
             'float-window',
             'video',

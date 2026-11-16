@@ -99,7 +99,15 @@ class UrlValueAPI {
             method: 'post',
             data,
         });
-    }   
+    }
+    /** 微社区指定数据 */
+    static getSnsList(data: any) {
+        return api_request({
+            url: `plugins/index/pluginsname/sns/pluginscontrol/diysns/pluginsaction/index.html`,
+            method: 'post',
+            data,
+        });
+    }
     /** 活动指定数据 */
     static getActivityList(data: any) {
         return api_request({

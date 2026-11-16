@@ -326,9 +326,9 @@ const save_formmat_form_data = (data: diy_data_item, close: boolean = false, is_
 
     clone_form.footer.show_tabs = '0';
     // 字段比coupon多
-    const new_array_1 = ['goods-list', 'article-list', 'blog', 'shop', 'realstore', 'binding', 'ask', 'activity', 'plugins-video', 'plugins-live', 'plugins-groupbuy', 'plugins-bargain'];
+    const new_array_1 = ['goods-list', 'article-list', 'blog', 'shop', 'realstore', 'binding', 'ask', 'plugins-sns', 'activity', 'plugins-video', 'plugins-live', 'plugins-groupbuy', 'plugins-bargain'];
     // 数据比正常list多一级
-    const new_array_2 = ['goods-tabs', 'article-tabs', 'blog-tabs', 'ask-tabs', 'plugins-video-tabs', 'plugins-live-tabs', 'plugins-groupbuy-tabs', 'plugins-bargain-tabs'];
+    const new_array_2 = ['goods-tabs', 'article-tabs', 'blog-tabs', 'ask-tabs', 'plugins-sns-tabs', 'plugins-video-tabs', 'plugins-live-tabs', 'plugins-groupbuy-tabs', 'plugins-bargain-tabs'];
     // 数据格式简单
     const new_array_3 = ['coupon'];
     // 层级更深
@@ -634,6 +634,8 @@ const save_formmat_form_data = (data: diy_data_item, close: boolean = false, is_
                 new_com_data_content.is_home_show = '0';
             } else if (['ask', 'ask-tabs'].includes(type)) {
                 // 组合搭配的显示
+                new_com_data_content.is_reply = '0';
+            } else if (['plugins-sns', 'plugins-sns-tabs'].includes(type)) {
                 new_com_data_content.is_reply = '0';
             } else if (type === 'activity') {
                 // 商品列表的显示

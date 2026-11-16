@@ -126,7 +126,7 @@ type data_list = {
     access_count: number;
 }
 const default_list = {
-    title: '测试商户标题',
+    title: '问答名称',
     access_count: 0,
     add_time_date: '2023-01-01 10:00:00',
     is_reply: 0,
