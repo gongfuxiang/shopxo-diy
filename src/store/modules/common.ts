@@ -53,6 +53,8 @@ export const commonStore = defineStore('common', () => {
             diy_market_url: '' as string, //diy导入--获取列表
             diy_save_url: '' as string, //diy导入--保存
             diy_upload_url: '' as string, //diy导入
+            login_url: '' as string, //登录失效跳转登录页
+            logout_url: '' as string, //登录失效跳转退出页
             attachment_category_operate: {} as any, // 附件分类权限
             attachment_operate: {} as any, // 附件权限
             diy_config_operate: {} as any, //---- diy配置权限

@@ -560,8 +560,8 @@ const save_formmat_form_data = (data: diy_data_item, close: boolean = false, is_
         .catch((err) => {
             // 失败的时候关闭弹出框
             ElMessage.closeAll();
-            if (err == 'canceled') {
-                console.log('请求已取消');
+            if (err == 'canceled' || err == 'login_failure') {
+                // 登录失效已由拦截器弹窗处理，不再二次提示
             } else {
                 ElMessage.error(err || '系统出错');
             }

@@ -541,7 +541,9 @@ const do_save = (close = false, is_preview = false) => {
         })
         .catch((err: any) => {
             ElMessage.closeAll();
-            ElMessage.error(err || '保存失败');
+            if (err != 'canceled' && err != 'login_failure') {
+                ElMessage.error(err || '保存失败');
+            }
             save_disabled.value = false;
         });
 };
